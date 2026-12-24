@@ -947,6 +947,13 @@
         t = t.split(`${k}과 함께 성장하는`).join(`${k}을 품은 우리 동네`);
       }
       t = t.replace(/(\S+(?: \S+)?) \1(?=[\s와과을를이가은는의에서로])/g, '$1');
+      // 을(를) 이(가) 같은 조사 자리표시자를 앞 글자 받침에 맞게 해결
+      const hasBatchim = ch => { const c = ch.charCodeAt(0) - 0xAC00; return c >= 0 && c <= 11171 && c % 28 !== 0; };
+      t = t.replace(/([가-힣])(['")\]]?)(을\(를\)|이\(가\)|은\(는\)|와\(과\)|과\(와\))/g, (m, prev, quote, j) => {
+        const b = hasBatchim(prev);
+        const map = { '을(를)': b ? '을' : '를', '이(가)': b ? '이' : '가', '은(는)': b ? '은' : '는', '와(과)': b ? '과' : '와', '과(와)': b ? '과' : '와' };
+        return prev + quote + map[j];
+      });
       t = t.replace(/\s{2,}/g, ' ').replace(/\s+([,.!?])/g, '$1').trim();
       return t;
     }
@@ -1619,12 +1626,12 @@
           : -1;
         const isExtra = i > 0 && tplIdx === prevTplIdx;
         result.push({
-          title: isExtra ? `${tpl.title} (심화·보충)` : tpl.title,
-          intro: tpl.intro,
-          dev: tpl.dev,
-          close: tpl.close,
+          title: polishSentence(isExtra ? `${tpl.title} (심화·보충)` : tpl.title, topic),
+          intro: polishSentence(tpl.intro, topic),
+          dev: polishSentence(tpl.dev, topic),
+          close: polishSentence(tpl.close, topic),
           studentAct: verbifyAct(tpl.studentAct),
-          question: tpl.question,
+          question: polishSentence(tpl.question, topic),
           tools: tpl.tools
         });
       }
@@ -3144,7 +3151,7 @@ ${phaseIdx > 0 ? `이전 구간 공유·피드백 결과(반드시 첫 차시 �
         groups.push({
           title: pfCleanTitle(chunk[0].lesson.title),
           range: chunk.length > 1 ? `${chunk[0].no}~${chunk[chunk.length - 1].no}차시` : `${chunk[0].no}차시`,
-          bullets: chunk.map(c => pfTrunc(verbifyAct(c.lesson.studentAct || c.lesson.dev || c.lesson.title), 58))
+          bullets: chunk.map(c => pfTrunc(polishSentence(verbifyAct(c.lesson.studentAct || c.lesson.dev || c.lesson.title), state.step1.topic), 58))
         });
       }
       return groups;
