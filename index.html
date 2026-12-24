@@ -954,6 +954,13 @@
         const map = { '을(를)': b ? '을' : '를', '이(가)': b ? '이' : '가', '은(는)': b ? '은' : '는', '와(과)': b ? '과' : '와', '과(와)': b ? '과' : '와' };
         return prev + quote + map[j];
       });
+      // 따옴표 뒤 조사가 받침과 안 맞으면 교정: '장치'과 -> '장치'와
+      t = t.replace(/([가-힣])'(과|와|을|를|이|가|은|는)(?=[\s,.!?])/g, (m, prev, j) => {
+        const b = hasBatchim(prev);
+        const pair = { '과': '와', '와': '과', '을': '를', '를': '을', '이': '가', '가': '이', '은': '는', '는': '은' };
+        const needBatchim = ['과', '을', '이', '은'].includes(j);
+        return prev + "'" + (needBatchim === b ? j : pair[j]);
+      });
       t = t.replace(/\s{2,}/g, ' ').replace(/\s+([,.!?])/g, '$1').trim();
       return t;
     }
