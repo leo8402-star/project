@@ -1173,10 +1173,11 @@
       const subjText = subjects.length ? subjects.join(', ') : '통합 교과';
       const noteHint = notes ? ` (유의사항 반영: ${notes.slice(0, 40)}${notes.length > 40 ? '...' : ''})` : '';
       const v = RECOMMENDATION_VARIANTS[variantIdx % RECOMMENDATION_VARIANTS.length];
+      const topicShort = topic.split(':')[0].trim();
 
       const variantDesigns = [
         { // 0: 현장 관찰·인터뷰 탐구형
-          coreIdea: `학생들이 '${topic}'을(를) 주제로 학교와 생활 현장을 직접 관찰하고 관련 사람들의 이야기를 들으며, ${subjText} 관점으로 탐구 질문을 세우고 3단계 공유·피드백을 거쳐 '${output}'을(를) 완성·적용하는 현장 중심 탐구 프로젝트입니다.`,
+          coreIdea: `학생들이 '${topicShort}'을(를) 주제로 학교와 생활 현장을 직접 관찰하고 관련 사람들의 이야기를 들으며, ${subjText} 관점으로 탐구 질문을 세우고 3단계 공유·피드백을 거쳐 '${output}'을(를) 완성·적용하는 현장 중심 탐구 프로젝트입니다.`,
           standards: `[${grade} · ${subjText} 연계 · 현장 탐구형] 실생활 현장을 면밀히 관찰하고 인터뷰로 다양한 입장을 경청하며, ${groupMode} 협력을 통해 현장에 꼭 맞는 해결책을 설계·실천하는 역량을 기릅니다.${noteHint}`,
           questions: [
             `'${topic}'과(와) 관련해 우리 학교와 생활 속에서 발견할 수 있는 모습과 사람들의 바람은 무엇일까?`,
@@ -1199,7 +1200,7 @@
           ]
         },
         { // 1: 데이터·미디어 분석형
-          coreIdea: `학생들이 '${topic}' 관련 통계, 설문 데이터, 뉴스·미디어 자료를 비판적으로 분석하고, ${subjText} 근거를 시각화하여 3단계 공유·피드백을 거쳐 설득력 있는 '${output}'을(를) 제작·적용하는 데이터 기반 탐구 프로젝트입니다.`,
+          coreIdea: `학생들이 '${topicShort}' 관련 통계, 설문 데이터, 뉴스·미디어 자료를 비판적으로 분석하고, ${subjText} 근거를 시각화하여 3단계 공유·피드백을 거쳐 설득력 있는 '${output}'을(를) 제작·적용하는 데이터 기반 탐구 프로젝트입니다.`,
           standards: `[${grade} · ${subjText} 연계 · 데이터 분석형] 다양한 매체와 통계 자료를 수집·검증하고 수치와 그래프로 문제를 구조화하며, ${groupMode} 협력을 통해 근거 중심의 해결 방안을 제안하는 역량을 기릅니다.${noteHint}`,
           questions: [
             `'${topic}'과(와) 관련된 통계와 설문 데이터는 우리 학교·지역의 어떤 숨겨진 실태를 보여주고 있을까?`,
@@ -1222,7 +1223,7 @@
           ]
         },
         { // 2: 디자인 씽킹·메이커 해결형
-          coreIdea: `학생들이 디자인 씽킹(공감-정의-아이디어-프로토타입-테스트) 과정을 따라 '${topic}'을(를) 주제로 탐구 질문을 세우고, ${subjText} 지식을 융합해 '${output}'을(를) 직접 제작·개선하여 생활에 적용하는 메이커 탐구 프로젝트입니다.`,
+          coreIdea: `학생들이 디자인 씽킹(공감-정의-아이디어-프로토타입-테스트) 과정을 따라 '${topicShort}'을(를) 주제로 탐구 질문을 세우고, ${subjText} 지식을 융합해 '${output}'을(를) 직접 제작·개선하여 생활에 적용하는 메이커 탐구 프로젝트입니다.`,
           standards: `[${grade} · ${subjText} 연계 · 디자인 씽킹형] 문제 당사자의 입장에 깊이 공감하고 창의적 발상과 반복적인 프로토타입 개선을 통해, ${groupMode} 협력으로 실용적인 해결책을 구현하는 역량을 기릅니다.${noteHint}`,
           questions: [
             `'${topic}'을(를) 탐구하며 가장 먼저 이해해야 할 대상은 누구이며, 그들의 바람은 무엇일까?`,
@@ -1245,7 +1246,7 @@
           ]
         },
         { // 3: 토의·토론 및 학교 실천 캠페인형
-          coreIdea: `학생들이 '${topic}'을(를) 둘러싼 다양한 가치와 입장을 토의·토론으로 깊이 탐구하고, ${subjText} 관점에서 민주적 합의를 이끌어내어 '${output}' 기반의 학교·지역 실천 캠페인을 전개하는 시민 참여형 프로젝트입니다.`,
+          coreIdea: `학생들이 '${topicShort}'을(를) 둘러싼 다양한 가치와 입장을 토의·토론으로 깊이 탐구하고, ${subjText} 관점에서 민주적 합의를 이끌어내어 '${output}' 기반의 학교·지역 실천 캠페인을 전개하는 시민 참여형 프로젝트입니다.`,
           standards: `[${grade} · ${subjText} 연계 · 토의·실천 캠페인형] 공동체 문제의 다양한 이해관계를 비판적·포용적으로 탐색하고, ${groupMode} 토의·토론을 거쳐 공동의 실천 약속을 만들고 행동하는 민주시민 역량을 기릅니다.${noteHint}`,
           questions: [
             `'${topic}'을(를) 바라보는 우리 학교와 지역사회의 서로 다른 생각과 가치는 무엇일까?`,
@@ -3208,8 +3209,8 @@ ${phaseIdx > 0 ? `이전 구간 공유·피드백 결과(반드시 첫 차시 �
       ];
       return {
         topic, output, subjText, q1, q2, q3, lens, evalRows,
-        coreIdea2: pfTrunc(s2.coreIdea || `${topic} 탐구·적용 프로젝트`, 52),
-        coreIdea: pfTrunc(s2.coreIdea || `${topic}을(를) 탐구해 '${output}'으로 완성·적용하는 프로젝트`, 76),
+        coreIdea2: s2.coreIdea || `${topic} 탐구·적용 프로젝트`,
+        coreIdea: s2.coreIdea || `${topic}을(를) 탐구해 '${output}'으로 완성·적용하는 프로젝트`,
         standards: curriculumStandardsText() || pfTrunc(s2.standards || `${s1.grade} ${subjText} 연계 성취기준을 재구성해 탐구·실천 역량을 기른다.`, 92),
         sub1: ['무엇이, 누구에게, 얼마나 일어나고 있는가?', '당사자들은 어떤 불편과 바람을 말하는가?', '현장·자료에서 확인한 사실은 무엇인가?'],
         sub2: ['문제의 근본 원인은 무엇인가?', '어떤 해결 방법이 가장 실현 가능한가?', pfTrunc(q3, 52)],
@@ -3530,6 +3531,17 @@ ${stageRowsHtml}
         setCell(17, 1, 0, '질문 생성하기 · 조사하기 · 자료·매체 활용하기 · 비교·분석하기 · 종합·정리하기 · 의사소통하기 · 성찰하기 · 삶과 연결하기 · 새롭게 생각하기 · 검증·일반화하기');
         const newXml = new XMLSerializer().serializeToString(doc);
         secEntry.data = new TextEncoder().encode('<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>' + newXml.replace(/^<\?xml[^>]*\?>/, ''));
+        const headEntry = entries.find(e => e.name === 'Contents/header.xml');
+        if (headEntry && headEntry.data) {
+          let hx = new TextDecoder().decode(headEntry.data);
+          hx = hx.replace(/lineSpacing type="PERCENT" value="160"/g, 'lineSpacing type="PERCENT" value="125"');
+          hx = hx.replace(/charPr id="(\d+)" height="(\d+)"/g, (m, id, h) => {
+            const n = parseInt(h, 10);
+            const nh = n >= 850 && n <= 1200 ? Math.max(800, Math.round(n * 0.88 / 50) * 50) : n;
+            return `charPr id="${id}" height="${nh}"`;
+          });
+          headEntry.data = new TextEncoder().encode(hx);
+        }
         const blob = await zipStored(entries);
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
