@@ -992,9 +992,9 @@
     function topicNature(topic, output) {
       const s = `${topic || ''} ${output || ''}`;
       if (/(관찰 일지|실험실|전달 실험|한살이|모양 찾기|곤충|씨앗)/.test(s)) return 'experiment';
-      if (/(그래프|총선거|선호도|잔반|소비|무역|전기 사용량|속력|자료로|설문|통계)/.test(s)) return 'data';
       if (/(안전 지도|인터뷰|동네[^:]*지도|답사|직업 탐색|진로[^:]*탐색|마을[^:]*신문)/.test(s)) return 'field';
       if (/(캠페인|약속|규칙|인권|아동권리|민주주의|선거로 운영|주민 회의|국제회의|배려|공정|예방 수칙|기후 행동|돌봄 작전|지키기 대작전)/.test(s)) return 'discuss';
+      if (/(그래프|총선거|선호도|잔반|소비|무역|전기 사용량|속력|자료로|설문|통계)/.test(s)) return 'data';
       if (/(시화|그림책|공연|전시|축제|한마당|벽화|방송국|소개 영상|소개 카드|추억|재현|가이드북|색깔 지도|그림지도|박물관|별자리 달력|전통놀이|리듬|국악|배움 지도|문화유산[^:]*지도)/.test(s)) return 'creative';
       if (/(장치|발명|시제품|설계|다리|자석|단열|놀잇감|힘 도구|모형)/.test(s)) return 'maker';
       if (/(관찰|실험|용액|길이 재|곱셈|화석|식물 도감|지형·기후|연소|먹이그물|탐험대)/.test(s)) return 'experiment';
@@ -1210,114 +1210,98 @@
       return obj;
     }
 
+
+    const DESIGN_PRINCIPLES = `대구미래학교 수석교사·개념기반 탐구학습 교육과정 전문가 관점에서 설계하세요.
+[핵심 아이디어] 탐구 후 새 상황에 전이 가능한 보편 원리를 현재시제 한 문장으로 진술하세요. 공식은 [개념 A]+[관계를 드러내는 강력한 동사: 유발한다/반영한다/촉진한다/자극한다/이끌어낸다/경계 짓는다/드러낸다]+[개념 B]입니다. 개념 2개 이상을 관계로 엮고, 약한 동사(~이다/~있다/영향을 미친다), 고유명사·특정 시공간·특정 소재, 당위 표현(~해야 한다), 활동 설명문을 금지합니다.
+[개념적 렌즈·탐구질문] 형태/기능/원인/변화/연결/관점/책임 중 주제에 맞는 2~3개만 고르세요. 탐구질문 개수는 선택 렌즈 개수와 같고, 각 질문은 해당 렌즈의 핵심 질문(형태=어떤 모습인가, 기능=어떻게 작동하는가, 원인=왜 그렇게 되는가, 변화=어떻게 변하고 있는가, 연결=어떻게 연결되어 있는가, 관점=어떤 다양한 시각이 있는가, 책임=우리의 책임은 무엇인가)을 주제 맥락으로 구체화하세요. 유형 표기는 절대 넣지 마세요. 개념적 이해는 핵심 아이디어 일반화에 도달하는 문장으로 연계하세요.
+[GRASPS·평가 예시 형식] 수석교사 멘토링 예시(우리 지역 생태계 보물찾기)의 형식을 따르세요. 수행과제는 짧은 과제명(예: 우리 지역 생태계 보물찾기). 목표(G)는 조사하고 알아보고 설명하는 자료를 제작하여 공유한다처럼 수행 동사를 연결해 구체적으로 진술. 역할(R)은 무엇을 조사하고 파악하여 설명하는지. 청중(A)은 우리 학교 학생, 가족, 지역 주민 등 구체 대상 나열(교사 아님). 상황(S)은 배경 질문·필요성·제작물 소개를 서술. 결과물(P)은 포함 요소(사진·그림, 이름과 특징, 관계 등)와 표현 형태(포스터·영상 등 다양한 형태 선택)를 명시. 준거(S)는 번호 매긴 질문형 3개(…이해하고 있는가? / …비교·분석하여 효과적으로 표현하고 공유할 수 있는가? / …태도를 지니고 있는가?). 일반적·모호한 문구를 금지합니다.
+[평가] 평가요소는 지식·이해/과정·기능/가치·태도 각 영역에 평가요소 진술을 쓰고, 잘함은 주도적·구체적, 보통은 대체로, 노력요함은 도움 필요 표현으로 목표(G)와 수행과제에 연동해 관찰 가능한 행동으로 쓰세요. 기타 평가는 "방법명: 설명" 형식 3줄로 쓰세요(개별 구두 질문 또는 서술형 평가: 개념적 이해 확인 / 자기평가 및 성장 기록지: 생각 변화 성찰 / 교사 관찰평가 및 동료평가: 존중·협력 태도).
+[교과·성취기준] 교과는 초등 교과만 4개 이상, 핵심교과가 가장 많은 차시를 차지하게 하세요. 성취기준 원문은 지어내지 말고 코드 후보만 제안하세요. 앱이 DB에 실제 있는 코드만 채택해 원문을 연결합니다. 과목을 넣으면 그 과목 성취기준이 최소 1개 있어야 합니다(창의적 체험활동 제외).`;
+    function resetDownstreamDesign() {
+      const init = getInitialState();
+      state.step2 = init.step2;
+      state.step3 = init.step3;
+      state.step4 = init.step4;
+      const fr = ensureFrame();
+      fr.overrides = {}; fr.subjectHours = ''; fr.lens = '';
+      state.currentStep = 1; state.maxStepReached = 1;
+    }
+    function projectContext() {
+      const enr = state.step1.curriculum || {};
+      const g = enr.grasps || {};
+      return {
+        topic: state.step1.topic || '',
+        output: getOutputLabel(),
+        role: g.role || '학생 탐구자',
+        audience: g.audience || '학교 구성원',
+        situation: g.situation || '',
+        coreIdea: enr.coreIdea || state.step2.coreIdea || '',
+        lenses: currentLenses(),
+        concept: (typeof lensConceptFor === 'function') ? lensConceptFor(state.step1.topic) : ''
+      };
+    }
     function generateTopicsFromKeywordRuleBased(keyword, variantIdx = 0) {
       const kw = keyword.trim();
-      const baseSubjects = inferDomainSubjects(kw);
-      const sets = [
-        [
-          {
-            angle: '현장 관찰·해결형',
-            topic: `우리 학교에서 ${josa(kw, '을/를')} 둘러싼 문제 발견하고 함께 바꾸는 실천 프로젝트`,
-            desc: `학교와 일상 현장을 직접 관찰·인터뷰하여 '${kw}' 관련 불편을 찾고 해결책을 적용합니다.`,
-            subjects: baseSubjects,
-            outputType: '캠페인 포스터/영상',
-            notes: `학생들이 학교 안팎의 실제 '${kw}' 사례를 직접 조사하고 실천까지 이어가도록 안내`
-          },
-          {
-            angle: '데이터·실태 분석형',
-            topic: `설문과 데이터로 살펴보는 ${kw} 실태 보고서와 개선 제안`,
-            desc: `설문조사와 통계 자료로 '${kw}' 현황을 분석해 근거 있는 학교·지역 개선안을 제안합니다.`,
-            subjects: ['수학', '사회', '국어', '창의적 체험활동'],
-            outputType: '정책·학교 개선 제안서',
-            notes: `기초 설문 설계 및 그래프 시각화를 통해 근거 중심으로 주장을 펼치도록 지도`
-          },
-          {
-            angle: '디자인 씽킹·제작형',
-            topic: `${kw} 문제 해결을 돕는 학생 맞춤형 아이디어 시제품 만들기`,
-            desc: `대상자의 입장에 공감해 '${kw}' 문제를 재정의하고 창의적인 해결 도구나 시제품을 제작합니다.`,
-            subjects: ['실과', '미술', '과학', '창의적 체험활동'],
-            outputType: '시제품/메이커 제작물',
-            notes: `실패를 두려워하지 않고 1·2·3차 피드백으로 시제품을 개선하는 과정에 초점`
-          },
-          {
-            angle: '지역 연계·안내형',
-            topic: `우리 동네 ${kw} 체험 지도·안내서 제작하기`,
-            desc: `우리 지역사회와 '${kw}'의 연결 고리를 탐구해 이웃과 나누는 안내 책자나 지도를 만듭니다.`,
-            subjects: ['사회', '국어', '미술', '창의적 체험활동'],
-            outputType: '지역사회 안내 책자/지도',
-            notes: `지역 탐방 시 안전 수칙을 준수하고, 다양한 세대가 읽기 쉽게 구성하도록 안내`
-          }
-        ],
-        [
-          {
-            angle: '토의·토론 공론장형',
-            topic: `${josa(kw, '을/를')} 둘러싼 다양한 생각 나누기: 우리 학급 약속 만들기`,
-            desc: `'${kw}'에 대한 서로 다른 입장을 토의·토론으로 탐구해 공동의 실천 약속을 도출합니다.`,
-            subjects: ['국어', '도덕', '사회', '창의적 체험활동'],
-            outputType: '정책·학교 개선 제안서',
-            notes: `서로의 의견을 경청하고 근거를 들어 합의하는 민주적 토의 태도 강조`
-          },
-          {
-            angle: '전시·체험 부스형',
-            topic: `누구나 쉽게 이해하는 ${kw} 탐구 전시회와 체험 부스 운영하기`,
-            desc: `'${kw}'의 원리와 숨은 이야기를 깊이 탐구해 전교생이 참여하는 체험 부스를 기획·운영합니다.`,
-            subjects: baseSubjects,
-            outputType: '전시회/체험 부스',
-            notes: `관람객의 눈높이에 맞춘 체험 요소와 쉬운 설명 자료를 구성하도록 지도`
-          },
-          {
-            angle: '인포그래픽·탐구형',
-            topic: `${kw}의 오늘과 내일: 미래 생활 탐구 리포트`,
-            desc: `'${kw}'의 변화 흐름과 미래 모습을 예측하고, 우리가 준비할 실천 방안을 시각화합니다.`,
-            subjects: ['과학', '정보', '국어', '창의적 체험활동'],
-            outputType: '탐구 보고서/인포그래픽',
-            notes: `신뢰할 수 있는 자료를 선별하고 핵심 내용을 한눈에 보이는 인포그래픽으로 정리`
-          },
-          {
-            angle: '캠페인·챌린지형',
-            topic: `전교생이 함께 참여하는 ${kw} 실천 챌린지 프로젝트`,
-            desc: `'${kw}'와 관련된 작은 습관 변화를 설계하고, 학교 전체가 동참하는 실천 캠페인을 펼칩니다.`,
-            subjects: ['도덕', '사회', '미술', '창의적 체험활동'],
-            outputType: '캠페인 포스터/영상',
-            notes: `일회성 홍보에 그치지 않고 실천 인증과 성찰이 이어지도록 구성`
-          }
-        ],
-        [
-          {
-            angle: '인터뷰·스토리텔링형',
-            topic: `${josa(kw, '와/과')} 함께 살아가는 사람들의 이야기 아카이브`,
-            desc: `'${kw}'와 밀접한 학교·동네 구성원을 인터뷰하여 공감과 배려의 기록집을 완성합니다.`,
-            subjects: ['국어', '사회', '도덕', '창의적 체험활동'],
-            outputType: '지역사회 안내 책자/지도',
-            notes: `인터뷰 사전 질문지 작성과 감사 인사 등 소통 예절을 함께 지도`
-          },
-          {
-            angle: '실험·검증 탐구형',
-            topic: `${kw}에 대한 궁금증을 실험으로 확인하는 생활 탐구 프로젝트`,
-            desc: `'${kw}'에 대한 일상 속 의문을 가설로 세우고 직접 관찰·실험해 과학적 해답을 찾습니다.`,
-            subjects: ['과학', '수학', '국어', '창의적 체험활동'],
-            outputType: '탐구 보고서/인포그래픽',
-            notes: `변인 통제와 정확한 기록 습관을 기르고 결과를 쉽게 공유하도록 안내`
-          },
-          {
-            angle: '공간·환경 개선형',
-            topic: `${josa(kw, '을/를')} 고려한 우리 교실·학교 공간 새롭게 디자인하기`,
-            desc: `우리 학교 공간에서 '${kw}' 관련 개선이 필요한 곳을 찾아 모형과 공간 개선안을 설계합니다.`,
-            subjects: ['미술', '실과', '사회', '창의적 체험활동'],
-            outputType: '시제품/메이커 제작물',
-            notes: `실제 학교 공간의 크기와 사용자 동선을 고려해 실현 가능한 디자인 도출`
-          },
-          {
-            angle: '미디어·홍보 제작형',
-            topic: `${kw}의 중요성을 알리는 우리들의 목소리: 숏폼·카드뉴스 제작소`,
-            desc: `'${kw}'의 중요성과 실천 방법을 또래 눈높이에 맞는 영상·카드뉴스로 제작해 확산합니다.`,
-            subjects: ['국어', '정보', '미술', '창의적 체험활동'],
-            outputType: '캠페인 포스터/영상',
-            notes: `저작권과 초상권을 지키며 핵심 메시지를 1분 내외로 설득력 있게 전달`
-          }
-        ]
-      ];
-      return sets[variantIdx % sets.length].map(item => ({ ...item, topic: polishSentence(item.topic, kw), desc: polishSentence(item.desc, kw), notes: polishSentence(item.notes, kw) }));
+      const allowed = (typeof allowedSubjectsForGrade === 'function') ? allowedSubjectsForGrade() : SUBJECT_LIST;
+      const pickSubjects = arr => {
+        const out = [];
+        arr.concat(inferDomainSubjects(kw), ['국어','사회','과학','도덕','미술','창의적 체험활동']).forEach(x => {
+          if (allowed.includes(x) && !out.includes(x)) out.push(x);
+        });
+        return out.slice(0, 4);
+      };
+      const isMedia = /(스마트폰|미디어|디지털|ai|인공지능|게임|인터넷|영상|숏폼|SNS)/i.test(kw);
+      const isEnv = /(환경|기후|쓰레기|재활용|에너지|생태|숲|물|탄소)/.test(kw);
+      const isHealth = /(건강|급식|음식|운동|안전|교통)/.test(kw);
+      const isPlace = /(동네|마을|지역|시장|학교|공간)/.test(kw);
+      const isLife = /(동물|식물|생명|텃밭|곤충|자연|바다|강)/.test(kw);
+      const isArt = /(예술|음악|미술|공연|축제|책|독서|이야기|시)/.test(kw);
+      let sets;
+      if (isMedia) {
+        sets = [[
+          { angle:'생활 습관·책임 탐구', topic:`${josa(kw,'와/과')} 함께 사는 우리 반 약속 만들기: 사용 습관 자료로 규칙 정하기`, desc:`${kw} 사용 시간과 상황을 기록·분석해 편리함과 건강·관계의 균형을 찾는 학급 약속을 만듭니다.`, subjects:pickSubjects(['도덕','국어','수학','창의적 체험활동']), coreSubject:'도덕', lenses:['기능','연결','책임'], outputType:'직접 입력', output:`${kw} 사용 약속문과 습관 점검표`, notes:'개인 사용 기록은 익명으로 모아 비교하고, 비난이 아닌 선택과 책임에 초점을 둡니다.' },
+          { angle:'미디어 리터러시·관점 탐구', topic:`${kw} 속 정보, 믿어도 될까: 가짜 정보 가려내는 미디어 탐정단`, desc:`${kw}로 접하는 정보의 출처와 근거를 따져 보고, 또래가 이해할 수 있는 판별 안내를 만듭니다.`, subjects:pickSubjects(['국어','사회','도덕','창의적 체험활동']), coreSubject:'국어', lenses:['관점','원인','책임'], outputType:'직접 입력', output:'정보 판별 안내 카드와 발표', notes:'실제 사례는 개인정보를 가리고, 사실·의견·광고를 구분하는 기준을 세웁니다.' },
+          { angle:'관계·소통 탐구', topic:`${kw} 너머의 마음 읽기: 온라인 소통 예절 캠페인`, desc:`${kw}를 통한 대화에서 생기는 오해와 배려의 사례를 살펴보고, 따뜻한 소통 약속을 제안합니다.`, subjects:pickSubjects(['국어','도덕','미술','창의적 체험활동']), coreSubject:'국어', lenses:['연결','관점','책임'], outputType:'캠페인 포스터/영상', output:'온라인 소통 예절 캠페인 자료', notes:'실제 대화 캡처 대신 가상 사례를 만들어 안전하게 토의합니다.' },
+          { angle:'변화·미래 탐구', topic:`${josa(kw,'이/가')} 바꾸는 우리 생활: 편리함과 그림자 함께 보기`, desc:`${kw}가 생활 방식을 어떻게 바꾸었는지 자료로 확인하고, 앞으로의 선택을 제안합니다.`, subjects:pickSubjects(['사회','국어','과학','창의적 체험활동']), coreSubject:'사회', lenses:['변화','기능','책임'], outputType:'탐구 보고서/인포그래픽', output:`${kw} 생활 변화 탐구 보고서`, notes:'좋다·나쁘다 단정 대신 근거와 관점을 나누어 살펴봅니다.' }
+        ]];
+      } else if (isEnv) {
+        sets = [[
+          { angle:'원인·책임 탐구', topic:`${kw} 문제의 원인을 찾아라: 자료로 제안하는 우리 학교 실천`, desc:`${kw}와 관련된 실태를 조사하고 원인을 분석해 실천 가능한 제안을 만듭니다.`, subjects:pickSubjects(['과학','사회','국어','창의적 체험활동']), coreSubject:'과학', lenses:['원인','연결','책임'], outputType:'정책·학교 개선 제안서', output:`${kw} 실천 제안서`, notes:'조사 범위를 학교와 생활 속으로 좁혀 실천까지 연결합니다.' },
+          { angle:'연결·생태 탐구', topic:`${kw}와 이어진 삶: 생태 연결 지도 만들기`, desc:`${kw}가 사람·생물·장소와 어떻게 연결되는지 지도로 나타내고 보전 방법을 제안합니다.`, subjects:pickSubjects(['과학','미술','사회','창의적 체험활동']), coreSubject:'과학', lenses:['연결','변화','책임'], outputType:'지역사회 안내 책자/지도', output:`${kw} 생태 연결 지도`, notes:'관찰 기록과 자료를 근거로 연결 관계를 표시합니다.' }
+        ]];
+      } else if (isHealth) {
+        sets = [[
+          { angle:'원인·습관 탐구', topic:`${kw} 습관 점검단: 자료로 바꾸는 우리 반 건강 약속`, desc:`${kw}와 관련된 생활 습관을 기록·분석해 지킬 수 있는 약속을 만듭니다.`, subjects:pickSubjects(['체육','과학','수학','창의적 체험활동']), coreSubject: allowed.includes('체육') ? '체육' : '과학', lenses:['원인','기능','책임'], outputType:'직접 입력', output:`${kw} 건강 약속문과 점검표`, notes:'개인 정보는 익명으로 다루고 실천 가능한 작은 약속부터 정합니다.' },
+          { angle:'관점·캠페인 탐구', topic:`모두가 편한 ${kw}: 서로 다른 입장을 듣고 제안하기`, desc:`${kw}를 둘러싼 서로 다른 입장을 듣고 모두가 공감할 제안을 만듭니다.`, subjects:pickSubjects(['사회','국어','도덕','창의적 체험활동']), coreSubject:'사회', lenses:['관점','연결','책임'], outputType:'캠페인 포스터/영상', output:`${kw} 캠페인 자료`, notes:'입장 차이를 근거와 함께 정리합니다.' }
+        ]];
+      } else if (isLife) {
+        sets = [[
+          { angle:'변화·관찰 탐구', topic:`${kw} 관찰 일지: 변화의 순간을 기록하고 소개하기`, desc:`${kw}의 변화를 꾸준히 관찰·기록해 규칙과 원리를 찾아 소개합니다.`, subjects:pickSubjects(['과학','국어','미술','창의적 체험활동']), coreSubject:'과학', lenses:['변화','형태','연결'], outputType:'탐구 보고서/인포그래픽', output:`${kw} 관찰 일지와 소개 자료`, notes:'같은 시간·같은 자리에서 기록해 변화를 비교합니다.' },
+          { angle:'연결·책임 탐구', topic:`${kw}와 함께 살기: 돌봄 약속 제안하기`, desc:`${kw}와 사람의 연결을 살펴보고 함께 살기 위한 돌봄 방법을 제안합니다.`, subjects:pickSubjects(['과학','도덕','국어','창의적 체험활동']), coreSubject:'과학', lenses:['연결','책임','관점'], outputType:'정책·학교 개선 제안서', output:`${kw} 돌봄 약속 제안서`, notes:'실제로 지킬 수 있는 돌봄 행동으로 좁힙니다.' }
+        ]];
+      } else if (isArt) {
+        sets = [[
+          { angle:'관점·표현 탐구', topic:`${kw}로 전하는 우리 이야기: 작품을 만들고 전시하기`, desc:`${kw}의 표현 방법을 탐구해 우리 이야기를 작품으로 만들고 관람객과 나눕니다.`, subjects:pickSubjects(['미술','국어','음악','창의적 체험활동']), coreSubject: allowed.includes('미술') ? '미술' : '국어', lenses:['관점','형태','연결'], outputType:'전시회/체험 부스', output:`${kw} 작품 전시와 해설`, notes:'표현 의도를 작품 설명에 함께 담습니다.' },
+          { angle:'변화·문화 탐구', topic:`${kw}의 어제와 오늘: 달라진 모습 비교 전시`, desc:`${kw}가 시간에 따라 어떻게 달라졌는지 자료로 비교해 전시합니다.`, subjects:pickSubjects(['사회','국어','미술','창의적 체험활동']), coreSubject:'사회', lenses:['변화','관점','연결'], outputType:'전시회/체험 부스', output:`${kw} 비교 전시 자료`, notes:'옛 자료와 오늘 자료의 출처를 밝힙니다.' }
+        ]];
+      } else if (isPlace) {
+        sets = [[
+          { angle:'연결·관점 탐구', topic:`${kw} 탐험 지도: 처음 오는 친구도 찾아오는 안내 만들기`, desc:`${kw}의 장소와 사람들의 삶을 조사해 처음 오는 사람도 이해할 안내 지도를 만듭니다.`, subjects:pickSubjects(['사회','국어','미술','창의적 체험활동']), coreSubject:'사회', lenses:['연결','형태','관점'], outputType:'지역사회 안내 책자/지도', output:`${kw} 탐험 지도와 안내 책자`, notes:'현장 조사는 안전 수칙과 인터뷰 예절을 먼저 정합니다.' },
+          { angle:'책임·개선 탐구', topic:`모두가 편한 ${kw}: 불편을 찾아 개선 제안하기`, desc:`${kw}에서 겪는 불편을 조사하고 원인을 분석해 개선안을 제안합니다.`, subjects:pickSubjects(['사회','도덕','국어','창의적 체험활동']), coreSubject:'사회', lenses:['원인','책임','관점'], outputType:'정책·학교 개선 제안서', output:`${kw} 개선 제안서`, notes:'당사자 의견을 근거로 제안의 우선순위를 정합니다.' }
+        ]];
+      } else {
+        sets = [[
+          { angle:'연결·관점 탐구', topic:`${kw}와 우리 삶: 연결 고리를 찾아 제안하기`, desc:`${kw}가 우리 생활과 어떻게 연결되는지 조사해 더 나은 선택을 제안합니다.`, subjects:pickSubjects(inferDomainSubjects(kw)), coreSubject:pickSubjects(inferDomainSubjects(kw))[0], lenses:['연결','관점','책임'], outputType:'탐구 보고서/인포그래픽', output:`${kw} 탐구 보고서와 제안 발표`, notes:'주제와 직접 관련된 사례부터 좁혀 조사합니다.' },
+          { angle:'변화·원인 탐구', topic:`${kw}의 어제와 오늘: 달라진 이유 찾기`, desc:`${kw}가 어떻게 달라졌고 그 원인은 무엇인지 자료로 확인해 발표합니다.`, subjects:pickSubjects(['사회','국어','과학','창의적 체험활동']), coreSubject:'사회', lenses:['변화','원인','관점'], outputType:'탐구 보고서/인포그래픽', output:`${kw} 변화 탐구 보고서`, notes:'자료의 출처와 시기를 함께 기록합니다.' },
+          { angle:'기능·설계 탐구', topic:`${kw}를 더 잘 쓰기: 불편을 줄이는 방법 설계하기`, desc:`${kw}의 작동 방식과 불편한 점을 살펴보고 개선 방법을 설계해 시험합니다.`, subjects:pickSubjects(['과학','미술','국어','창의적 체험활동']), coreSubject:'과학', lenses:['기능','원인','책임'], outputType:'시제품/메이커 제작물', output:`${kw} 개선 설계안과 시제품`, notes:'사용자 의견을 듣고 한 번 이상 고쳐 봅니다.' },
+          { angle:'책임·실천 탐구', topic:`${kw} 약속 만들기: 함께 지킬 규칙 정하기`, desc:`${kw}를 둘러싼 서로 다른 생각을 듣고 함께 지킬 약속을 만들어 실천합니다.`, subjects:pickSubjects(['도덕','국어','사회','창의적 체험활동']), coreSubject:'도덕', lenses:['책임','관점','연결'], outputType:'직접 입력', output:`${kw} 약속문과 실천 점검표`, notes:'약속은 지킬 수 있는 행동으로 구체화합니다.' }
+        ]];
+      }
+      // 변주: 같은 후보를 순서만 바꾸지 않고 관점 순서를 회전시켜 다시 고를 수 있게 한다
+      const base = sets[0];
+      const rot = ((variantIdx % base.length) + base.length) % base.length;
+      const ordered = base.slice(rot).concat(base.slice(0, rot));
+      return ordered.map(item => ({ ...item, topic: polishSentence(item.topic, kw), desc: polishSentence(item.desc, kw), notes: polishSentence(item.notes, kw) }));
     }
 
     async function runRecommendTopics(isRefresh = false, quickWord = null) {
@@ -1336,8 +1320,8 @@
 
       let suggestions = null;
       if (state.mode === 'gemini' && state.apiKey) {
-        const prompt = `당신은 대구미래학교 학생 중심 탐구 프로젝트 수업 설계 전문가입니다.
-교사가 입력한 핵심 단어 하나를 바탕으로, ${state.step1.grade} 학생들에게 적합한 30차시 프로젝트 수업 주제 4가지를 서로 다른 탐구 관점으로 추천해 주세요.
+        const prompt = `${DESIGN_PRINCIPLES}
+교사가 입력한 핵심 단어 하나를 바탕으로, ${state.step1.grade} 학생들에게 적합한 30차시 프로젝트 수업 주제 4가지를 서로 다른 탐구 관점으로 추천해 주세요. 억지스러운 형식 템플릿(예: 단어만 바꿔 끼운 현장 답사·시제품·체험 지도)을 금지하고, 단어의 실제 맥락에서 출발하세요.
 - 핵심 단어: ${kw}
 - 변주 번호(이전 추천과 겹치지 않게 새로운 아이디어 제시): ${nextVariant + 1}
 
@@ -1348,8 +1332,11 @@
       "angle": "탐구 관점 태그(예: 현장 관찰형, 데이터 분석형, 메이커 해결형, 캠페인 실천형)",
       "topic": "구체적이고 흥미로운 프로젝트 주제명(1문장)",
       "desc": "어떤 탐구와 실천을 하는지 간단 설명(1문장)",
-      "subjects": ["핵심교과(가장 많은 차시)", "연계교과2", "연계교과3", "창의적 체험활동"], // 최소 4개 교과·창체
-      "outputType": "캠페인 포스터/영상 | 정책·학교 개선 제안서 | 시제품/메이커 제작물 | 탐구 보고서/인포그래픽 | 전시회/체험 부스 | 지역사회 안내 책자/지도 중 택1",
+      "subjects": ["핵심교과(가장 많은 차시)", "연계교과2", "연계교과3", "창의적 체험활동"],
+      "coreSubject": "핵심교과",
+      "lenses": ["연결", "책임"],
+      "output": "구체적인 산출물 이름",
+      "outputType": "직접 입력",
       "notes": "교사 유의사항 1문장"
     }
   ]
@@ -1360,8 +1347,11 @@
             angle: item.angle || '탐구 프로젝트',
             topic: item.topic || `${kw} 탐구 프로젝트`,
             desc: item.desc || '',
-            subjects: Array.isArray(item.subjects) ? item.subjects.filter(s => SUBJECT_LIST.includes(s)) : inferDomainSubjects(kw),
-            outputType: OUTPUT_OPTIONS.includes(item.outputType) ? item.outputType : '캠페인 포스터/영상',
+            subjects: Array.isArray(item.subjects) ? item.subjects.filter(s => allowedSubjectsForGrade().includes(s)) : inferDomainSubjects(kw),
+            coreSubject: item.coreSubject || '',
+            lenses: Array.isArray(item.lenses) ? item.lenses.filter(l => LENS_LIST.some(x => x.name === l)).slice(0, 3) : [],
+            output: item.output || '',
+            outputType: '직접 입력',
             notes: item.notes || ''
           }));
         }
@@ -1388,25 +1378,46 @@
       saveState();
     }
 
-    function selectRecommendedTopic(idx) {
+    async function selectRecommendedTopic(idx) {
       const item = state.keywordSearch.suggestions[idx];
       if (!item) return;
       state.keywordSearch.selectedIdx = idx;
+      resetDownstreamDesign();
       state.step1.topic = item.topic;
-      if (Array.isArray(item.subjects) && item.subjects.length > 0) {
-        state.step1.subjects = [...item.subjects];
-      }
-      if (item.outputType && OUTPUT_OPTIONS.includes(item.outputType)) {
-        state.step1.outputType = item.outputType;
-      }
-      if (item.notes) {
-        state.step1.notes = item.notes;
-      }
+      state.step1.curriculum = null;
+      state.step1.outputType = '직접 입력';
+      state.step1.customOutput = item.output || item.outputType || '프로젝트 산출물';
+      if (item.notes) state.step1.notes = item.notes;
       applyNatureVariant();
-      const enr = applyAutoEnrich(item.topic, null);
-      saveState();
-      render();
-      showToast(`주제 반영 완료! 성취기준 ${enr.codes.length}개·렌즈 ${enr.lenses.join('·')}가 자동 연결됐어요.`);
+      const hint = { subjects4: item.subjects, coreSubject: item.coreSubject, lenses: item.lenses };
+      const enr = applyAutoEnrich(item.topic, hint);
+      saveState(); render();
+      showToast(`주제 확정! 성취기준 ${enr.codes.length}개·렌즈 ${enr.lenses.join('·')}가 연결됐어요.`);
+      if (state.mode === 'gemini' && state.apiKey) {
+        showToast('AI가 핵심 아이디어·탐구질문·GRASPS를 다듬는 중이에요…');
+        const before = buildAutoEnrich(item.topic, hint);
+        const aiData = await aiEnrichTopic(item.topic);
+        if (aiData) {
+          const after = buildAutoEnrich(item.topic, { ...aiData, subjects4: aiData.subjects4 || item.subjects, coreSubject: aiData.coreSubject || item.coreSubject, lenses: aiData.lenses || item.lenses });
+          const ok = await confirmAiChanges('AI 설계 다듬기 확인 (확정하면 다음 단계로)', [
+            { label: '핵심아이디어', before: before.coreIdea, after: after.coreIdea },
+            { label: '렌즈·교과', before: before.lenses.join(' · ') + ' / ' + before.subjects4.join(', '), after: after.lenses.join(' · ') + ' / ' + after.subjects4.join(', ') },
+            { label: '탐구질문', before: lensQuestionsFor(before.lenses, item.topic).join('\n'), after: lensQuestionsFor(after.lenses, item.topic, after.lensQuestions).join('\n') },
+            { label: 'GRASPS', before: `${before.grasps.role} / ${before.grasps.audience} / ${before.grasps.situation}`, after: `${after.grasps.role} / ${after.grasps.audience} / ${after.grasps.situation}` },
+            { label: '성취기준 코드', before: before.codes.join(' '), after: after.codes.join(' ') }
+          ]);
+          if (ok) {
+            state.step1.curriculum = after; state.step1.subjects = [...after.subjects4];
+            state.step1.lenses = [...after.lenses]; state.step1.coreSubject = after.coreSubject;
+            ensureFrame().lens = after.lenses.join(' · ');
+            saveState(); render(); showToast('AI 설계를 확정했어요. 다음 단계로 넘어가세요.');
+          } else {
+            saveState(); render(); showToast('AI 다듬기를 취소했어요. 규칙 기반 설계가 유지돼요.');
+          }
+        } else {
+          showToast('AI 다듬기에 실패해 규칙 기반 설계가 유지돼요.', 'warn');
+        }
+      }
     }
 
     function generateStep2RuleBased(variantIdx = 0) {
@@ -1430,7 +1441,7 @@
             `'${topic}'과(와) 관련된 사진·영상과 사례를 읽고, 직접 만나고 관찰하고 싶은 핵심 탐구 질문을 도출합니다.`,
             `현장 답사, 관찰 일지 작성, 당사자 인터뷰로 기초 실태를 조사하고 1차 공유회에서 동료 피드백을 받습니다.`,
             `1차 피드백을 바탕으로 현장의 근본 원인을 심화 분석하고, 현장에 적합한 해결 아이디어를 확장·공유합니다.`,
-            `2차 피드백을 반영해 '${output}' 시제품을 제작하고, 현장 적용 가능성을 중심으로 3차 시연·보완합니다.`,
+            `2차 피드백을 반영해 '${output}' 초안을 제작하고, 현장 적용 가능성을 중심으로 3차 시연·보완합니다.`,
             `완성된 '${output}'을(를) 공동체에 발표하고 실제 현장에 적용한 뒤 배움과 성장을 성찰합니다.`
           ],
           shares: [
@@ -1453,7 +1464,7 @@
             `'${topic}' 관련 기사, 통계, 공공 데이터를 비판적으로 읽고 검증이 필요한 핵심 탐구 질문을 도출합니다.`,
             `온라인 설문과 기초 데이터 수집·시각화를 수행하고, 1차 데이터 공유회에서 분석 타당성 피드백을 받습니다.`,
             `1차 피드백을 바탕으로 상관관계와 근본 원인을 심화 분석하고, 데이터 기반 해결 전략을 확장·공유합니다.`,
-            `2차 피드백을 반영해 근거가 뚜렷한 '${output}' 시제품을 설계·제작하고 3차 검토·보완합니다.`,
+            `2차 피드백을 반영해 근거가 뚜렷한 '${output}' 초안을 설계·제작하고 3차 검토·보완합니다.`,
             `완성된 '${output}'을(를) 발표·배포하고 실제 생활 속 변화 데이터를 확인하며 성장을 성찰합니다.`
           ],
           shares: [
@@ -1499,7 +1510,7 @@
             `'${topic}' 관련 다양한 입장문과 쟁점 자료를 읽고, 함께 토론할 핵심 탐구 질문을 도출합니다.`,
             `이해관계자별 입장과 실태를 조사하고 1차 학급 공론장 공유회에서 다양한 시각의 피드백을 받습니다.`,
             `1차 피드백을 바탕으로 심화 토의·토론을 진행하여 공동의 해결 원칙과 캠페인 아이디어를 확장·공유합니다.`,
-            `2차 피드백을 반영해 참여형 '${output}' 캠페인 시제품을 기획·제작하고 3차 모의 시연 및 보완합니다.`,
+            `2차 피드백을 반영해 참여형 '${output}' 캠페인 자료 초안을 기획·제작하고 3차 모의 시연 및 보완합니다.`,
             `전교생·지역사회 대상 최종 공유회와 실천 챌린지를 운영하고, 공동체 변화와 나의 성장을 성찰합니다.`
           ],
           shares: [
@@ -1559,6 +1570,14 @@
       ];
 
       const d = variantDesigns[v.id];
+      const ctx = projectContext();
+      const goalSuffix = [
+        ` 핵심 아이디어와 렌즈(${ctx.lenses.join('·')}) 탐구질문을 확인한다.`,
+        ` '${ctx.output}'에 담을 근거를 모은다.`,
+        ` ${ctx.audience}에게 전할 핵심 근거와 제안을 다듬는다.`,
+        ` ${ctx.role}로서 '${ctx.output}' 초안을 만들고 피드백을 반영한다.`,
+        ` ${ctx.audience}에게 '${ctx.output}'을(를) 전하고 핵심 아이디어를 새 상황에 적용해 성찰한다.`
+      ];
       return {
         variant: v.id,
         coreIdea: (state.step1.curriculum && state.step1.curriculum.coreIdea) ? state.step1.curriculum.coreIdea : polishSentence(d.coreIdea, topic),
@@ -1568,7 +1587,7 @@
           id: p.id,
           name: p.name,
           hours: state.step2.phases[idx].hours || p.defaultHours,
-          goal: polishSentence(d.goals[idx], topic),
+          goal: polishSentence(d.goals[idx] + goalSuffix[idx], topic),
           sharePoint: polishSentence(d.shares[idx], topic)
         }))
       };
@@ -2077,12 +2096,20 @@
           : -1;
         const isExtra = i > 0 && tplIdx === prevTplIdx;
         const fix = s => polishSentence(natureText(s, nature), topicShort);
+        const ctx = projectContext();
+        const coherence = [
+          `핵심 아이디어와 렌즈(${ctx.lenses.join('·')}) 탐구질문을 확인하기`,
+          `'${ctx.output}'에 담을 근거 자료 모으기`,
+          `${ctx.audience}에게 전할 근거와 제안 다듬기`,
+          `${ctx.role}로서 '${ctx.output}' 초안 만들고 피드백 반영하기`,
+          `${ctx.audience}에게 '${ctx.output}' 전하고 성찰하기`
+        ][phaseIdx];
         result.push({
           title: fix(isExtra ? `${tpl.title} (심화·보충)` : tpl.title),
           intro: fix(tpl.intro),
           dev: fix(tpl.dev),
           close: fix(tpl.close),
-          studentAct: fix(verbifyAct(natureText(tpl.studentAct, nature))),
+          studentAct: fix(verbifyAct(natureText(tpl.studentAct, nature)) + ' · ' + coherence),
           question: fix(tpl.question),
           tools: fix(tpl.tools)
         });
@@ -2106,6 +2133,8 @@
       ][v.id];
       const topicShort = topic.split(':')[0].trim();
       const nature = topicNature(topic, output);
+      const ctx = projectContext();
+      const goalLine = `${ctx.role}로서 ${ctx.audience}에게 '${output}'을(를) 전하여 핵심 아이디어를 증명한다`;
 
       return polishDeep({
         variant: v.id,
@@ -2132,7 +2161,7 @@
             phaseName: '4. 탐구하고 공유하고 3차 (해결안·시제품 공유)',
             peerQuestions: [
               `2차 피드백이 '${output}' 시제품 설계와 제작에 충실히 반영되었는가?`,
-              `실제 대상자(학생·지역민)가 보았을 때 핵심 메시지가 명확하고 설득력 있는가?`,
+              `${ctx.audience}가 보았을 때 '${output}'의 근거와 제안이 명확하고 설득력 있는가?`,
               `실제 학교와 생활에 적용하기 전 꼭 보완해야 할 1가지는 무엇인가?`
             ],
             teacherPoints: `산출물 제작 과정의 역할 수행과 문제 해결력, 피드백을 바탕으로 시제품을 개선하려는 끈기와 유연성을 관찰합니다.`
@@ -2140,7 +2169,7 @@
           {
             phaseName: '5. 공유하고 적용하고 (최종 공유 및 적용)',
             peerQuestions: [
-              `최종 '${output}' 발표에서 ${focusLabel}의 근거와 해결책이 설득력 있게 전달되었는가?`,
+              `최종 '${output}' 발표에서 핵심 아이디어의 근거가 ${ctx.audience}에게 설득력 있게 전달되었는가?`,
               `실제 학교·생활 적용 계획이 구체적이고 꾸준히 실천 가능한가?`,
               `30차시 여정 동안 함께 성장한 동료에게 전하고 싶은 칭찬은 무엇인가?`
             ],
@@ -2149,38 +2178,31 @@
         ],
         actionPlan: [
           { area: '나의 실천 목표', guide: `'${topicShort}' 해결을 위해 ${focusLabel} 관점에서 내가 직접 실천할 변화 목표를 적어요.`, example: `매일 교실과 가정에서 1가지 이상 핵심 실천 수칙 지키기` },
-          { area: '실천 장소 및 대상', guide: `어디서, 누구와 함께 '${output}'을(를) 적용할지 정해요.`, example: `우리 반 교실, 학교 중앙 현관, 가정 내 가족 구성원` },
+          { area: '실천 장소 및 대상', guide: `어디서, 누구와 함께 '${output}'을(를) 적용할지 정해요.`, example: `${ctx.audience}에게 '${output}'을(를) 전하는 자리` },
           { area: '구체적 실천 행동 (주간)', guide: `요일별·상황별로 실천할 구체적인 행동을 적어요.`, example: `월·수·금 점심시간 캠페인 안내 및 실천 체크리스트 점검` },
           { area: '적용 결과 및 성장 기록', guide: `실제로 적용해 보니 어떤 변화가 있었는지, 앞으로 계속 이어갈 점은 무엇인지 기록해요.`, example: `친구들이 먼저 관심을 보이고 동참해 주어 보람을 느꼈음` }
         ],
         rubric: [
           {
-            criteria: `탐구 질문 및 ${focusLabel}`,
-            excellent: `[도약] 주제를 다각도로 읽고 핵심 탐구 질문을 스스로 도출하며, ${josa(focusLabel, '와/과')} ${subjText} 교과 근거를 비판적으로 분석해 논리적으로 정리함.`,
-            good: `[성장] 주제 관련 실태를 이해하고 탐구 질문을 도출하며, ${focusLabel} 자료를 바탕으로 문제의 원인을 타당하게 정리함.`,
-            developing: `[기초] 교사나 동료의 도움을 받아 탐구 질문을 정하고, 기본적인 자료를 수집하여 정리함.`,
-            beginning: `[출발] 주제에 대한 관심을 보이나 탐구 질문 설정과 자료 정리에 지속적인 안내가 필요함.`
+            criteria: `지식·이해: 핵심 개념을 '${output}'에 담기 (목표: ${goalLine})`,
+            excellent: `[잘함] 핵심 개념의 관계를 사례 2가지 이상 근거로 들어 '${output}'에 정확히 담아 ${ctx.audience}가 이해할 수 있게 설명한다.`,
+            good: `[보통] 핵심 개념의 관계를 사례 1가지 근거로 들어 '${output}'에 담아 설명한다.`,
+            developing: `[노력요함] 교사의 안내나 예시 자료의 도움을 받아 핵심 개념을 '${output}'에 담아 보기를 시도한다.`,
+            beginning: `[노력요함] 교사의 안내나 예시 자료의 도움을 받아 핵심 개념을 '${output}'에 담아 보기를 시도한다.`
           },
           {
-            criteria: '공유·피드백 기반 발전(성장)',
-            excellent: `[도약] 1·2·3차 공유회에서 동료 피드백을 적극적으로 경청·수용하여 자신의 탐구와 '${output}'을(를) 눈에 띄게 심화·보완함.`,
-            good: `[성장] 동료의 피드백을 존중하고 주요 제안 사항을 다음 탐구 및 시제품 보완 과정에 반영함.`,
-            developing: `[기초] 공유회에 참여하여 피드백을 주고받으나, 이를 다음 단계에 구체적으로 반영하는 데 일부 도움이 필요함.`,
-            beginning: `[출발] 공유회 참여가 소극적이며 피드백을 해석하고 적용하는 연습이 필요함.`
+            criteria: `과정·기능: 탐구·공유·피드백을 거쳐 '${output}' 완성하기`,
+            excellent: `[잘함] 자료·조사 증거를 바탕으로 '${output}'을(를) 제작하고, 1·2·3차 공유회 피드백을 반영해 완성도를 높인다.`,
+            good: `[보통] 조사한 자료를 근거로 '${output}'을(를) 제작하고, 피드백 중 일부를 반영한다.`,
+            developing: `[노력요함] 안내를 받아 자료를 모으고 '${output}' 제작을 단계별로 시도한다.`,
+            beginning: `[노력요함] 안내를 받아 자료를 모으고 '${output}' 제작을 단계별로 시도한다.`
           },
           {
-            criteria: '해결안 설계 및 산출물 완성도',
-            excellent: `[도약] 근본 원인에 부합하는 창의적이고 실현 가능한 해결안을 설계하고, 전달력과 완성도가 매우 높은 '${output}'을(를) 구현함.`,
-            good: `[성장] 문제 해결에 적합한 아이디어를 선정하고, 핵심 메시지가 잘 드러나는 '${output}'을(를) 성실히 제작함.`,
-            developing: `[기초] 해결 아이디어를 산출물로 표현하였으나, 근거 연결이나 세부 완성도 면에서 보완이 필요함.`,
-            beginning: `[출발] 산출물 제작 과정을 완수하는 데 어려움을 겪어 단계별 지원이 필요함.`
-          },
-          {
-            criteria: '실제 적용 및 협력적 성찰',
-            excellent: `[도약] 최종 결과물을 실제 학교·생활 속에 주도적으로 적용해 변화를 이끌어내며, 30차시 동안의 배움과 성장을 깊이 있게 성찰함.`,
-            good: `[성장] 실천 계획에 따라 생활 속 적용 활동에 성실히 참여하고, 자신의 성장과 아쉬운 점을 구체적으로 성찰함.`,
-            developing: `[기초] 안내된 적용 활동에 참여하며, 간단한 수준으로 활동 소감을 정리함.`,
-            beginning: `[출발] 생활 속 적용으로 이어가는 데 어려움이 있어 작은 실천 과제부터 함께 시작할 필요가 있음.`
+            criteria: `가치·태도: ${ctx.audience}에게 전하고 실천·성찰하기`,
+            excellent: `[잘함] ${ctx.role}로서 ${ctx.audience}에게 '${output}'을(를) 전하고, 배운 원리를 새 상황에 적용한 결과와 한계를 구체적으로 성찰한다.`,
+            good: `[보통] ${ctx.audience}에게 '${output}'을(를) 전하는 활동에 참여하고, 배운 점과 아쉬운 점을 기록한다.`,
+            developing: `[노력요함] 안내를 받아 ${ctx.audience}에게 전하는 활동에 참여하고 간단한 소감을 말해 보기를 시도한다.`,
+            beginning: `[노력요함] 안내를 받아 ${ctx.audience}에게 전하는 활동에 참여하고 간단한 소감을 말해 보기를 시도한다.`
           }
         ]
       }, topicShort, nature);
@@ -2209,7 +2231,7 @@
             const ok = await confirmAiChanges('AI 주제 보강 확인', [
               { label: '핵심아이디어', before: before.coreIdea, after: after.coreIdea },
               { label: '렌즈·교과', before: before.lenses.join(' · ') + ' / ' + before.subjects4.join(', '), after: after.lenses.join(' · ') + ' / ' + after.subjects4.join(', ') },
-              { label: '탐구질문', before: [before.questions.F, before.questions.C, before.questions.D].join('\n'), after: [after.questions.F, after.questions.C, after.questions.D].join('\n') },
+              { label: '탐구질문', before: lensQuestionsFor(before.lenses, state.step1.topic, before.lensQuestions).join('\n'), after: lensQuestionsFor(after.lenses, state.step1.topic, after.lensQuestions).join('\n') },
               { label: '성취기준 코드', before: before.codes.join(' '), after: after.codes.join(' ') }
             ]);
             if (ok) {
@@ -2230,8 +2252,8 @@
 
       let generated = null;
       if (state.mode === 'gemini' && state.apiKey) {
-        const prompt = `당신은 대구미래학교 학생 중심 탐구 프로젝트 수업 설계 전문가입니다.
-다음 조건과 추천 스타일에 맞춰 30차시 프로젝트 수업의 핵심 설계를 한국어 JSON으로 생성하세요.
+        const prompt = `${DESIGN_PRINCIPLES}
+다음 조건에 맞춰 30차시 프로젝트 수업의 핵심 설계를 한국어 JSON으로 생성하세요. 억지 템플릿을 금지합니다.
 - 주제: ${state.step1.topic}
 - 대상 학년: ${state.step1.grade}
 - 연계 교과: ${state.step1.subjects.join(', ')}
@@ -2240,7 +2262,7 @@
 - 학생 수준 및 유의사항: ${state.step1.notes || '없음'}
 - 이번 추천 스타일(이전 안과 확연히 다르게 구성): ${vInfo.badge} (${vInfo.style})
 - 주제 성격에 맞지 않는 현장 답사·당사자 인터뷰·문제 해결 틀을 억지로 넣지 마세요. 창작·표현 주제는 감상·창작·전시로, 실험·관찰 주제는 관찰·실험·증거로 구성하세요.
-- 개념적 렌즈(형태/기능/원인/변화/연결/관점/책임) 중 2~3개를 골라 핵심아이디어·탐구질문(F→C→D)·개념적 이해가 유기적으로 연계되게 하세요. 선택 렌즈: ${(state.step1.lenses || []).join(', ') || '자동 추천'}
+- 선택 렌즈: ${(state.step1.lenses || []).join(', ') || '자동 추천'} (탐구질문 개수는 선택 렌즈 개수와 같게, 렌즈마다 하나씩)
 - GRASPS 수행과제는 일반화를 새 맥락에서 증명하는 무대로, 청중은 교사가 아닌 진짜 청중으로 구체화하세요.
 
 반드시 다음 JSON 스키마를 따르세요:
@@ -2257,7 +2279,7 @@
             variant: nextVariant,
             coreIdea: aiRes.coreIdea,
             standards: aiRes.standards || '',
-            questions: Array.isArray(aiRes.questions) ? aiRes.questions.slice(0, 3) : ['', '', ''],
+            questions: (Array.isArray(aiRes.questions) && aiRes.questions.length === currentLenses().length) ? aiRes.questions.map(q => polishSentence(String(q).replace(/^\s*\([A-Za-z]\)\s*/, ''), state.step1.topic)) : lensQuestionsFor(currentLenses(), state.step1.topic, state.step1.curriculum && state.step1.curriculum.lensQuestions),
             phases: FIXED_PHASES.map((p, idx) => ({
               id: p.id,
               name: p.name,
@@ -2364,11 +2386,12 @@ ${phaseIdx > 0 ? `이전 구간 공유·피드백 결과(반드시 첫 차시 �
 
       let generated = null;
       if (state.mode === 'gemini' && state.apiKey) {
-        const prompt = `당신은 대구미래학교 과정 중심 평가 전문가입니다.
+        const prompt = `${DESIGN_PRINCIPLES}
+과정 중심 평가를 설계하세요. 수행과제 목표: ${(state.step1.curriculum && state.step1.curriculum.grasps) ? state.step1.curriculum.grasps.role + '로서 ' + state.step1.curriculum.grasps.audience + '에게 ' + getOutputLabel() + '을(를) 전한다' : getOutputLabel()}
 주제: ${state.step1.topic} (${state.step1.grade}, 교과: ${state.step1.subjects.join(', ')}, 산출물: ${getOutputLabel()})
 이번 추천 스타일: ${vInfo.badge} (${vInfo.style})
 주제 성격에 맞지 않는 현장 답사·당사자 인터뷰·문제 해결 틀을 억지로 넣지 마세요.
-다음 JSON 스키마로 매 공유 차시의 동료 피드백 질문·관찰 포인트, 실천 계획표, 루브릭을 한국어로 생성하세요. 루브릭은 잘함/보통/노력요함 3단계로 쓰되(excellent=잘함, good=보통, developing=노력요함, beginning은 developing과 동일하게), 기술어는 관찰 가능한 행동으로, 낮은 단계는 '안내를 받아 ~을 시도한다' 같은 성장 지향 표현으로, 핵심 아이디어 일반화와 정렬하세요. 기타 평가는 평가방법만 나열하세요(관찰평가 · 자기평가 · 동료평가 · 포트폴리오 평가).
+다음 JSON 스키마로 매 공유 차시의 동료 피드백 질문·관찰 포인트, 실천 계획표, 루브릭을 한국어로 생성하세요. 루브릭은 잘함/보통/노력요함 3단계로 쓰되(excellent=잘함, good=보통, developing=노력요함, beginning은 developing과 동일하게), 기술어는 관찰 가능한 행동으로, 낮은 단계는 '안내를 받아 ~을 시도한다' 같은 성장 지향 표현으로, 핵심 아이디어 일반화와 정렬하세요. 기타 평가는 "방법명: 설명" 형식 3줄로 쓰세요(개별 구두 질문 또는 서술형 평가: 개념적 이해 확인 / 자기평가 및 성장 기록지: 생각 변화 성찰 / 교사 관찰평가 및 동료평가: 존중·협력 태도).
 {
   "shareAssessments": [
     { "phaseName": "구간명", "peerQuestions": ["질문1", "질문2", "질문3"], "teacherPoints": "과정 중심 평가 관찰 포인트" }
@@ -2377,7 +2400,9 @@ ${phaseIdx > 0 ? `이전 구간 공유·피드백 결과(반드시 첫 차시 �
     { "area": "항목명", "guide": "학생 안내 문구", "example": "작성 예시" }
   ],
   "rubric": [
-    { "criteria": "평가 요소", "excellent": "도약 기준", "good": "성장 기준", "developing": "기초 기준", "beginning": "출발 기준" }
+    { "criteria": "지식·이해: 핵심 개념을 산출물에 담기", "excellent": "[잘함] 목표(G)와 수행과제에 연동된 관찰 가능한 행동, 산출물·청중 구체 명시", "good": "[보통] 같은 기준의 중간 수준 행동", "developing": "[노력요함] 안내를 받아 시도하는 성장 지향 행동", "beginning": "[노력요함] developing과 동일" },
+    { "criteria": "과정·기능: 탐구·공유·피드백을 거쳐 산출물 완성하기", "excellent": "[잘함] ...", "good": "[보통] ...", "developing": "[노력요함] ...", "beginning": "[노력요함] ..." },
+    { "criteria": "가치·태도: 청중에게 전하고 실천·성찰하기", "excellent": "[잘함] 역할·청중·산출물 명시", "good": "[보통] ...", "developing": "[노력요함] ...", "beginning": "[노력요함] ..." }
   ]
 }`;
         const aiRes = await callGeminiJSON(prompt);
@@ -2547,18 +2572,36 @@ ${phaseIdx > 0 ? `이전 구간 공유·피드백 결과(반드시 첫 차시 �
       const c = state.step1.curriculum;
       return (c && Array.isArray(c.lenses)) ? c.lenses : ['연결', '변화'];
     }
-    function lensQuestionsFor(lenses, topic) {
-      const hook = String(topic || '이 프로젝트').split(':')[0].trim();
+    function lensConceptFor(topic) {
+      const t = String(topic || '');
+      if (/(스마트폰|미디어|디지털|숏폼|SNS|인터넷|게임)/i.test(t)) return '디지털 매체';
+      if (/(AI|인공지능|로봇)/i.test(t)) return '인공지능 기술';
+      if (/(쓰레기|재활용|분리수거)/.test(t)) return '자원 순환';
+      if (/(환경|기후|생태|숲|에너지|탄소)/.test(t)) return '자연환경';
+      if (/(문화유산|전통|역사)/.test(t)) return '문화유산';
+      if (/(시장|소비|경제|무역)/.test(t)) return '경제 활동';
+      if (/(동네|마을|지역)/.test(t)) return '지역 공동체';
+      if (/(건강|급식|음식|운동)/.test(t)) return '건강한 생활';
+      if (/(동물|식물|생명|곤충|텃밭)/.test(t)) return '생명';
+      const kw = (typeof topicKeywords === 'function') ? topicKeywords(t).filter(k => k.length >= 2)[0] : '';
+      return kw || t.split(':')[0].trim() || '탐구 대상';
+    }
+    function lensQuestionsFor(lenses, topic, aiQuestions) {
+      const ls = (lenses && lenses.length ? lenses : ['연결', '변화']).slice(0, 3);
+      if (Array.isArray(aiQuestions) && aiQuestions.length === ls.length && aiQuestions.every(q => q && q.length > 8)) {
+        return aiQuestions.map(q => polishSentence(String(q).replace(/^\s*\([A-Za-z]\)\s*/, ''), topic));
+      }
+      const concept = lensConceptFor(topic);
       const tpl = {
-        '형태': `'${hook}'은(는) 어떤 모습과 구조를 가지고 있으며, 그 특징은 어떻게 분류할 수 있을까?`,
-        '기능': `'${hook}'은(는) 어떻게 작동하며, 누구에게 어떤 역할을 할까?`,
-        '원인': `'${hook}'은(는) 왜 그렇게 되며, 어떤 원인이 그 결과를 만들어낼까?`,
-        '변화': `'${hook}'은(는) 시간과 상황에 따라 어떻게 변하고 있으며, 그 변화는 무엇을 보여줄까?`,
-        '연결': `'${hook}'은(는) 다른 사람·장소·요소와 어떻게 연결되어 서로 영향을 주고받을까?`,
-        '관점': `'${hook}'을(를) 누구의 관점에서 보느냐에 따라 어떻게 다르게 해석될까?`,
-        '책임': `'${hook}'을(를) 마주한 우리는 어떤 선택을 하고 어떤 책임을 져야 할까?`
+        '형태': `${josa(concept,'은/는')} 어떤 모습과 구조를 지니며, 그 특징은 어떤 기준으로 분류할 수 있을까?`,
+        '기능': `${josa(concept,'은/는')} 어떻게 작동하며, 사람들의 삶에서 어떤 역할을 할까?`,
+        '원인': `${josa(concept,'은/는')} 왜 그렇게 되며, 어떤 원인이 그 결과를 만들어낼까?`,
+        '변화': `${josa(concept,'은/는')} 시간과 상황에 따라 어떻게 변하고 있으며, 그 변화는 무엇을 보여줄까?`,
+        '연결': `${josa(concept,'은/는')} 사람·장소·다른 요소와 어떻게 연결되어 서로 영향을 주고받을까?`,
+        '관점': `${josa(concept,'을/를')} 누구의 관점에서 보느냐에 따라 해석과 선택은 어떻게 달라질까?`,
+        '책임': `${josa(concept,'을/를')} 마주한 우리는 어떤 선택을 해야 하며, 그 선택에는 어떤 책임이 따를까?`
       };
-      return (lenses && lenses.length ? lenses : ['연결', '변화']).map(l => polishSentence(tpl[l] || tpl['연결'], hook));
+      return ls.map(l => polishSentence(tpl[l] || tpl['연결'], topic));
     }
     function toggleLens(name) {
       let cur = [...currentLenses()];
@@ -2686,7 +2729,8 @@ ${phaseIdx > 0 ? `이전 구간 공유·피드백 결과(반드시 첫 차시 �
         [/관계|연결|생태|먹이|공동체|동네|마을|시장|교류|가족|친구/, '연결'],
         [/관점|생각|입장|토의|토론|문화|전통|이야기|인물/, '관점'],
         [/모양|도형|구조|형태|분류|특징|색|지도/, '형태'],
-        [/기능|장치|도구|작동|기관|몸|기계|로봇|발명/, '기능']
+        [/기능|장치|도구|작동|기관|몸|기계|로봇|발명|스마트폰|미디어|디지털|게임|인터넷/, '기능'],
+        [/스마트폰|미디어|디지털|게임|인터넷|소통|관계/, '연결']
       ];
       const out = [];
       rules.forEach(([re, lens]) => { if (re.test(t) && !out.includes(lens)) out.push(lens); });
@@ -2695,7 +2739,7 @@ ${phaseIdx > 0 ? `이전 구간 공유·피드백 결과(반드시 첫 차시 �
     }
     function autoCoreIdea(topic, lenses, coreSubject) {
       const kw = topicKeywords(topic).filter(k => !['문제','해결','탐험','만들기','기르기'].includes(k));
-      const concept = kw[0] || '탐구 대상';
+      const concept = (typeof lensConceptFor === 'function') ? lensConceptFor(topic) : (kw[0] || '탐구 대상');
       const lens = lenses[0] || '연결';
       const byLens = {
         '형태': `${concept}의 형태와 구조는 그 기능과 쓰임을 경계 짓고 새로운 표현을 이끌어낸다.`,
@@ -2703,8 +2747,8 @@ ${phaseIdx > 0 ? `이전 구간 공유·피드백 결과(반드시 첫 차시 �
         '원인': `${josa(concept,'을/를')} 둘러싼 원인과 결과의 연결은 현상의 본질을 드러내고 해결의 방향을 이끌어낸다.`,
         '변화': `${concept}의 변화는 환경과 사람들의 선택에 따라 새로운 모습과 삶의 방식을 만들어낸다.`,
         '연결': `${josa(concept,'은/는')} 사람과 환경, 공동체의 삶과 서로 연결되어 서로의 변화를 유발한다.`,
-        '관점': `${concept}을 바라보는 관점은 해석과 선택을 바꾸어 공동체의 이야기를 새롭게 만들어낸다.`,
-        '책임': `${concept}을 대하는 책임 있는 선택은 공동체의 지속가능한 미래를 촉진한다.`
+        '관점': `${josa(concept,'을/를')} 바라보는 관점은 해석과 선택을 바꾸어 공동체의 이야기를 새롭게 만들어낸다.`,
+        '책임': `${josa(concept,'을/를')} 대하는 책임 있는 선택은 공동체의 지속가능한 미래를 촉진한다.`
       };
       return polishSentence(byLens[lens] || byLens['연결'], topic);
     }
@@ -2723,6 +2767,7 @@ ${phaseIdx > 0 ? `이전 구간 공유·피드백 결과(반드시 첫 차시 �
       if (/(시장|동네|마을|지역|가게)/.test(t)) return { role: '지역을 탐험하고 소개하는 지역 해설자', audience: '처음 방문한 손님과 지역 주민', situation: '지역의 특징과 사람들의 삶을 처음 오는 사람도 이해할 수 있게 안내해야 한다.' };
       if (/(텃밭|채소|식물|동물|곤충|생명)/.test(t)) return { role: '생명을 관찰하고 돌보는 생태 관찰자', audience: '생물의 성장을 궁금해하는 친구들과 학부모', situation: '긴 관찰 기간 동안 변화의 순간을 놓치지 않고 기록해 나누어야 한다.' };
       if (/(공연|축제|전시|그림책|시|음악|미술)/.test(t)) return { role: '작품을 창작하고 소개하는 표현가', audience: '전시·공연을 관람하는 전교생과 학부모', situation: '표현 의도가 관람객에게 전해지도록 작품과 소개를 함께 구성해야 한다.' };
+      if (/(스마트폰|미디어|디지털|게임|인터넷|숏폼|SNS)/i.test(t)) return { role: '미디어 사용 습관을 조사하고 약속을 제안하는 학생 연구자', audience: '약속을 함께 지킬 우리 반 친구들과 학부모', situation: '편리함과 건강·관계의 균형이 부딪히는 상황에서 기록과 자료를 근거로 지킬 수 있는 약속을 설득해야 한다.' };
       return { role: '주제를 탐구하고 제안하는 학생 탐구자', audience: '학교 구성원과 지역사회 구성원', situation: '탐구한 근거를 바탕으로 실제 생활에 적용할 수 있는 제안을 설득력 있게 전해야 한다.' };
     }
     function buildAutoEnrich(topic, aiData) {
@@ -2764,15 +2809,14 @@ ${phaseIdx > 0 ? `이전 구간 공유·피드백 결과(반드시 첫 차시 �
         : autoLenses(topic);
       const finalLenses = lenses.length >= 2 ? lenses : autoLenses(topic);
       const coreIdea = (aiData && aiData.coreIdea && !/해야 한다/.test(aiData.coreIdea)) ? polishSentence(aiData.coreIdea, topic) : autoCoreIdea(topic, finalLenses, coreSubject);
-      const questions = (aiData && aiData.questions && aiData.questions.F && aiData.questions.C && aiData.questions.D)
-        ? { F: polishSentence(aiData.questions.F, topic), C: polishSentence(aiData.questions.C, topic), D: polishSentence(aiData.questions.D, topic) }
-        : autoQuestions(topic, finalLenses);
+      const aiLensQs = (aiData && Array.isArray(aiData.lensQuestions)) ? aiData.lensQuestions : null;
+      const questions = autoQuestions(topic, finalLenses);
       const grasps = (aiData && aiData.grasps && aiData.grasps.role && aiData.grasps.audience && aiData.grasps.situation)
         ? aiData.grasps : autoGrasps(topic, getOutputLabel());
       return {
         codes, content: { know: keywords.slice(0, 3), proc: ['조사하기','비교·분석하기','표현하기'], value: ['탐구하는 태도','공동체 참여'] },
         lens: finalLenses.join(' · '), subjects, lenses: finalLenses, coreSubject, subjects4: subjects,
-        coreIdea, questions, grasps, autoTopic: topic, autoSource: aiData ? 'ai' : 'rule', autoWeak: weak
+        coreIdea, questions, lensQuestions: (aiLensQs && aiLensQs.length === finalLenses.length) ? aiLensQs : lensQuestionsFor(finalLenses, topic), grasps, autoTopic: topic, autoSource: aiData ? 'ai' : 'rule', autoWeak: weak
       };
     }
     function applyAutoEnrich(topic, aiData) {
@@ -2797,19 +2841,15 @@ ${phaseIdx > 0 ? `이전 구간 공유·피드백 결과(반드시 첫 차시 �
     async function aiEnrichTopic(topic) {
       if (!state.apiKey) return null;
       const allowed = allowedSubjectsForGrade().join(', ');
-      const prompt = `당신은 대구미래학교 수석교사·개념기반 탐구학습 교육과정 전문가입니다.
-교사가 직접 입력한 프로젝트 주제를 30차시 개념기반 탐구 프로젝트로 설계할 수 있게 아래 JSON으로 보강하세요.
+      const prompt = `${DESIGN_PRINCIPLES}
+교사가 고른 프로젝트 주제를 30차시 개념기반 탐구 프로젝트로 설계할 수 있게 아래 JSON으로 보강하세요. 억지 템플릿을 금지하고 주제의 실제 맥락에서 출발하세요.
 - 주제: ${topic}
 - 대상: ${state.step1.grade} (${state.step1.gradeNum || ''}학년)
 - 산출물: ${getOutputLabel()}
 - 교과는 다음 초등 교과 중에서만 4개 이상: ${allowed}
-- 개념적 렌즈는 형태/기능/원인/변화/연결/관점/책임 중 2~3개
-- 핵심 아이디어는 일반화 1문장: [개념 A]+[강력한 동사: 유발한다/반영한다/촉진한다/자극한다/이끌어낸다/경계 짓는다]+[개념 B]. 고유명사·특정 시공간·당위 표현(~해야 한다) 금지
-- 탐구질문은 선택한 개념적 렌즈 개수와 같게, 렌즈마다 하나씩 렌즈 핵심 질문을 주제 맥락에 맞게 구체화. 유형 표기 금지
-- GRASPS 청중은 교사가 아닌 진짜 청중으로 구체화
-- 성취기준은 원문을 쓰지 말고 2022 개정 초등학교 교육과정 성취기준 코드 후보만 제안하세요. 확실하지 않으면 빈 배열로 두세요. 앱이 실제 DB에 있는 코드만 채택합니다.
+- 성취기준은 원문을 쓰지 말고 코드 후보만 제안하세요. 확실하지 않으면 빈 배열로 두세요.
 반드시 JSON만 반환:
-{"lenses":["연결","책임"],"coreSubject":"핵심교과","subjects4":["핵심교과","연계1","연계2","창의적 체험활동"],"coreIdea":"일반화 문장","questions":{"F":"...","C":"...","D":"..."},"grasps":{"role":"...","audience":"...","situation":"..."},"codes":["4과00-00"]}`;
+{"lenses":["기능","연결","책임"],"coreSubject":"핵심교과","subjects4":["핵심교과","연계1","연계2","창의적 체험활동"],"coreIdea":"일반화 문장","lensQuestions":["렌즈1 탐구질문","렌즈2 탐구질문","렌즈3 탐구질문(렌즈 2개면 2개만)"],"grasps":{"role":"구체적 역할","audience":"진짜 청중","situation":"배경·제약·딜레마"},"codes":["4과00-00"]}`;
       return await callGeminiJSON(prompt);
     }
     async function autoEnrichButton() {
@@ -2824,7 +2864,7 @@ ${phaseIdx > 0 ? `이전 구간 공유·피드백 결과(반드시 첫 차시 �
           const ok = await confirmAiChanges('AI 주제 보강 확인', [
             { label: '핵심아이디어', before: before.coreIdea, after: after.coreIdea },
             { label: '렌즈·교과', before: before.lenses.join(' · ') + ' / ' + before.subjects4.join(', '), after: after.lenses.join(' · ') + ' / ' + after.subjects4.join(', ') },
-            { label: '탐구질문', before: [before.questions.F, before.questions.C, before.questions.D].join('\n'), after: [after.questions.F, after.questions.C, after.questions.D].join('\n') },
+            { label: '탐구질문', before: lensQuestionsFor(before.lenses, state.step1.topic, before.lensQuestions).join('\n'), after: lensQuestionsFor(after.lenses, state.step1.topic, after.lensQuestions).join('\n') },
             { label: '성취기준 코드', before: before.codes.join(' '), after: after.codes.join(' ') }
           ]);
           if (!ok) { applyAutoEnrich(topic, null); saveState(); render(); showToast('AI 보강을 취소했어요. 규칙 기반 자동 보강이 적용돼요.'); return; }
@@ -2847,6 +2887,7 @@ ${phaseIdx > 0 ? `이전 구간 공유·피드백 결과(반드시 첫 차시 �
       const list = CURRICULUM_TOPICS.filter(t => t.grade === grade && t.term === term);
       const t = list[idx]; if (!t) return;
       const subjMap = { '실과': '실과' };
+      resetDownstreamDesign();
       state.step1.topic = t.title;
       state.step1.subjects = (t.subjects4 && t.subjects4.length >= 4 ? t.subjects4 : t.subjects).map(s => subjMap[s] || s);
       state.step1.outputType = '직접 입력';
@@ -3959,13 +4000,13 @@ ${phaseIdx > 0 ? `이전 구간 공유·피드백 결과(반드시 첫 차시 �
       'q2': ['탐구질문 ❷', '선택한 개념적 렌즈에 맞춘 탐구질문 한 문장, ❓로 시작. 유형 표기 금지.'],
       'concept1': ['개념적 이해 1', '탐구 중반에 도달할 일반화 문장. 핵심아이디어와 연결되되 같은 문장 반복 금지, 렌즈 개념이 드러나게 한 문장.'],
       'concept2': ['개념적 이해 2', '탐구 후 도달할 영속적 원리(일반화) 한 문장. 새로운 상황에 전이 가능하게, 당위 표현 금지.'],
-      'grasps-task': ['GRASPS 수행과제', '실제 삶과 유사한 맥락의 수행과제 한 문장.'],
-      'grasps-g': ['GRASPS 목표(G)', '핵심 아이디어 일반화를 새로운 맥락에서 증명하는 목표 한 문장.'],
-      'grasps-r': ['GRASPS 역할(R)', '학생이 맡을 전문가·주체 역할. 구체적으로.'],
-      'grasps-a': ['GRASPS 청중(A)', '교사가 아닌 진짜 청중을 구체적으로(심사위원·학부모·관람객 등).'],
-      'grasps-s': ['GRASPS 상황(S)', '과제의 배경·제약 조건·딜레마를 담은 한 문장.'],
-      'grasps-p': ['GRASPS 결과물(P)', '제작·발표할 산출물과 수행 방식.'],
-      'grasps-std': ['GRASPS 준거(S)', '성공 준거 3개를 "1. ...\\n2. ...\\n3. ..." 형식으로. 루브릭과 정렬.'],
+      'grasps-task': ['GRASPS 수행과제', '짧은 과제명. 예: 우리 지역 생태계 보물찾기.'],
+      'grasps-g': ['GRASPS 목표(G)', '조사하고 알아보고 설명하는 자료를 제작하여 공유한다처럼 수행 동사를 연결해 구체적으로 진술.'],
+      'grasps-r': ['GRASPS 역할(R)', '무엇을 조사하고 파악하여 설명하는지 역할로 진술.'],
+      'grasps-a': ['GRASPS 청중(A)', '우리 학교 학생, 가족, 지역 주민 등 구체 대상을 나열. 교사는 제외.'],
+      'grasps-s': ['GRASPS 상황(S)', '배경 질문, 필요성, 제작물 소개를 서술.'],
+      'grasps-p': ['GRASPS 결과물(P)', '포함 요소와 표현 형태(포스터·영상 등 다양한 형태 선택)를 명시.'],
+      'grasps-std': ['GRASPS 준거(S)', '번호 매긴 질문형 3개: 이해하고 있는가? / 비교·분석하여 효과적으로 표현하고 공유할 수 있는가? / 태도를 지니고 있는가?'],
       'otherEval': ['기타 평가', '문장이 아니라 평가방법만 나열. 예: 관찰평가 · 자기평가 · 동료평가 · 포트폴리오 평가'],
       'exec-q1-head': ['실행 탐구질문❶', '렌즈에 맞춘 탐구질문 한 문장, ❓로 시작.'],
       'exec-q2-head': ['실행 탐구질문❷', '렌즈에 맞춘 탐구질문 한 문장, ❓로 시작.'],
@@ -4129,14 +4170,14 @@ ${before}
           hi: rubric[0] ? strip(rubric[0].excellent) : '핵심 개념을 다각도로 분석해 근거와 함께 설명함',
           mid: rubric[0] ? strip(rubric[0].good) : '핵심 개념을 이해하고 타당하게 정리함',
           low: rubric[0] ? strip(rubric[0].developing) : '도움을 받아 기본 자료를 수집·정리함' },
-        { area: '과정·기능', element: fix(rubric[2] ? rubric[2].criteria : '탐구·공유·피드백과 해결안 설계·제작'),
-          hi: rubric[2] ? strip(rubric[2].excellent) : fix('피드백을 반영해 실현 가능한 해결안과 완성도 높은 산출물을 구현함'),
-          mid: rubric[2] ? strip(rubric[2].good) : fix('적합한 아이디어를 선정해 핵심이 드러나는 산출물을 제작함'),
-          low: rubric[2] ? strip(rubric[2].developing) : '아이디어를 표현했으나 근거 연결과 완성도 보완이 필요함' },
-        { area: '가치·태도', element: fix(rubric[3] ? rubric[3].criteria : '협력, 공감, 공동체 실천과 성찰'),
-          hi: rubric[3] ? strip(rubric[3].excellent) : fix('실제 삶에 주도적으로 적용해 변화를 이끌고 깊이 성찰함'),
-          mid: rubric[3] ? strip(rubric[3].good) : fix('적용 활동에 성실히 참여하고 성장과 아쉬움을 구체적으로 성찰함'),
-          low: rubric[3] ? strip(rubric[3].developing) : '안내된 활동에 참여하며 간단히 소감을 정리함' }
+        { area: '과정·기능', element: fix(rubric[1] ? rubric[1].criteria : '탐구·공유·피드백과 해결안 설계·제작'),
+          hi: rubric[1] ? strip(rubric[1].excellent) : fix('피드백을 반영해 실현 가능한 해결안과 완성도 높은 산출물을 구현함'),
+          mid: rubric[1] ? strip(rubric[1].good) : fix('적합한 아이디어를 선정해 핵심이 드러나는 산출물을 제작함'),
+          low: rubric[1] ? strip(rubric[1].developing) : '아이디어를 표현했으나 근거 연결과 완성도 보완이 필요함' },
+        { area: '가치·태도', element: fix(rubric[2] ? rubric[2].criteria : '협력, 공감, 공동체 실천과 성찰'),
+          hi: rubric[2] ? strip(rubric[2].excellent) : fix('실제 삶에 주도적으로 적용해 변화를 이끌고 깊이 성찰함'),
+          mid: rubric[2] ? strip(rubric[2].good) : fix('적용 활동에 성실히 참여하고 성장과 아쉬움을 구체적으로 성찰함'),
+          low: rubric[2] ? strip(rubric[2].developing) : '안내된 활동에 참여하며 간단히 소감을 정리함' }
       ];
       const subByNature = {
         creative: [['어떤 장면·생각·느낌을 표현하고 싶은가?', '어떤 표현 방법이 주제와 잘 어울리는가?', '작품 감상에서 발견한 표현의 특징은 무엇인가?'],
@@ -4194,7 +4235,7 @@ ${before}
       }[nature];
       const enr = state.step1.curriculum || {};
       const hasEnr = !!(enr.coreIdea && enr.questions);
-      const lensQs = lensQuestionsFor(currentLenses(), topic);
+      const lensQs = lensQuestionsFor(currentLenses(), topic, enr.lensQuestions);
       const fQ1 = lensQs[0] || q1;
       const fQ2 = lensQs[2] || lensQs[1] || q2;
       const fQ3 = lensQs[2] || '';
@@ -4202,22 +4243,36 @@ ${before}
       const selLens = currentLenses().join(' · ');
       const roleTxt = (enr.grasps && enr.grasps.role) ? enr.grasps.role : graspsByNature.role;
       const audTxt = (enr.grasps && enr.grasps.audience) ? enr.grasps.audience : graspsByNature.audience;
-      const goalTxt = fix(`${roleTxt}로서 ${audTxt}에게 '${output}'을(를) ${graspsByNature.verb}하여 핵심 아이디어를 증명한다.`);
-      const rubricStd = [`'${output}'에 핵심 아이디어를 사례 2가지 이상 근거로 담기`, `탐구·공유·피드백을 반영해 '${output}' 개선하기`, `${audTxt}에게 전하고 실제 적용·성찰하기`];
-      const evalRows3 = [
-        { area: '지식·이해', element: fix(`목표 달성에 필요한 핵심 개념을 '${output}'에 담기`),
-          hi: fix(`핵심 개념의 관계를 사례 2가지 이상 근거로 들어 '${output}'에 정확히 담아 ${audTxt}가 이해할 수 있게 설명한다.`),
-          mid: fix(`핵심 개념의 관계를 사례 1가지 근거로 들어 '${output}'에 담아 설명한다.`),
-          low: fix(`교사의 안내나 예시 자료의 도움을 받아 핵심 개념을 '${output}'에 담아 보기를 시도한다.`) },
-        { area: '과정·기능', element: fix(`탐구·공유·피드백을 거쳐 '${output}' 완성하기`),
-          hi: fix(`자료·실험 증거를 바탕으로 '${output}'을(를) 제작하고, 공유회 피드백을 반영해 완성도를 높인다.`),
-          mid: fix(`조사한 자료를 근거로 '${output}'을(를) 제작하고, 피드백 중 일부를 반영한다.`),
-          low: fix(`안내를 받아 자료를 모으고 '${output}' 제작을 단계별로 시도한다.`) },
-        { area: '가치·태도', element: fix(`${audTxt}에게 전하고 실천·성찰하기`),
-          hi: fix(`${roleTxt}로서 ${audTxt}에게 '${output}'을(를) 전하고, 배운 원리를 새 상황에 적용한 결과와 한계를 구체적으로 성찰한다.`),
-          mid: fix(`${audTxt}에게 '${output}'을(를) 전하는 활동에 참여하고, 배운 점과 아쉬운 점을 기록한다.`),
-          low: fix(`안내를 받아 ${audTxt}에게 전하는 활동에 참여하고 간단한 소감을 말해 보기를 시도한다.`) }
+      const taskName = topicShort;
+      const goalTxt = fix(`'${topicShort}'에 필요한 내용을 조사하고, 핵심 개념과 관계를 알아보고, ${audTxt}에게 설명하는 '${output}'을(를) 제작하여 공유한다.`);
+      const roleFull = fix(`${roleTxt}로서 '${topicShort}'에 필요한 내용을 조사하고, 핵심 개념과 관계를 파악하여 ${audTxt}에게 설명한다.`);
+      const sitTxt = (enr.grasps && enr.grasps.situation) ? enr.grasps.situation : graspsByNature.situation;
+      const situationFull = fix(`'${topicShort}'에 대해 우리는 얼마나 알고 있을까? ${sitTxt} 조사한 내용을 바탕으로 '${output}'을(를) 제작하여 ${audTxt}에게 소개한다.`);
+      const productFull = fix(`'${output}'을(를) 제작한다. 탐구 과정 기록, 조사 자료와 근거, 핵심 개념의 관계를 포함하고, 포스터·영상·발표 자료 등 다양한 형태로 표현하여 발표한다.`);
+      const rubricStd = [
+        fix(`'${topicShort}'의 핵심 개념과 관계를 이해하고 있는가?`),
+        fix(`자료를 관찰·조사하고 비교·분석하여 탐구 결과를 효과적으로 표현하고 공유할 수 있는가?`),
+        fix(`배운 원리를 소중히 여기고 ${audTxt}와 나누며 실천하려는 태도를 지니고 있는가?`)
       ];
+      const evalRows3 = [
+        { area: '지식·이해', element: fix(`'${topicShort}'의 핵심 개념과 관계를 이해한다.`),
+          hi: fix(`'${topicShort}'의 핵심 개념과 관계를 사례 2가지 이상 근거로 들어 '${output}'에 정확히 담고, ${audTxt}가 이해할 수 있게 설명할 수 있다.`),
+          mid: fix(`'${topicShort}'의 핵심 개념과 관계를 대체로 이해하고 '${output}'에 담아 설명할 수 있다.`),
+          low: fix(`'${topicShort}'의 핵심 개념 이해가 부족하여 관계를 설명하는 데 어려움이 있다.`) },
+        { area: '과정·기능', element: fix(`자료를 관찰·조사하고 비교·분석하여 탐구 결과를 효과적으로 표현하고 공유한다.`),
+          hi: fix(`주도적으로 자료를 관찰·조사하고 비교·분석하여 근거가 드러나게 '${output}'을(를) 제작하고 효과적으로 공유할 수 있다.`),
+          mid: fix(`자료를 관찰·조사하고 수집한 자료를 활용하여 '${output}'을(를) 제작하고 공유할 수 있다.`),
+          low: fix(`자료를 관찰·조사하거나 수집한 자료를 활용하여 표현하고 공유하는 데 도움이 필요하다.`) },
+        { area: '가치·태도', element: fix(`배운 원리를 소중히 여기고 실천하려는 태도를 기른다.`),
+          hi: fix(`배운 원리를 소중히 여기고 실천하려는 태도를 적극적으로 실천하여 다른 사람에게도 실천을 권할 수 있다.`),
+          mid: fix(`배운 원리를 소중히 여기고 실천하려는 태도를 보인다.`),
+          low: fix(`배운 원리의 필요성을 인식하고 실천하려는 태도가 부족하다.`) }
+      ];
+      const otherEvalTxt = [
+        `개별 구두 질문 또는 서술형 평가: '${topicShort}'의 핵심 개념과 관계에 대한 개념적 이해`,
+        `자기평가 및 성장 기록지: 탐구 과정에서 자신의 생각이 어떻게 변화하고 발전했는지 성찰`,
+        `교사 관찰평가 및 동료평가: 모든 탐구에서 다른 사람의 의견을 존중하고 협력하는 태도`
+      ].join('\n');
       return {
         topic, output, subjText, q1: fQ1, q2: fQ2, q3: fQ3, lens: selLens || lens, evalRows: evalRows3,
         coreIdea2: fCore,
@@ -4233,15 +4288,15 @@ ${before}
           value: ['타인의 입장을 경청하는 태도', '모둠 협력과 책임 있는 역할 수행', fix('공동체 문제 해결에 참여하는 실천 의지')]
         },
         grasps: {
-          task: goalTxt,
+          task: taskName,
           g: goalTxt,
-          r: (enr.grasps && enr.grasps.role) ? enr.grasps.role : fix(`${s1.groupMode}의 ${graspsByNature.role}로서 ${graspsByNature.acts} 역할을 맡는다.`),
-          a: (enr.grasps && enr.grasps.audience) ? enr.grasps.audience : graspsByNature.audience,
-          s: (enr.grasps && enr.grasps.situation) ? enr.grasps.situation : fix(graspsByNature.situation),
-          p: `${output} (탐구 과정 기록과 발표 자료 포함)`,
+          r: roleFull,
+          a: audTxt,
+          s: situationFull,
+          p: productFull,
           std: rubricStd
         },
-        otherEval: '관찰평가 · 자기평가 · 동료평가 · 포트폴리오 평가'
+        otherEval: otherEvalTxt
       };
     }
     function pfStageRow(key, stageName, phaseIdxs, skills, headHtml, footHtml) {
@@ -4868,7 +4923,7 @@ ${stageRowsHtml}
 
     // Initial boot
     /* ===== 비밀번호 잠금 ===== */
-    const GATE_HASH = 'fe7b749ca1350d19d1b7ab77be16f96f98b677eb4e9b066623b6fac9a7d93a47';
+    const GATE_HASH = '8cf1f829b1f5b4574f09dd61379530331ad294fff889e2e2bab5dd97648f59a5';
     async function sha256Hex(text) {
       const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
       return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
@@ -4880,6 +4935,7 @@ ${stageRowsHtml}
           <div style="background:#fff;border-radius:20px;padding:36px 32px;max-width:360px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35)">
             <div style="font-size:34px;margin-bottom:8px">🔒</div>
             <div style="font-size:18px;font-weight:800;color:#173d30;margin-bottom:6px">대구미래학교 30차시 프로젝트 설계기</div>
+            <div style="font-size:13px;color:#b45309;font-weight:700;margin-bottom:8px">🔧 내부 수리중입니다. 잠시만 기다려 주세요.</div>
             <div style="font-size:13px;color:#78716c;margin-bottom:20px">비밀번호를 입력해 주세요</div>
             <input id="pwInput" type="password" autocomplete="current-password" placeholder="비밀번호"
               style="width:100%;box-sizing:border-box;border:1px solid #d6d3d1;border-radius:12px;padding:12px 14px;font-size:15px;text-align:center;outline:none;margin-bottom:10px"
