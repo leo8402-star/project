@@ -930,6 +930,26 @@
       return ['국어', '사회', '과학', '창의적 체험활동'];
     }
 
+    function polishSentence(text, kw) {
+      let t = String(text || '');
+      const k = (kw || '').trim();
+      if (k) {
+        t = t.split(`'${k}'`).join(k);
+        t = t.split(`우리 학교 속 ${k}`).join(k.includes('동네') || k.includes('학교') ? `${k}에서 발견하는` : `우리 학교 속 ${k}`);
+        t = t.split(`우리 반 ${k}`).join(k.includes('동네') || k.includes('학교') || k.includes('반') ? k : `우리 반 ${k}`);
+        t = t.split(`우리 동네 ${k}`).join(k);
+        t = t.split(`우리 학교 ${k}`).join(k.includes('학교') ? k : `우리 학교 ${k}`);
+        t = t.split(`${k} ${k}`).join(k);
+      }
+      t = t.replace('에서 발견하는 문제 발견하고', '에서 문제 발견하고');
+      if (k && !k.includes('동네')) {
+        t = t.split(`${k}와 함께 성장하는`).join(`${k}를 품은 우리 동네`);
+        t = t.split(`${k}과 함께 성장하는`).join(`${k}을 품은 우리 동네`);
+      }
+      t = t.replace(/(\S+(?: \S+)?) \1(?=[\s와과을를이가은는의에서로])/g, '$1');
+      t = t.replace(/\s{2,}/g, ' ').replace(/\s+([,.!?])/g, '$1').trim();
+      return t;
+    }
     function generateTopicsFromKeywordRuleBased(keyword, variantIdx = 0) {
       const kw = keyword.trim();
       const baseSubjects = inferDomainSubjects(kw);
@@ -1037,7 +1057,7 @@
           }
         ]
       ];
-      return sets[variantIdx % sets.length];
+      return sets[variantIdx % sets.length].map(item => ({ ...item, topic: polishSentence(item.topic, kw), desc: polishSentence(item.desc, kw), notes: polishSentence(item.notes, kw) }));
     }
 
     async function runRecommendTopics(isRefresh = false, quickWord = null) {
