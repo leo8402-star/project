@@ -961,6 +961,7 @@
         const needBatchim = ['과', '을', '이', '은'].includes(j);
         return prev + "'" + (needBatchim === b ? j : pair[j]);
       });
+      t = t.replace(/([가-힣])(과|와) 관련된/g, (m, prev, j) => prev + (hasBatchim(prev) ? '과' : '와') + ' 관련된');
       t = t.replace(/\s{2,}/g, ' ').replace(/\s+([,.!?])/g, '$1').trim();
       return t;
     }
