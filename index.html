@@ -3645,6 +3645,7 @@ ${phaseIdx > 0 ? `이전 구간 공유·피드백 결과(반드시 첫 차시 �
     function setOutputMode(mode) { ensureFrame().outputMode = mode; saveState(); render(); }
     function setCompetency(idx, score) { ensureFrame().competencies[idx] = score; saveState(); render(); }
     function saveFrameCell(key, text) {
+      if (document.getElementById('ai-diff-modal') || (typeof aiRegenBusy !== 'undefined' && aiRegenBusy) || (window.__aiAppliedAt && Date.now() - window.__aiAppliedAt < 1500)) return;
       const fr = ensureFrame();
       const v = (text || '').replace(/\u00a0/g, ' ').trim();
       if (v) fr.overrides[key] = v; else delete fr.overrides[key];
@@ -3676,8 +3677,94 @@ ${phaseIdx > 0 ? `이전 구간 공유·피드백 결과(반드시 첫 차시 �
       const fr = ensureFrame();
       const ov = fr.overrides[key];
       const inner = ov ? escapeHtml(ov).replace(/\n/g, '<br>') : html;
-      return `<div class="pf-ed ${cls || ''}" contenteditable="true" spellcheck="false" onblur="saveFrameCell('${key}', this.innerText)">${inner}</div>`;
+      return `<div class="pf-ed ${cls || ''}" data-pfkey="${key}" contenteditable="true" spellcheck="false" onfocus="showAiCellBtn(this)" onblur="saveFrameCell('${key}', this.innerText); setTimeout(hideAiCellBtn, 250)">${inner}</div>`;
     }
+    const AI_CELL_ROLES = {
+      'topic': ['프로젝트 제목', '초등 프로젝트다운 그럴싸하고 창의적인 이름. "훅: 설명" 형식 권장, 한 줄.'],
+      'coreIdea': ['프로젝트 핵심아이디어(일반화)', '[개념 A]+[강력한 동사(유발한다/반영한다/촉진한다/자극한다/이끌어낸다/경계 짓는다)]+[개념 B] 한 문장. 고유명사·특정 시공간·"~해야 한다" 금지, 현재시제, 전이 가능한 보편 원리.'],
+      'coreIdea2': ['프로젝트 핵심아이디어(일반화)', '[개념 A]+[강력한 동사]+[개념 B] 한 문장. 고유명사·특정 시공간·당위 표현 금지.'],
+      'q1': ['탐구질문 ❶과 하위 질문', '개념적 질문(C)을 중심으로 사실적 질문(F)을 하위에 배치. 첫 줄 ❓ 개념적 질문, 다음 줄부터 "1. (F) ...", "2. (C) ..." 형식 유지.'],
+      'q2': ['탐구질문 ❷와 하위 질문', '논쟁적 질문(D)을 중심으로 개념적 질문(C)을 하위에 배치. 첫 줄 ❓ 논쟁적 질문, 다음 줄부터 "1. (C) ...", "2. (D) ..." 형식 유지.'],
+      'concept1': ['개념적 이해 1', '탐구 중반에 도달할 일반화 문장. 핵심아이디어와 연결되되 같은 문장 반복 금지, 렌즈 개념이 드러나게 한 문장.'],
+      'concept2': ['개념적 이해 2', '탐구 후 도달할 영속적 원리(일반화) 한 문장. 새로운 상황에 전이 가능하게, 당위 표현 금지.'],
+      'grasps-task': ['GRASPS 수행과제', '실제 삶과 유사한 맥락의 수행과제 한 문장.'],
+      'grasps-g': ['GRASPS 목표(G)', '핵심 아이디어 일반화를 새로운 맥락에서 증명하는 목표 한 문장.'],
+      'grasps-r': ['GRASPS 역할(R)', '학생이 맡을 전문가·주체 역할. 구체적으로.'],
+      'grasps-a': ['GRASPS 청중(A)', '교사가 아닌 진짜 청중을 구체적으로(심사위원·학부모·관람객 등).'],
+      'grasps-s': ['GRASPS 상황(S)', '과제의 배경·제약 조건·딜레마를 담은 한 문장.'],
+      'grasps-p': ['GRASPS 결과물(P)', '제작·발표할 산출물과 수행 방식.'],
+      'grasps-std': ['GRASPS 준거(S)', '성공 준거 3개를 "1. ...\\n2. ...\\n3. ..." 형식으로. 루브릭과 정렬.'],
+      'otherEval': ['기타 평가', '문장이 아니라 평가방법만 나열. 예: 관찰평가 · 자기평가 · 동료평가 · 포트폴리오 평가'],
+      'exec-q1-head': ['실행 탐구질문❶', '개념적 질문(C) 한 문장, ❓로 시작.'],
+      'exec-q2-head': ['실행 탐구질문❷', '논쟁적 질문(D) 한 문장, ❓로 시작.'],
+      'exec-concept1': ['실행 개념적이해 1', '"개념적이해:"로 시작하는 일반화 한 문장.'],
+      'exec-concept2': ['실행 개념적이해 2', '"개념적이해:"로 시작하는 일반화 한 문장.'],
+      'exec-eval': ['실행 평가', '공유·적용 단계 평가 방식 한 문장.']
+    };
+    function aiCellRole(key) {
+      if (AI_CELL_ROLES[key]) return AI_CELL_ROLES[key];
+      if (key.startsWith('eval-el-')) return ['평가요소', '평가 준거 이름. 핵심 아이디어·GRASPS 준거와 정렬, 짧은 구.'];
+      if (key.startsWith('eval-hi-')) return ['루브릭 잘함 수준', '관찰 가능한 행동으로 서술. 사례 2가지 이상 근거 등 구체적 증거 포함, 한 문장.'];
+      if (key.startsWith('eval-mid-')) return ['루브릭 보통 수준', '관찰 가능한 행동으로 서술, 한 문장.'];
+      if (key.startsWith('eval-low-')) return ['루브릭 노력요함 수준', '성장 지향 표현. "안내를 받아 ~을 시도한다" 식, 결핍 표현 금지, 한 문장.'];
+      if (key.startsWith('exec-')) return ['실행 단계 교수·학습 활동', '"◎ 활동 제목 (과목, N~N차시)" 줄과 "• 활동" 불릿 형식 유지. 활동은 "~하기" 동사형 어미, 구간 목표·공유 지점과 연계, 창의적이고 구체적으로.'];
+      return null;
+    }
+    let aiRegenBusy = false;
+    async function aiRegenCell(key, btn) {
+      const role = aiCellRole(key);
+      if (!role) { showToast('성취기준·내용요소는 교육과정 원문이라 AI로 바꾸지 않아요.', 'warn'); return; }
+      if (!state.apiKey) { showToast('설정에서 본인 Gemini API 키를 먼저 넣어 주세요.', 'warn'); return; }
+      if (aiRegenBusy) return;
+      const cellEl = document.querySelector(`[data-pfkey="${key}"]`);
+      const before = cellEl ? cellEl.innerText.trim() : (ensureFrame().overrides[key] || '');
+      const d = buildFrameData();
+      aiRegenBusy = true;
+      const oldBtn = btn ? btn.textContent : '';
+      if (btn) { btn.textContent = '✨ 재생성 중…'; btn.disabled = true; }
+      showToast('AI가 이 칸만 다시 만드는 중이에요…');
+      const prompt = `당신은 대구미래학교 수석교사이자 개념기반 탐구학습 전문가입니다. 초등학교 30차시 프로젝트 계획서의 한 칸만 더 완벽한 형식과 창의적인 색채로 다시 써 주세요.
+프로젝트 제목: ${d.topic}
+핵심 아이디어(일반화): ${d.coreIdea}
+개념적 렌즈: ${d.lens}
+산출물: ${d.output}
+칸의 역할: ${role[0]}
+작성 원칙: ${role[1]}
+현재 내용:
+${before}
+규칙: 성취기준·내용요소 원문은 만들지 마세요. 어색한 조사·같은 말 반복 없이 자연스러운 한국어로, 칸 형식(줄바꿈·번호·불릿)을 유지하세요.
+반드시 {"text":"다시 쓴 내용"} JSON 형식으로만 답하세요.`;
+      const res = await callGeminiJSON(prompt);
+      aiRegenBusy = false;
+      if (btn) { btn.textContent = oldBtn; btn.disabled = false; }
+      if (!res || !res.text) { showToast('AI 재생성에 실패했어요. 기존 내용이 유지돼요.', 'warn'); return; }
+      const after = String(res.text).trim();
+      const ok = await confirmAiChanges('AI 칸 재생성 변경 확인 — ' + role[0], [{ label: role[0], before, after }]);
+      if (!ok) { showToast('AI 재생성을 취소했어요. 기존 내용이 유지돼요.'); return; }
+      const fr = ensureFrame();
+      fr.overrides[key] = after;
+      if (key === 'coreIdea') fr.overrides.coreIdea2 = after;
+      if (key === 'coreIdea2') fr.overrides.coreIdea = after;
+      window.__aiAppliedAt = Date.now();
+      saveState(); render();
+      showToast('AI 재생성이 적용됐어요.');
+    }
+    function showAiCellBtn(el) {
+      hideAiCellBtn();
+      const key = el.getAttribute('data-pfkey');
+      if (!key || !aiCellRole(key)) return;
+      const r = el.getBoundingClientRect();
+      const btn = document.createElement('button');
+      btn.id = 'ai-cell-btn'; btn.type = 'button';
+      btn.textContent = state.apiKey ? '✨ AI 재생성' : '✨ AI 재생성 (키 필요)';
+      btn.style.cssText = 'position:fixed;z-index:9998;background:#2f6b4f;color:#fff;border:none;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer';
+      btn.style.left = Math.max(8, Math.min(window.innerWidth - 150, r.right - 130)) + 'px';
+      btn.style.top = Math.max(8, r.top - 34) + 'px';
+      btn.onmousedown = e => { e.preventDefault(); };
+      btn.onclick = () => aiRegenCell(key, btn);
+      document.body.appendChild(btn);
+    }
+    function hideAiCellBtn() { const b = document.getElementById('ai-cell-btn'); if (b) b.remove(); }
     function pfSubjectHours() {
       const fr = ensureFrame();
       if (fr.subjectHours && fr.subjectHours.trim()) return fr.subjectHours.trim();
@@ -3835,9 +3922,9 @@ ${phaseIdx > 0 ? `이전 구간 공유·피드백 결과(반드시 첫 차시 �
       }[nature];
       const enr = state.step1.curriculum || {};
       const hasEnr = !!(enr.coreIdea && enr.questions);
-      const fQ1 = hasEnr ? enr.questions.F : q1;
+      const fQ1 = hasEnr ? enr.questions.C : q1;
       const fQ2 = hasEnr ? enr.questions.D : q2;
-      const fQ3 = hasEnr ? enr.questions.C : q3;
+      const fQ3 = hasEnr ? enr.questions.F : q3;
       const fCore = hasEnr ? enr.coreIdea : fix(s2.coreIdea || `${topicShort}을(를) 탐구해 '${output}'으로 완성하는 프로젝트`);
       const selLens = currentLenses().join(' · ');
       const rubricStd = ['핵심 아이디어(일반화)를 사례 2가지 이상을 근거로 설명하기', '탐구 과정과 공유·피드백 반영의 구체성', `'${output}' 산출물의 완성도와 실제 적용·성찰`];
@@ -3862,7 +3949,7 @@ ${phaseIdx > 0 ? `이전 구간 공유·피드백 결과(반드시 첫 차시 �
         standards: curriculumStandardsText() || fix(s2.standards || `${s1.grade} ${subjText} 연계 성취기준을 재구성해 탐구·실천 역량을 기른다.`),
         sub1: hasEnr ? [`(F) ${enr.questions.F}`, `(C) ${enr.questions.C}`] : subByNature[0],
         sub2: hasEnr ? [`(C) ${enr.questions.C}`, `(D) ${enr.questions.D}`] : subByNature[1],
-        concept1: hasEnr ? fCore : conceptByNature[0],
+        concept1: hasEnr ? `${currentLenses()[0] || '연결'}의 눈으로 사례를 비교할 때, ${fCore.replace(/다\.$/, '는 원리가 드러난다.')}` : conceptByNature[0],
         concept2: hasEnr ? fCore : conceptByNature[1],
         content: (s1.curriculum && s1.curriculum.content) ? s1.curriculum.content : {
           know: [`'${topicShort}'의 핵심 개념과 특징`, `${subjText} 연계 핵심 지식`, `'${output}' 제작에 필요한 원리`],
@@ -3871,7 +3958,7 @@ ${phaseIdx > 0 ? `이전 구간 공유·피드백 결과(반드시 첫 차시 �
         },
         grasps: {
           task: fix(`${topic} — '${output}' ${graspsByNature.verb}`),
-          g: hasEnr ? `핵심 아이디어를 새로운 맥락에서 증명하며 '${output}'을(를) 완성한다. (${fCore})` : q3,
+          g: hasEnr ? `핵심 아이디어를 새로운 맥락에서 증명하며 '${output}'을(를) 완성해 청중에게 전한다.` : q3,
           r: (enr.grasps && enr.grasps.role) ? enr.grasps.role : fix(`${s1.groupMode}의 ${graspsByNature.role}로서 ${graspsByNature.acts} 역할을 맡는다.`),
           a: (enr.grasps && enr.grasps.audience) ? enr.grasps.audience : graspsByNature.audience,
           s: (enr.grasps && enr.grasps.situation) ? enr.grasps.situation : fix(graspsByNature.situation),
