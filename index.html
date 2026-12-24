@@ -937,7 +937,12 @@
         t = t.split(`'${k}'`).join(k);
         t = t.split(`우리 학교 속 ${k}`).join(k.includes('동네') || k.includes('학교') ? `${k}에서 발견하는` : `우리 학교 속 ${k}`);
         t = t.split(`우리 반 ${k}`).join(k.includes('동네') || k.includes('학교') || k.includes('반') ? k : `우리 반 ${k}`);
-        t = t.split(`우리 동네 ${k}`).join(k);
+        if (k.includes('동네') || k.includes('학교')) {
+          t = t.split(`우리 학교에서 ${k}를`).join(`${k}를`);
+          t = t.split(`우리 학교에서 ${k}을`).join(`${k}을`);
+          t = t.split(`우리 학교에서 ${k}`).join(`${k}에서`);
+        }
+        t = t.split(`우리 동네 ${k}`).join(k.includes('동네') ? k : `우리 동네 ${k}`);
         t = t.split(`우리 학교 ${k}`).join(k.includes('학교') ? k : `우리 학교 ${k}`);
         t = t.split(`${k} ${k}`).join(k);
       }
@@ -972,7 +977,7 @@
         [
           {
             angle: '현장 관찰·해결형',
-            topic: `우리 학교 속 '${kw}' 문제 발견하고 함께 바꾸는 실천 프로젝트`,
+            topic: `우리 학교에서 ${josa(kw, '을/를')} 둘러싼 문제 발견하고 함께 바꾸는 실천 프로젝트`,
             desc: `학교와 일상 현장을 직접 관찰·인터뷰하여 '${kw}' 관련 불편을 찾고 해결책을 적용합니다.`,
             subjects: baseSubjects,
             outputType: '캠페인 포스터/영상',
@@ -980,7 +985,7 @@
           },
           {
             angle: '데이터·실태 분석형',
-            topic: `설문과 데이터로 살펴보는 우리 반 '${kw}' 실태 보고서 및 개선 제안`,
+            topic: `설문과 데이터로 살펴보는 ${kw} 실태 보고서와 개선 제안`,
             desc: `설문조사와 통계 자료로 '${kw}' 현황을 분석해 근거 있는 학교·지역 개선안을 제안합니다.`,
             subjects: ['수학', '사회', '국어', '창의적 체험활동'],
             outputType: '정책·학교 개선 제안서',
@@ -988,7 +993,7 @@
           },
           {
             angle: '디자인 씽킹·제작형',
-            topic: `더 나은 '${kw}' 생활을 돕는 학생 맞춤형 아이디어 시제품 만들기`,
+            topic: `${kw} 문제 해결을 돕는 학생 맞춤형 아이디어 시제품 만들기`,
             desc: `대상자의 입장에 공감해 '${kw}' 문제를 재정의하고 창의적인 해결 도구나 시제품을 제작합니다.`,
             subjects: ['실과/기술·가정', '미술', '과학', '창의적 체험활동'],
             outputType: '시제품/메이커 제작물',
@@ -996,7 +1001,7 @@
           },
           {
             angle: '지역 연계·안내형',
-            topic: `우리 동네 ${josa(kw, '와/과')} 함께 성장하는 체험 지도·안내서 제작`,
+            topic: `우리 동네 ${kw} 체험 지도·안내서 제작하기`,
             desc: `우리 지역사회와 '${kw}'의 연결 고리를 탐구해 이웃과 나누는 안내 책자나 지도를 만듭니다.`,
             subjects: ['사회', '국어', '미술', '창의적 체험활동'],
             outputType: '지역사회 안내 책자/지도',
@@ -1014,7 +1019,7 @@
           },
           {
             angle: '전시·체험 부스형',
-            topic: `누구나 쉽게 이해하는 '${kw}' 탐구 전시회 및 체험 부스 운영`,
+            topic: `누구나 쉽게 이해하는 ${kw} 탐구 전시회와 체험 부스 운영하기`,
             desc: `'${kw}'의 원리와 숨은 이야기를 깊이 탐구해 전교생이 참여하는 체험 부스를 기획·운영합니다.`,
             subjects: baseSubjects,
             outputType: '전시회/체험 부스',
@@ -1022,7 +1027,7 @@
           },
           {
             angle: '인포그래픽·탐구형',
-            topic: `${josa(kw, '이/가')} 바꾸는 우리의 내일: 미래 생활 탐구 리포트`,
+            topic: `${kw}의 오늘과 내일: 미래 생활 탐구 리포트`,
             desc: `'${kw}'의 변화 흐름과 미래 모습을 예측하고, 우리가 준비할 실천 방안을 시각화합니다.`,
             subjects: ['과학', '정보', '국어', '창의적 체험활동'],
             outputType: '탐구 보고서/인포그래픽',
@@ -1030,7 +1035,7 @@
           },
           {
             angle: '캠페인·챌린지형',
-            topic: `전교생이 함께 참여하는 '${kw}' 일주일 실천 챌린지 프로젝트`,
+            topic: `전교생이 함께 참여하는 ${kw} 실천 챌린지 프로젝트`,
             desc: `'${kw}'와 관련된 작은 습관 변화를 설계하고, 학교 전체가 동참하는 실천 캠페인을 펼칩니다.`,
             subjects: ['도덕', '사회', '미술', '창의적 체험활동'],
             outputType: '캠페인 포스터/영상',
@@ -1040,7 +1045,7 @@
         [
           {
             angle: '인터뷰·스토리텔링형',
-            topic: `${josa(kw, '으로/로')} 만나는 우리 주변 사람들의 이야기 아카이브`,
+            topic: `${josa(kw, '와/과')} 함께 살아가는 사람들의 이야기 아카이브`,
             desc: `'${kw}'와 밀접한 학교·동네 구성원을 인터뷰하여 공감과 배려의 기록집을 완성합니다.`,
             subjects: ['국어', '사회', '도덕', '창의적 체험활동'],
             outputType: '지역사회 안내 책자/지도',
@@ -1048,7 +1053,7 @@
           },
           {
             angle: '실험·검증 탐구형',
-            topic: `'${kw}' 속 궁금증을 직접 실험하고 확인하는 생활 탐구 프로젝트`,
+            topic: `${kw}에 대한 궁금증을 실험으로 확인하는 생활 탐구 프로젝트`,
             desc: `'${kw}'에 대한 일상 속 의문을 가설로 세우고 직접 관찰·실험해 과학적 해답을 찾습니다.`,
             subjects: ['과학', '수학', '국어', '창의적 체험활동'],
             outputType: '탐구 보고서/인포그래픽',
@@ -1056,7 +1061,7 @@
           },
           {
             angle: '공간·환경 개선형',
-            topic: `'${kw}' 친화적인 우리 교실·학교 공간 새롭게 디자인하기`,
+            topic: `${josa(kw, '을/를')} 고려한 우리 교실·학교 공간 새롭게 디자인하기`,
             desc: `우리 학교 공간에서 '${kw}' 관련 개선이 필요한 곳을 찾아 모형과 공간 개선안을 설계합니다.`,
             subjects: ['미술', '실과/기술·가정', '사회', '창의적 체험활동'],
             outputType: '시제품/메이커 제작물',
@@ -1064,7 +1069,7 @@
           },
           {
             angle: '미디어·홍보 제작형',
-            topic: `${josa(kw, '을/를')} 지키는 우리들의 목소리: 숏폼·카드뉴스 제작소`,
+            topic: `${kw}의 중요성을 알리는 우리들의 목소리: 숏폼·카드뉴스 제작소`,
             desc: `'${kw}'의 중요성과 실천 방법을 또래 눈높이에 맞는 영상·카드뉴스로 제작해 확산합니다.`,
             subjects: ['국어', '정보', '미술', '창의적 체험활동'],
             outputType: '캠페인 포스터/영상',
@@ -2838,6 +2843,9 @@ ${phaseIdx > 0 ? `이전 구간 공유·피드백 결과(반드시 첫 차시 �
                 <button onclick="exportHwpx()" class="px-4 py-2 rounded-xl bg-amberWarm-500 hover:bg-amberWarm-600 text-white text-xs font-bold shadow-sm transition">
                   📝 HWPX 내보내기 (제출용)
                 </button>
+                <button onclick="aiPolishFrame()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-stone-50 text-stone-700 border border-stone-300 text-xs font-bold transition">
+                  ✨ AI 문장 보정
+                </button>
                 <button onclick="copyFrameText()" class="px-3.5 py-2 rounded-xl bg-amberWarm-50 hover:bg-amberWarm-100 text-amberWarm-600 border border-amberWarm-100 text-xs font-bold transition">
                   📋 틀 텍스트 복사
                 </button>
@@ -3531,6 +3539,30 @@ ${stageRowsHtml}
       } catch (e) {
         showToast('HWPX 생성에 실패했어요. DOC 파일로 내보내 주세요.', 'error');
       }
+    }
+    async function aiPolishFrame() {
+      if (!state.apiKey) { showToast('설정에서 본인 Gemini API 키를 먼저 넣어 주세요.', 'warn'); return; }
+      const d = buildFrameData();
+      showToast('AI가 문장을 다듬는 중이에요…');
+      const prompt = `다음은 초등학교 프로젝트 계획서의 문장들입니다. 의미와 내용은 바꾸지 말고, 어색한 한국어 표현·조사 오류·같은 말 반복만 자연스럽게 다듬어 주세요. 성취기준 원문은 포함돼 있지 않으니 건드릴 일이 없습니다.
+반드시 아래 JSON 형식으로만 답하세요.
+{"topic":"다듬은 제목","coreIdea":"다듬은 핵심아이디어","q1":"다듬은 탐구질문1","q2":"다듬은 탐구질문2","graspsTask":"다듬은 수행과제"}
+
+제목: ${d.topic}
+핵심아이디어: ${d.coreIdea}
+탐구질문1: ${d.q1}
+탐구질문2: ${d.q2}
+수행과제: ${d.grasps.task}`;
+      const res = await callGeminiJSON(prompt);
+      if (!res) return;
+      const fr = ensureFrame();
+      if (res.topic) fr.overrides.topic = String(res.topic);
+      if (res.coreIdea) { fr.overrides.coreIdea = String(res.coreIdea); fr.overrides.coreIdea2 = String(res.coreIdea); }
+      if (res.q1) fr.overrides.q1 = '❓ ' + String(res.q1);
+      if (res.q2) fr.overrides.q2 = '❓ ' + String(res.q2);
+      if (res.graspsTask) fr.overrides['grasps-task'] = String(res.graspsTask);
+      saveState(); render();
+      showToast('AI 문장 보정이 적용됐어요. 틀 칸을 눌러 직접 고칠 수도 있어요.');
     }
     function renderFrameDocument() {
       const fr = ensureFrame();
