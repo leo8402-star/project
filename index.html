@@ -477,6 +477,16 @@
         <label class="block text-xs font-semibold text-stone-700 mb-1.5">Gemini API 키 (브라우저 localStorage에만 저장됨)</label>
         <input type="password" id="apiKeyInput" placeholder="Gemini API 키" class="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-forest-500" />
         <p class="text-[11px] text-stone-400 mt-1">입력한 키는 외부 서버로 전송되지 않으며 Google Gemini API 호출에만 직접 사용됩니다.</p>
+        <label class="block text-xs font-semibold text-stone-700 mt-3 mb-1.5">Gemini 모델</label>
+        <select id="geminiModelSelect" class="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-forest-500">
+          <option value="">자동 선택 (추천 · 사용 가능 모델 중 최신)</option>
+          <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (빠름·추천)</option>
+          <option value="gemini-3.5-flash">gemini-3.5-flash</option>
+          <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite</option>
+          <option value="gemini-3-flash">gemini-3-flash</option>
+          <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
+        </select>
+        <p class="text-[11px] text-stone-400 mt-1">예전에 저장된 사용 불가 모델은 자동으로 자동 선택으로 바뀝니다.</p>
       </div>
 
       <div class="flex justify-end gap-2">
@@ -496,7 +506,7 @@
         <div>
           <div class="flex items-center gap-2">
             <h1 class="text-base sm:text-lg font-bold text-forest-800 tracking-tight">대구미래학교 30차시 프로젝트 수업 설계기</h1>
-            <span class="hidden sm:inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full bg-forest-50 text-forest-700 border border-forest-200">학생 중심 탐구</span><span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amberWarm-50 text-amberWarm-600 border border-amberWarm-100">v31</span>
+            <span class="hidden sm:inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full bg-forest-50 text-forest-700 border border-forest-200">학생 중심 탐구</span><span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amberWarm-50 text-amberWarm-600 border border-amberWarm-100">v32</span>
           </div>
           <p class="text-xs text-stone-500">읽고 · 탐구하고 공유하고(1·2·3차) · 공유하고 적용하고</p>
         </div>
@@ -618,6 +628,7 @@
         maxStepReached: 1,
         mode: 'rule', // 'rule' | 'gemini'
         apiKey: '',
+        geminiModel: '', // '' = 자동 선택
         keywordSearch: {
           keyword: '',
           variant: 0,
@@ -674,6 +685,25 @@
       };
     }
 
+    const GEMINI_UNAVAILABLE_MODELS = ['gemini-2.5-flash','gemini-2.0-flash','gemini-1.5-flash','gemini-1.5-flash-8b','gemini-1.5-pro','gemini-pro'];
+    function sanitizeGeminiModel(v) {
+      const m = String(v || '').replace(/^models\//, '').split(' ')[0].trim();
+      return GEMINI_UNAVAILABLE_MODELS.includes(m) ? '' : m;
+    }
+    function migrateSavedGeminiModel(obj) {
+      if (!obj || typeof obj !== 'object') return '';
+      // 옛 버전이 저장한 모델 필드명들을 모두 확인해 사용 불가 모델이면 자동 선택으로 마이그레이션
+      const fields = ['geminiModel','apiModel','model','selectedModel','geminiModelName','modelName'];
+      let found = '';
+      fields.forEach(f => { if (obj[f]) { found = sanitizeGeminiModel(obj[f]); if (f !== 'geminiModel') delete obj[f]; } });
+      obj.geminiModel = found;
+      try {
+        Object.keys(localStorage).forEach(k => {
+          if (/model/i.test(k) && GEMINI_UNAVAILABLE_MODELS.some(m => String(localStorage.getItem(k) || '').includes(m))) localStorage.removeItem(k);
+        });
+      } catch (e) {}
+      return found;
+    }
     let state = loadState();
     let isLoading = false;
     let isKeywordLoading = false;
@@ -716,6 +746,7 @@
           loaded.frame.overrides = {}; loaded.currentStep = 1; loaded.maxStepReached = 1;
           if (autoMismatch) loaded.step1.curriculum = null;
         }
+        migrateSavedGeminiModel(loaded);
         return loaded;
       } catch (e) {
         return getInitialState();
@@ -811,6 +842,8 @@
       const radios = document.querySelectorAll('input[name="genMode"]');
       radios.forEach(r => { r.checked = (r.value === state.mode); });
       document.getElementById('apiKeyInput').value = state.apiKey || '';
+      const ms = document.getElementById('geminiModelSelect');
+      if (ms) ms.value = sanitizeGeminiModel(state.geminiModel);
       toggleApiKeyInput();
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -844,6 +877,9 @@
 
       state.mode = selectedMode;
       state.apiKey = key;
+      const msEl = document.getElementById('geminiModelSelect');
+      state.geminiModel = sanitizeGeminiModel(msEl ? msEl.value : state.geminiModel);
+      geminiModelCache = ''; geminiModelList = [];
       saveState();
       updateModeBadge();
       closeSettingsModal();
@@ -894,17 +930,21 @@
       return ranked;
     }
     async function pickGeminiModel() {
-      if (geminiModelCache) return geminiModelCache;
+      if (geminiModelCache && !GEMINI_UNAVAILABLE.has(geminiModelCache)) return geminiModelCache;
+      geminiModelCache = '';
+      const saved = sanitizeGeminiModel(state.geminiModel);
+      if (saved !== state.geminiModel) { state.geminiModel = saved; saveState(); }
       const headers = { 'x-goog-api-key': state.apiKey };
       try {
         const data = await geminiFetchJson('https://generativelanguage.googleapis.com/v1beta/models', { headers });
         geminiModelList = rankGeminiModels(data.models || []);
-        geminiModelCache = geminiModelList[0] || GEMINI_MODEL_PREFS[0];
+        geminiModelCache = (saved && geminiModelList.includes(saved)) ? saved : (geminiModelList[0] || GEMINI_MODEL_PREFS[0]);
       } catch (e) {
         geminiModelList = [...GEMINI_MODEL_PREFS];
-        geminiModelCache = GEMINI_MODEL_PREFS[0];
+        geminiModelCache = (saved && GEMINI_MODEL_PREFS.includes(saved)) ? saved : GEMINI_MODEL_PREFS[0];
         lastGeminiError = '모델 목록 조회 실패: ' + e.message;
       }
+      if (GEMINI_UNAVAILABLE.has(geminiModelCache)) geminiModelCache = GEMINI_MODEL_PREFS[0];
       return geminiModelCache;
     }
     async function callGeminiJSON(prompt) {
@@ -917,6 +957,7 @@
         let lastErr = null;
         for (let attempt = 0; attempt < Math.min(queue.length, 5); attempt++) {
           const model = queue[attempt];
+          if (GEMINI_UNAVAILABLE.has(model)) continue;
           try {
             const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
             const data = await geminiFetchJson(url, {
@@ -1077,9 +1118,35 @@
       // 흔한 명사 뒤 조사도 교정 (동사 어미와 겹치지 않는 명사만)
       ['스마트폰','미디어','디지털','환경','기후','쓰레기','문화유산','약속','규칙','자료','조사','관찰','실험','캠페인','산출물','결과물','청중','역할','개념','원리','관계','책임','선택','변화','연결','관점','기능','형태','원인'].forEach(fixJosaAfter);
       t = t.replace(/이끌어낸는/g, '이끌어내는').replace(/만들어낸는/g, '만들어내는').replace(/드러낸는/g, '드러내는');
+      // 제목이 질문·종결 어미로 끝나면 조사 직접 연결 금지: '믿어도 될까와의' -> '믿어도 될까라는 질문과의'
+      t = t.replace(/([가-힣]까)(와|과)(의|에|도|는|은|를|을)?(?=[\s,.!?])/g, '$1라는 질문$2$3');
+      t = t.replace(/([가-힣](?:요|라|게|서|다|자))(와|과)(의|에|도|는|은|를|을)?(?=[\s,.!?])/g, '$1라는 주제$2$3');
+      t = t.replace(/([가-힣](?:까|요|라|게|서|다|자))(을|를) 주제로/g, '$1라는 주제로');
+      t = t.replace(/([가-힣](?:까|요|라|게|서|다|자))(을|를) 둘러싼/g, '$1라는 주제를 둘러싼');
+      t = t.replace(/([가-힣](?:까|요|라|게|서|다|자))(과|와) 관련된/g, (m, prev, j) => prev + '라는 주제와 관련된');
+      // 하기 중복: 모으기하기 -> 모으기
+      t = t.replace(/([가-힣]+기)하기(?=[\s,.!?·]|$)/g, '$1');
+      // 실천 중복
+      t = t.replace(/실천하려는 태도를 적극적으로 실천하여 다른 사람에게도 실천을 권할 수 있다/g, '약속을 꾸준히 지키며 다른 사람에게도 함께 지키자고 권할 수 있다');
+      t = t.replace(/실천하려는 태도를 적극적으로 실천하여/g, '약속을 꾸준히 지키며');
+      // 지시어 불명확한 탐구질문
+      t = t.replace(/왜 그렇게 되며/g, '왜 그런 현상이 나타나며').replace(/왜 그렇게 되는가/g, '왜 그런 현상이 나타나는가').replace(/왜 그렇게 될까/g, '왜 그런 현상이 나타날까');
       if (typeof state !== 'undefined' && state.step1 && (state.step1.gradeNum || 4) <= 2) {
         t = t.replace(/찬반 쟁점|찬반·가치 토의|찬반 토의|공론장|캠페인/g, '이야기 나누기')
-             .replace(/민주적 합의/g, '함께 약속 정하기').replace(/설득력/g, '전달력').replace(/설득/g, '소개');
+             .replace(/민주적 합의/g, '함께 약속 정하기').replace(/설득력/g, '전달력').replace(/설득/g, '소개')
+             .replace(/학부모 설명/g, '가족에게 소개').replace(/학부모/g, '가족')
+             .replace(/공공 통계·뉴스 기사 팩트체크 표/g, '그림 자료와 사실 확인 카드')
+             .replace(/공공 통계/g, '우리 반 조사 자료').replace(/공공 데이터/g, '우리 반 조사 자료')
+             .replace(/뉴스 기사 팩트체크/g, '이야기 속 사실 확인').replace(/팩트체크/g, '사실 확인')
+             .replace(/뉴스·미디어 자료/g, '그림·이야기 자료').replace(/뉴스/g, '이야기 자료')
+             .replace(/통계 데이터/g, '조사 자료').replace(/설문 통계/g, '손들기 조사 결과')
+             .replace(/온라인 설문지\(구글 폼\)/g, '질문 카드').replace(/구글 폼/g, '질문 카드')
+             .replace(/스프레드시트/g, '기록 표').replace(/인포그래픽/g, '그림 자료')
+             .replace(/데이터 상관관계 분석/g, '자료 비교해 살펴보기').replace(/그래프 시각화/g, '그림으로 나타내기')
+             .replace(/미디어 리터러시/g, '정보 가려보기').replace(/가짜 정보/g, '꾸민 이야기')
+             .replace(/정보 판별/g, '사실과 꾸민 이야기 가려보기')
+             .replace(/지역사회 구성원/g, '동네 어른들').replace(/지역사회/g, '우리 동네')
+             .replace(/이해관계자/g, '관련된 사람들').replace(/제안서/g, '소개 자료');
       }
       t = t.replace(/\s{2,}/g, ' ').replace(/\s+([,.!?])/g, '$1').trim();
       return t;
@@ -1309,10 +1376,10 @@
 
     const DESIGN_PRINCIPLES = `대구미래학교 수석교사·개념기반 탐구학습 교육과정 전문가 관점에서 설계하세요.
 [핵심 아이디어] 탐구 후 새 상황에 전이 가능한 보편 원리를 현재시제 한 문장으로 진술하세요. 공식은 [개념 A]+[관계를 드러내는 강력한 동사: 유발한다/반영한다/촉진한다/자극한다/이끌어낸다/경계 짓는다/드러낸다]+[개념 B]입니다. 개념 2개 이상을 관계로 엮고, 약한 동사(~이다/~있다/영향을 미친다), 고유명사·특정 시공간·특정 소재, 당위 표현(~해야 한다), 활동 설명문을 금지합니다.
-[개념적 렌즈·탐구질문] 형태/기능/원인/변화/연결/관점/책임 중 주제에 맞는 2~3개만 고르세요. 탐구질문 개수는 선택 렌즈 개수와 같고, 각 질문은 해당 렌즈의 핵심 질문(형태=어떤 모습인가, 기능=어떻게 작동하는가, 원인=왜 그렇게 되는가, 변화=어떻게 변하고 있는가, 연결=어떻게 연결되어 있는가, 관점=어떤 다양한 시각이 있는가, 책임=우리의 책임은 무엇인가)을 주제 맥락으로 구체화하세요. 유형 표기는 절대 넣지 마세요. 개념적 이해는 핵심 아이디어 일반화에 도달하는 문장으로 연계하세요.
+[개념적 렌즈·탐구질문] 형태/기능/원인/변화/연결/관점/책임 중 주제에 맞는 2~3개만 고르세요. 탐구질문 개수는 선택 렌즈 개수와 같고, 각 질문은 해당 렌즈의 핵심 질문(형태=어떤 모습인가, 기능=어떻게 작동하는가, 원인=왜 그런 현상이 나타나는가, 변화=어떻게 변하고 있는가, 연결=어떻게 연결되어 있는가, 관점=어떤 다양한 시각이 있는가, 책임=우리의 책임은 무엇인가)을 주제 맥락으로 구체화하세요. 유형 표기는 절대 넣지 마세요. 개념적 이해는 핵심 아이디어 일반화에 도달하는 문장으로 연계하세요.
 [GRASPS·평가 예시 형식] 수석교사 멘토링 예시(우리 지역 생태계 보물찾기)의 형식을 따르세요. 수행과제는 짧은 과제명(예: 우리 지역 생태계 보물찾기). 목표(G)는 조사하고 알아보고 설명하는 자료를 제작하여 공유한다처럼 수행 동사를 연결해 구체적으로 진술. 역할(R)은 무엇을 조사하고 파악하여 설명하는지. 청중(A)은 우리 학교 학생, 가족, 지역 주민 등 구체 대상 나열(교사 아님). 상황(S)은 배경 질문·필요성·제작물 소개를 서술. 결과물(P)은 포함 요소(사진·그림, 이름과 특징, 관계 등)와 표현 형태(포스터·영상 등 다양한 형태 선택)를 명시. 준거(S)는 번호 매긴 질문형 3개(…이해하고 있는가? / …비교·분석하여 효과적으로 표현하고 공유할 수 있는가? / …태도를 지니고 있는가?). 일반적·모호한 문구를 금지합니다.
 [평가] 평가요소는 지식·이해/과정·기능/가치·태도 각 영역에 평가요소 진술을 쓰고, 잘함은 주도적·구체적, 보통은 대체로, 노력요함은 도움 필요 표현으로 목표(G)와 수행과제에 연동해 관찰 가능한 행동으로 쓰세요. 기타 평가는 "방법명: 설명" 형식 3줄로 쓰세요(개별 구두 질문 또는 서술형 평가: 개념적 이해 확인 / 자기평가 및 성장 기록지: 생각 변화 성찰 / 교사 관찰평가 및 동료평가: 존중·협력 태도).
-[교과·성취기준] 교과는 초등 교과만 4개 이상, 핵심교과가 가장 많은 차시를 차지하게 하세요. 성취기준 원문은 지어내지 말고 코드 후보만 제안하세요. 앱이 DB에 실제 있는 코드만 채택해 원문을 연결합니다. 과목을 넣으면 그 과목 성취기준이 최소 1개 있어야 합니다(창의적 체험활동 제외).`;
+[학년 수준] 1~2학년이면 학부모 설명·공공 통계·뉴스 팩트체크·찬반 토론·공론장·캠페인을 금지하고 관찰·놀이·이야기 나누기·가족에게 소개 수준으로 설계하세요. 제목이 질문으로 끝나면 조사를 직접 붙이지 말고 '…라는 질문'으로 연결하고, '모으기하기' 같은 하기 중복과 '실천하려는 태도를 실천하여' 같은 같은 말 반복을 금지합니다.\n[교과·성취기준] 교과는 초등 교과만 4개 이상, 핵심교과가 가장 많은 차시를 차지하게 하세요. 성취기준 원문은 지어내지 말고 코드 후보만 제안하세요. 앱이 DB에 실제 있는 코드만 채택해 원문을 연결합니다. 과목을 넣으면 그 과목 성취기준이 최소 1개 있어야 합니다(창의적 체험활동 제외).`;
     function resetDownstreamDesign() {
       const init = getInitialState();
       state.step2 = init.step2;
@@ -1329,7 +1396,7 @@
         topic: state.step1.topic || '',
         output: getOutputLabel(),
         role: g.role || '학생 탐구자',
-        audience: g.audience || '학교 구성원',
+        audience: polishSentence(g.audience || '학교 구성원', state.step1.topic),
         situation: g.situation || '',
         coreIdea: enr.coreIdea || state.step2.coreIdea || '',
         lenses: currentLenses(),
@@ -1400,6 +1467,8 @@
       const gradeNum = state.step1.gradeNum || 4;
       const soften = txt => gradeNum <= 2
         ? String(txt).replace(/찬반 쟁점|공론장|캠페인|토론회|쟁점/g, '이야기 나누기').replace(/설득/g, '소개').replace(/제안서/g, '소개 자료')
+            .replace(/학부모/g, '가족').replace(/공공 통계|공공 데이터/g, '우리 반 조사 자료').replace(/팩트체크/g, '사실 확인')
+            .replace(/미디어 리터러시/g, '정보 가려보기').replace(/가짜 정보/g, '꾸민 이야기').replace(/정보 판별/g, '사실과 꾸민 이야기 가려보기')
         : String(txt);
       return ordered.map(item => ({ ...item, topic: polishSentence(soften(item.topic), kw), desc: polishSentence(soften(item.desc), kw), notes: polishSentence(soften(item.notes), kw),
         angle: soften(item.angle), output: soften(item.output || '') }));
@@ -2676,7 +2745,7 @@ ${phaseIdx > 0 ? `이전 구간 공유·피드백 결과(반드시 첫 차시 �
 
     const LENS_LIST = [
       { name: '형태', q: '그것은 어떤 모습인가?' }, { name: '기능', q: '그것은 어떻게 작동하는가?' },
-      { name: '원인', q: '그것은 왜 그렇게 되는가?' }, { name: '변화', q: '그것은 어떻게 변하고 있는가?' },
+      { name: '원인', q: '그런 현상은 왜 나타나는가?' }, { name: '변화', q: '그것은 어떻게 변하고 있는가?' },
       { name: '연결', q: '다른 것들과 어떻게 연결되어 있는가?' }, { name: '관점', q: '어떤 다양한 시각이 있는가?' },
       { name: '책임', q: '우리의 책임은 무엇인가?' }
     ];
@@ -2708,7 +2777,7 @@ ${phaseIdx > 0 ? `이전 구간 공유·피드백 결과(반드시 첫 차시 �
       const tpl = {
         '형태': `${josa(concept,'은/는')} 어떤 모습과 구조를 지니며, 그 특징은 어떤 기준으로 분류할 수 있을까?`,
         '기능': `${josa(concept,'은/는')} 어떻게 작동하며, 사람들의 삶에서 어떤 역할을 할까?`,
-        '원인': `${josa(concept,'은/는')} 왜 그렇게 되며, 어떤 원인이 그 결과를 만들어낼까?`,
+        '원인': `${concept}에서 이런 현상이 나타나는 까닭은 무엇이며, 어떤 원인이 그 결과를 만들어낼까?`,
         '변화': `${josa(concept,'은/는')} 시간과 상황에 따라 어떻게 변하고 있으며, 그 변화는 무엇을 보여줄까?`,
         '연결': `${josa(concept,'은/는')} 사람·장소·다른 요소와 어떻게 연결되어 서로 영향을 주고받을까?`,
         '관점': `${josa(concept,'을/를')} 누구의 관점에서 보느냐에 따라 해석과 선택은 어떻게 달라질까?`,
@@ -2966,8 +3035,9 @@ ${phaseIdx > 0 ? `이전 구간 공유·피드백 결과(반드시 첫 차시 �
       const coreIdea = (aiData && aiData.coreIdea && !/해야 한다/.test(aiData.coreIdea)) ? polishSentence(aiData.coreIdea, topic) : autoCoreIdea(topic, finalLenses, coreSubject);
       const aiLensQs = (aiData && Array.isArray(aiData.lensQuestions)) ? aiData.lensQuestions : null;
       const questions = autoQuestions(topic, finalLenses);
-      const grasps = (aiData && aiData.grasps && aiData.grasps.role && aiData.grasps.audience && aiData.grasps.situation)
+      const graspsRaw = (aiData && aiData.grasps && aiData.grasps.role && aiData.grasps.audience && aiData.grasps.situation)
         ? aiData.grasps : autoGrasps(topic, getOutputLabel());
+      const grasps = { role: polishSentence(graspsRaw.role, topic), audience: polishSentence(graspsRaw.audience, topic), situation: polishSentence(graspsRaw.situation, topic) };
       return {
         codes, content: pickContentElements(topic, codes),
         lens: finalLenses.join(' · '), subjects, lenses: finalLenses, coreSubject, subjects4: subjects,
@@ -4129,7 +4199,7 @@ ${phaseIdx > 0 ? `이전 구간 공유·피드백 결과(반드시 첫 차시 �
       let t = String(text || '').trim();
       if (!t) return t;
       t = t.replace(/(작성|제작|분석|공유|발표|조사|분류|확정|실행|참여|선정|정리|기록|교환|설정|도출|수립|준비|토의|적용|탐구|점검|보완|완성|운영|기획|시연|테스트) 및 /g, '$1하고 ');
-      if (/(하기|나누기|주고받기)$/.test(t)) return t;
+      if (/(하기|나누기|주고받기|모으기|표시하기|내기|보기|정하기|만들기|찾기|쓰기|읽기|듣기|말하기)$/.test(t) || /기$/.test(t)) return t;
       if (t.endsWith('나눔')) return t.slice(0, -2) + '나누기';
       if (t.endsWith('피드백')) return t + ' 주고받기';
       return t + '하기';
@@ -4423,7 +4493,7 @@ ${before}
           mid: fix(`자료를 관찰·조사하고 수집한 자료를 활용하여 '${output}'을(를) 제작하고 공유할 수 있다.`),
           low: fix(`자료를 관찰·조사하거나 수집한 자료를 활용하여 표현하고 공유하는 데 도움이 필요하다.`) },
         { area: '가치·태도', element: fix(`배운 원리를 소중히 여기고 실천하려는 태도를 기른다.`),
-          hi: fix(`배운 원리를 소중히 여기고 실천하려는 태도를 적극적으로 실천하여 다른 사람에게도 실천을 권할 수 있다.`),
+          hi: fix(`배운 원리를 소중히 여기고 약속을 꾸준히 지키며, 다른 사람에게도 함께 지키자고 권할 수 있다.`),
           mid: fix(`배운 원리를 소중히 여기고 실천하려는 태도를 보인다.`),
           low: fix(`배운 원리의 필요성을 인식하고 실천하려는 태도가 부족하다.`) }
       ];
@@ -4450,12 +4520,12 @@ ${before}
           task: taskName,
           g: goalTxt,
           r: roleFull,
-          a: audTxt,
+          a: fix(audTxt),
           s: situationFull,
           p: productFull,
           std: rubricStd
         },
-        otherEval: otherEvalTxt
+        otherEval: fix(otherEvalTxt)
       };
     }
     function pfStageRow(key, stageName, phaseIdxs, skills, headHtml, footHtml) {
@@ -5051,7 +5121,7 @@ ${stageRowsHtml}
           const parsed = JSON.parse(e.target.result);
           if (!parsed.step1 || !parsed.step2) throw new Error('Invalid format');
           const currentKey = state.apiKey;
-          state = { ...getInitialState(), ...parsed, apiKey: currentKey, frame: { ...getInitialState().frame, ...(parsed.frame || {}), overrides: { ...((parsed.frame && parsed.frame.overrides) || {}) } } };
+          state = { ...getInitialState(), ...parsed, apiKey: currentKey, geminiModel: sanitizeGeminiModel(parsed.geminiModel || parsed.apiModel || parsed.model || parsed.selectedModel || ''), frame: { ...getInitialState().frame, ...(parsed.frame || {}), overrides: { ...((parsed.frame && parsed.frame.overrides) || {}) } } };
           saveState();
           render();
           showToast('JSON 백업 파일을 성공적으로 불러왔습니다.');
@@ -5094,7 +5164,7 @@ ${stageRowsHtml}
           <div style="background:#fff;border-radius:20px;padding:36px 32px;max-width:360px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35)">
             <div style="font-size:34px;margin-bottom:8px">🔒</div>
             <div style="font-size:18px;font-weight:800;color:#173d30;margin-bottom:6px">대구미래학교 30차시 프로젝트 설계기</div>
-            <div style="font-size:13px;color:#b45309;font-weight:700;margin-bottom:8px">🔧 내부 수리중입니다. 잠시만 기다려 주세요. (v31 · 옛 화면이면 Ctrl+F5)</div>
+            <div style="font-size:13px;color:#b45309;font-weight:700;margin-bottom:8px">🔧 내부 수리중입니다. 잠시만 기다려 주세요. (v32 · 옛 화면이면 Ctrl+F5)</div>
             <div style="font-size:13px;color:#78716c;margin-bottom:20px">비밀번호를 입력해 주세요</div>
             <input id="pwInput" type="password" autocomplete="current-password" placeholder="비밀번호"
               style="width:100%;box-sizing:border-box;border:1px solid #d6d3d1;border-radius:12px;padding:12px 14px;font-size:15px;text-align:center;outline:none;margin-bottom:10px"
