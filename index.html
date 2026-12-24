@@ -1603,7 +1603,7 @@
           intro: tpl.intro,
           dev: tpl.dev,
           close: tpl.close,
-          studentAct: tpl.studentAct,
+          studentAct: verbifyAct(tpl.studentAct),
           question: tpl.question,
           tools: tpl.tools
         });
@@ -3071,6 +3071,16 @@ ${phaseIdx > 0 ? `이전 구간 공유·피드백 결과(반드시 첫 차시 �
       saveState(); render();
       showToast('PDF 틀 칸이 자동 채움 내용으로 되돌아갔습니다.');
     }
+
+    function verbifyAct(text) {
+      let t = String(text || '').trim();
+      if (!t) return t;
+      t = t.replace(/(작성|제작|분석|공유|발표|조사|분류|확정|실행|참여|선정|정리|기록|교환|설정|도출|수립|준비|토의|적용|탐구|점검|보완|완성|운영|기획|시연|테스트) 및 /g, '$1하고 ');
+      if (/(하기|나누기|주고받기)$/.test(t)) return t;
+      if (t.endsWith('나눔')) return t.slice(0, -2) + '나누기';
+      if (t.endsWith('피드백')) return t + ' 주고받기';
+      return t + '하기';
+    }
     function pfTrunc(str, n) {
       const t = String(str || '').replace(/\s+/g, ' ').trim();
       return t.length > n ? t.slice(0, n - 1) + '…' : t;
@@ -3114,7 +3124,7 @@ ${phaseIdx > 0 ? `이전 구간 공유·피드백 결과(반드시 첫 차시 �
         groups.push({
           title: pfCleanTitle(chunk[0].lesson.title),
           range: chunk.length > 1 ? `${chunk[0].no}~${chunk[chunk.length - 1].no}차시` : `${chunk[0].no}차시`,
-          bullets: chunk.map(c => pfTrunc(c.lesson.studentAct || c.lesson.dev || c.lesson.title, 58))
+          bullets: chunk.map(c => pfTrunc(verbifyAct(c.lesson.studentAct || c.lesson.dev || c.lesson.title), 58))
         });
       }
       return groups;
