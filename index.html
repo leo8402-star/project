@@ -6,7 +6,7 @@
   <title>대구미래학교 30차시 프로젝트 수업 설계기</title>
   <script>
     /* 버전은 여기 한 곳만 바꾸면 잠금 화면과 헤더에 함께 반영됩니다. */
-    const APP_VERSION = 'v48';
+    const APP_VERSION = 'v49';
     document.addEventListener('DOMContentLoaded', () => {
       document.querySelectorAll('[data-app-version]').forEach(el => { el.textContent = APP_VERSION; });
     });
@@ -6318,7 +6318,35 @@ ${stageRowsHtml}
         setCell(4, 7, 0, pfText('concept1', '💡 ' + d.concept1));
         setCell(4, 7, 1, pfText('concept2', '💡 ' + d.concept2));
         setCell(4, 7, 2, has3 ? pfText('concept3', '💡 ' + d.concept3) : '');
-        // v48: GRASPS(Table 5)가 1쪽을 넘어 밀리지 않도록 내용 분량에 따라 폰트 크기를 자동 조절
+        // v49: GRASPS(Table 5) + 평가 루브릭(Table 6) + 기타 평가(Table 7)가 반드시 같은 페이지(2쪽)에 들어가도록 최소 행 높이 정돈 및 내용 분량별 폰트 자동 조절
+        const setTableRowHeights = (ti, heights) => {
+          const tbl = tables[ti]; if (!tbl) return;
+          const rows = [...tbl.children].filter(el => el.localName === 'tr');
+          let sum = 0;
+          rows.forEach((tr, ri) => {
+            const h = heights[ri]; if (!h) return;
+            sum += h;
+            [...tr.children].filter(el => el.localName === 'tc').forEach(tc => {
+              const csz = [...tc.children].find(el => el.localName === 'cellSz');
+              if (csz) csz.setAttribute('height', String(h));
+            });
+          });
+          const tsz = [...tbl.children].find(el => el.localName === 'sz');
+          if (tsz && sum > 0) tsz.setAttribute('height', String(sum));
+        };
+        const gRowHeights = [3100, 4000, 2750, 2750, 4700, 5200, 5200]; // 합계 27700 (기존 34632 → 6932 절감)
+        setTableRowHeights(5, gRowHeights);
+        setTableRowHeights(6, [3100, 5800, 5800, 5800]);                // 합계 20500 (기존 23513 → 3013 절감)
+        setTableRowHeights(7, [2400, 5800]);                            // 합계  8200 (기존 10739 → 2539 절감)
+        // 3쪽 시작(Table 8: 개념기반 탐구 중심 프로젝트 실행)에 명시적 쪽 나누기 적용
+        let pT8 = tables[8];
+        while (pT8 && pT8.localName !== 'p') pT8 = pT8.parentNode;
+        if (pT8) pT8.setAttribute('pageBreak', '1');
+        // 2쪽 '기타 평가' 민트색 헤더(Table 7 r0 c0)도 12pt 굵게(charPr 54)로 통일
+        const tcOtherHead = cell(7, 0, 0);
+        if (tcOtherHead) {
+          [...tcOtherHead.getElementsByTagNameNS(HP, 'run')].forEach(r => r.setAttribute('charPrIDRef', '54'));
+        }
         const g = d.grasps;
         const gTexts = [
           pfText('grasps-task', g.task),
@@ -6329,46 +6357,52 @@ ${stageRowsHtml}
           pfText('grasps-p', g.p),
           pfText('grasps-std', g.std.map((x, i) => (i + 1) + '. ' + x).join('\n'))
         ];
-        const gRowHeights = [3746, 4902, 3260, 3260, 5963, 6904, 6597];
         const estTextLines = (txt, h, widthUnits = 35000) => {
-          const cpl = Math.max(22, Math.floor(widthUnits / h));
+          const cpl = Math.max(10, Math.floor(widthUnits / h));
           return String(txt || '').split('\n').reduce((sum, ln) => sum + Math.max(1, Math.ceil(ln.length / cpl)), 0);
         };
-        const gBoldTiers = [[950, '62'], [850, '63'], [750, '64']];
         const gBodyTiers = [[950, '56'], [900, '57'], [850, '58'], [800, '59'], [750, '60'], [700, '61']];
         const pickTier = (txt, maxH, tiers) => {
           for (let i = 0; i < tiers.length; i++) {
             const [h] = tiers[i];
-            if (estTextLines(txt, h) * h * 1.42 <= maxH - 480) return i;
+            if (estTextLines(txt, h) * h * 1.42 <= maxH - 420) return i;
           }
           return tiers.length - 1;
         };
-        const gTaskTier = pickTier(gTexts[0], gRowHeights[0], gBoldTiers);
         const gBodyIdx = gTexts.slice(1).map((t, idx) => pickTier(t, gRowHeights[idx + 1], gBodyTiers));
         const calcGraspsTotalH = () => {
-          const h0 = gBoldTiers[gTaskTier][0];
-          let tot = Math.max(gRowHeights[0], estTextLines(gTexts[0], h0) * h0 * 1.42 + 480);
+          let tot = Math.max(gRowHeights[0], estTextLines(gTexts[0], 1200) * 1200 * 1.38 + 420);
           gBodyIdx.forEach((ti, idx) => {
             const h = gBodyTiers[ti][0];
-            tot += Math.max(gRowHeights[idx + 1], estTextLines(gTexts[idx + 1], h) * h * 1.42 + 480);
+            tot += Math.max(gRowHeights[idx + 1], estTextLines(gTexts[idx + 1], h) * h * 1.42 + 420);
           });
           return tot;
         };
-        while (calcGraspsTotalH() > 34800 && gBodyIdx.some(ti => ti < gBodyTiers.length - 1)) {
+        while (calcGraspsTotalH() > 29500 && gBodyIdx.some(ti => ti < gBodyTiers.length - 1)) {
           for (let i = 0; i < gBodyIdx.length; i++) {
             if (gBodyIdx[i] < gBodyTiers.length - 1) gBodyIdx[i]++;
           }
         }
-        setCell(5, 0, 1, gTexts[0], gBoldTiers[gTaskTier][1]);
+        // 수행과제 내용 칸(Table 5 r0 c1)은 민트색 배경이므로 12pt 굵게(charPr 54) 유지
+        setCell(5, 0, 1, gTexts[0], '54');
         for (let i = 0; i < 6; i++) setCell(5, i + 1, 1, gTexts[i + 1], gBodyTiers[gBodyIdx[i]][1]);
         // v46: Table 6 공식 양식의 고정 헤더(평가요소＼수준·잘함·보통·노력요함)와 좌측 회색 영역(지식·이해 / 과정·기능 / 가치·태도)은 원본 그대로 유지하고 내용 칸(1~4열)만 채운다
+        const rubricTexts = [];
         d.evalRows.forEach((r, i) => {
-          setCell(6, i + 1, 1, pfText('eval-el-' + i, r.element));
-          setCell(6, i + 1, 2, pfText('eval-hi-' + i, r.hi));
-          setCell(6, i + 1, 3, pfText('eval-mid-' + i, r.mid));
-          setCell(6, i + 1, 4, pfText('eval-low-' + i, r.low));
+          const vals = [
+            pfText('eval-el-' + i, r.element),
+            pfText('eval-hi-' + i, r.hi),
+            pfText('eval-mid-' + i, r.mid),
+            pfText('eval-low-' + i, r.low)
+          ];
+          rubricTexts.push(vals);
+          setCell(6, i + 1, 1, vals[0]);
+          setCell(6, i + 1, 2, vals[1]);
+          setCell(6, i + 1, 3, vals[2]);
+          setCell(6, i + 1, 4, vals[3]);
         });
-        setCell(7, 1, 0, pfText('otherEval', d.otherEval));
+        const otherEvalText = pfText('otherEval', d.otherEval);
+        setCell(7, 1, 0, otherEvalText);
         const execText = (phaseIdxs, key) => {
           const groups = pfLessonGroups(phaseIdxs);
           const acts = groups.map(gr => `◎ ${gr.title}${gr.tag || ''}\n` + gr.bullets.map(b => '· ' + b).join('\n')).join('\n');
@@ -6409,12 +6443,35 @@ ${stageRowsHtml}
           hx = hx.replace(/lineSpacing type="PERCENT" value="160"/g, 'lineSpacing type="PERCENT" value="125"');
           // 3) 교과 및 창체 시수(charPr 52) 빨간색 → 검정색
           hx = hx.replace(/(<hh:charPr id="52"[^>]*textColor=")#FF0000(")/i, '$1#000000$2');
-          // 4) 성취기준(charPr 47: 분량에 따라 8.5/8/7.5pt 자동 조절), 내용요소(charPr 46: 9pt 유지)
+          // 4) v49: 민트색(#D1E4EA) 헤더 11pt 이상 유지(GRASPS 페이지 민트색 12pt 고정), 성취기준/루브릭/기타평가 분량별 자동 보정
           const stdLines850 = estTextLines(stdText, 850, 36500);
           const stdH = stdLines850 <= 8 ? '850' : (stdLines850 <= 10 ? '800' : '750');
+          // 루브릭(Table 6) 3행이 2쪽 안에 안정적으로 들어가도록 charPr 49 크기 자동 보정
+          let rubricH = '800';
+          for (const cand of [850, 800, 750, 700]) {
+            const rubSum = rubricTexts.reduce((acc, row) => {
+              const maxL = Math.max(
+                estTextLines(row[0], cand, 7400),
+                estTextLines(row[1], cand, 10200),
+                estTextLines(row[2], cand, 10200),
+                estTextLines(row[3], cand, 10200)
+              );
+              return acc + Math.max(5800, maxL * cand * 1.42 + 420);
+            }, 3100);
+            rubricH = String(cand);
+            if (rubSum <= 22000) break;
+          }
+          const otherLines850 = estTextLines(otherEvalText, 850, 44000);
+          const otherH = otherLines850 <= 4 ? '850' : (otherLines850 <= 6 ? '800' : '750');
+          const mint12Ids = new Set(['14', '16', '38', '50', '54']);
+          const mint11Ids = new Set(['20', '22', '48']);
           hx = hx.replace(/charPr id="(\d+)" height="(\d+)"/g, (m, id, h) => {
+            if (mint12Ids.has(id)) return `charPr id="${id}" height="1200"`;
+            if (mint11Ids.has(id)) return `charPr id="${id}" height="1100"`;
             if (id === '47') return `charPr id="47" height="${stdH}"`;
             if (id === '46') return 'charPr id="46" height="900"';
+            if (id === '49') return `charPr id="49" height="${rubricH}"`;
+            if (id === '30') return `charPr id="30" height="${otherH}"`;
             const n = parseInt(h, 10);
             const nh = n >= 850 && n <= 1200 ? Math.max(800, Math.round(n * 0.88 / 50) * 50) : n;
             return `charPr id="${id}" height="${nh}"`;
@@ -6426,14 +6483,13 @@ ${stageRowsHtml}
           // 6) v48: 미래역량 맨 오른쪽 끝 칸(c19) 선택 시 사용할 #D1E4EA borderFill(id="59") 추가
           const bf59 = '<hh:borderFill id="59" threeD="0" shadow="0" centerLine="NONE" breakCellSeparateLine="0"><hh:slash type="NONE" Crooked="0" isCounter="0"/><hh:backSlash type="NONE" Crooked="0" isCounter="0"/><hh:leftBorder type="SOLID" width="0.12 mm" color="#808080"/><hh:rightBorder type="NONE" width="0.4 mm" color="#808080"/><hh:topBorder type="SOLID" width="0.12 mm" color="#808080"/><hh:bottomBorder type="SOLID" width="0.12 mm" color="#808080"/><hh:diagonal type="SOLID" width="0.1 mm" color="#000000"/><hc:fillBrush><hc:winBrush faceColor="#D1E4EA" hatchColor="#000000" alpha="0"/></hc:fillBrush></hh:borderFill>';
           hx = hx.replace(/<hh:borderFills itemCnt="58">/, '<hh:borderFills itemCnt="59">').replace('</hh:borderFills>', bf59 + '</hh:borderFills>');
-          // 7) v48: GRASPS 내용 분량별 동적 폰트 크기용 charPr(56~64, 함초롬돋움) 추가
+          // 7) v48: GRASPS 내용 분량별 동적 폰트 크기용 charPr(56~61, 함초롬돋움) 추가
           const mkCp = (id, h, sp, bold) => `<hh:charPr id="${id}" height="${h}" textColor="#000000" shadeColor="none" useFontSpace="0" useKerning="0" symMark="NONE" borderFillIDRef="6"><hh:fontRef hangul="2" latin="2" hanja="2" japanese="2" other="2" symbol="2" user="2"/><hh:ratio hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/><hh:spacing hangul="${sp}" latin="${sp}" hanja="${sp}" japanese="${sp}" other="${sp}" symbol="${sp}" user="${sp}"/><hh:relSz hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/><hh:offset hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/>${bold ? '<hh:bold/>' : ''}<hh:strikeout shape="3D" color="#000000"/></hh:charPr>`;
           const extraCps = [
             mkCp(56, 950, -2, false), mkCp(57, 900, -2, false), mkCp(58, 850, -3, false),
-            mkCp(59, 800, -3, false), mkCp(60, 750, -4, false), mkCp(61, 700, -4, false),
-            mkCp(62, 950, -2, true),  mkCp(63, 850, -3, true),  mkCp(64, 750, -4, true)
+            mkCp(59, 800, -3, false), mkCp(60, 750, -4, false), mkCp(61, 700, -4, false)
           ].join('');
-          hx = hx.replace(/<hh:charProperties itemCnt="56">/, '<hh:charProperties itemCnt="65">').replace('</hh:charProperties>', extraCps + '</hh:charProperties>');
+          hx = hx.replace(/<hh:charProperties itemCnt="56">/, '<hh:charProperties itemCnt="62">').replace('</hh:charProperties>', extraCps + '</hh:charProperties>');
           headEntry.data = new TextEncoder().encode(hx);
         }
         const blob = await zipStored(entries);
