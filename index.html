@@ -6,7 +6,7 @@
   <title>대구미래학교 30차시 프로젝트 수업 설계기</title>
   <script>
     /* 버전은 여기 한 곳만 바꾸면 잠금 화면과 헤더에 함께 반영됩니다. */
-    const APP_VERSION = 'v47';
+    const APP_VERSION = 'v48';
     document.addEventListener('DOMContentLoaded', () => {
       document.querySelectorAll('[data-app-version]').forEach(el => { el.textContent = APP_VERSION; });
     });
@@ -6174,13 +6174,13 @@ ${stageRowsHtml}
           }
           return p;
         };
-        const setCell = (ti, ri, ci, text) => {
+        const setCell = (ti, ri, ci, text, forceCharPrId) => {
           const tc = cell(ti, ri, ci); if (!tc) return;
           const sub = [...tc.children].find(el => el.localName === 'subList'); if (!sub) return;
           const ps = [...sub.children].filter(el => el.localName === 'p'); if (!ps.length) return;
           const template = ps.find(p => p.getElementsByTagNameNS(HP, 't').length) || ps[0];
           ps.forEach(p => p.remove());
-          String(text == null ? '' : text).split('\n').forEach(line => sub.appendChild(makePara(template, line)));
+          String(text == null ? '' : text).split('\n').forEach(line => sub.appendChild(makePara(template, line, forceCharPrId)));
         };
         const setExecCell = (ri, text) => {
           const tc = cell(9, ri, 1); if (!tc) return;
@@ -6284,14 +6284,22 @@ ${stageRowsHtml}
         setCell(1, 0, 1, grade ? grade + '학년' : '');
         setCell(1, 0, 3, period);
         setCell(1, 1, 1, pfText('coreIdea', d.coreIdea));
-        const circled = { 5: '⑤', 4: '④', 3: '③', 2: '②', 1: '①' };
+        // v48: 미래역량관련성 5 4 3 2 1은 원형 문자 대신 일반 숫자로 표기하고 선택된 수치 칸에 주변 표색(#D1E4EA) 배경과 굵게 적용
         for (let i = 0; i < 4; i++) for (let v = 5; v >= 1; v--) {
-          setCell(1, 3, i * 5 + (5 - v), fr.competencies[i] === v ? circled[v] : String(v));
+          const ci = i * 5 + (5 - v);
+          const isSel = fr.competencies[i] === v;
+          const tcCompScore = cell(1, 3, ci);
+          if (tcCompScore) {
+            const isLast = ci === 19;
+            tcCompScore.setAttribute('borderFillIDRef', isSel ? (isLast ? '59' : '53') : (isLast ? '5' : '8'));
+          }
+          setCell(1, 3, ci, String(v), isSel ? '20' : '6');
         }
         setCell(1, 4, 1, pfText('subjectHours', pfSubjectHours()));
         setCell(3, 0, 1, `${grade}학년 ${fr.semester || ''}학기`.trim());
         setCell(3, 0, 3, period2);
-        setCell(3, 1, 2, pfText('standards', d.standards));
+        const stdText = pfText('standards', d.standards);
+        setCell(3, 1, 2, stdText);
         setCell(3, 3, 0, pfText('content-know', d.content.know.map(x => '∙ ' + x).join('\n')));
         setCell(3, 3, 1, pfText('content-proc', d.content.proc.map(x => '∙ ' + x).join('\n')));
         setCell(3, 3, 2, pfText('content-value', d.content.value.map(x => '∙ ' + x).join('\n')));
@@ -6310,14 +6318,49 @@ ${stageRowsHtml}
         setCell(4, 7, 0, pfText('concept1', '💡 ' + d.concept1));
         setCell(4, 7, 1, pfText('concept2', '💡 ' + d.concept2));
         setCell(4, 7, 2, has3 ? pfText('concept3', '💡 ' + d.concept3) : '');
+        // v48: GRASPS(Table 5)가 1쪽을 넘어 밀리지 않도록 내용 분량에 따라 폰트 크기를 자동 조절
         const g = d.grasps;
-        setCell(5, 0, 1, pfText('grasps-task', g.task));
-        setCell(5, 1, 1, pfText('grasps-g', g.g));
-        setCell(5, 2, 1, pfText('grasps-r', g.r));
-        setCell(5, 3, 1, pfText('grasps-a', g.a));
-        setCell(5, 4, 1, pfText('grasps-s', g.s));
-        setCell(5, 5, 1, pfText('grasps-p', g.p));
-        setCell(5, 6, 1, pfText('grasps-std', g.std.map((x, i) => (i + 1) + '. ' + x).join('\n')));
+        const gTexts = [
+          pfText('grasps-task', g.task),
+          pfText('grasps-g', g.g),
+          pfText('grasps-r', g.r),
+          pfText('grasps-a', g.a),
+          pfText('grasps-s', g.s),
+          pfText('grasps-p', g.p),
+          pfText('grasps-std', g.std.map((x, i) => (i + 1) + '. ' + x).join('\n'))
+        ];
+        const gRowHeights = [3746, 4902, 3260, 3260, 5963, 6904, 6597];
+        const estTextLines = (txt, h, widthUnits = 35000) => {
+          const cpl = Math.max(22, Math.floor(widthUnits / h));
+          return String(txt || '').split('\n').reduce((sum, ln) => sum + Math.max(1, Math.ceil(ln.length / cpl)), 0);
+        };
+        const gBoldTiers = [[950, '62'], [850, '63'], [750, '64']];
+        const gBodyTiers = [[950, '56'], [900, '57'], [850, '58'], [800, '59'], [750, '60'], [700, '61']];
+        const pickTier = (txt, maxH, tiers) => {
+          for (let i = 0; i < tiers.length; i++) {
+            const [h] = tiers[i];
+            if (estTextLines(txt, h) * h * 1.42 <= maxH - 480) return i;
+          }
+          return tiers.length - 1;
+        };
+        const gTaskTier = pickTier(gTexts[0], gRowHeights[0], gBoldTiers);
+        const gBodyIdx = gTexts.slice(1).map((t, idx) => pickTier(t, gRowHeights[idx + 1], gBodyTiers));
+        const calcGraspsTotalH = () => {
+          const h0 = gBoldTiers[gTaskTier][0];
+          let tot = Math.max(gRowHeights[0], estTextLines(gTexts[0], h0) * h0 * 1.42 + 480);
+          gBodyIdx.forEach((ti, idx) => {
+            const h = gBodyTiers[ti][0];
+            tot += Math.max(gRowHeights[idx + 1], estTextLines(gTexts[idx + 1], h) * h * 1.42 + 480);
+          });
+          return tot;
+        };
+        while (calcGraspsTotalH() > 34800 && gBodyIdx.some(ti => ti < gBodyTiers.length - 1)) {
+          for (let i = 0; i < gBodyIdx.length; i++) {
+            if (gBodyIdx[i] < gBodyTiers.length - 1) gBodyIdx[i]++;
+          }
+        }
+        setCell(5, 0, 1, gTexts[0], gBoldTiers[gTaskTier][1]);
+        for (let i = 0; i < 6; i++) setCell(5, i + 1, 1, gTexts[i + 1], gBodyTiers[gBodyIdx[i]][1]);
         // v46: Table 6 공식 양식의 고정 헤더(평가요소＼수준·잘함·보통·노력요함)와 좌측 회색 영역(지식·이해 / 과정·기능 / 가치·태도)은 원본 그대로 유지하고 내용 칸(1~4열)만 채운다
         d.evalRows.forEach((r, i) => {
           setCell(6, i + 1, 1, pfText('eval-el-' + i, r.element));
@@ -6366,14 +6409,31 @@ ${stageRowsHtml}
           hx = hx.replace(/lineSpacing type="PERCENT" value="160"/g, 'lineSpacing type="PERCENT" value="125"');
           // 3) 교과 및 창체 시수(charPr 52) 빨간색 → 검정색
           hx = hx.replace(/(<hh:charPr id="52"[^>]*textColor=")#FF0000(")/i, '$1#000000$2');
-          // 4) 성취기준(charPr 47: 7pt→8.5pt), 내용요소(charPr 46: 9pt 유지) 적정 크기로 보정(페이지 넘침 방지)
+          // 4) 성취기준(charPr 47: 분량에 따라 8.5/8/7.5pt 자동 조절), 내용요소(charPr 46: 9pt 유지)
+          const stdLines850 = estTextLines(stdText, 850, 36500);
+          const stdH = stdLines850 <= 8 ? '850' : (stdLines850 <= 10 ? '800' : '750');
           hx = hx.replace(/charPr id="(\d+)" height="(\d+)"/g, (m, id, h) => {
-            if (id === '47') return 'charPr id="47" height="850"';
+            if (id === '47') return `charPr id="47" height="${stdH}"`;
             if (id === '46') return 'charPr id="46" height="900"';
             const n = parseInt(h, 10);
             const nh = n >= 850 && n <= 1200 ? Math.max(800, Math.round(n * 0.88 / 50) * 50) : n;
             return `charPr id="${id}" height="${nh}"`;
           });
+          // 5) v48: 연하늘색(#D1E4EA) 및 회색(#E5E5E5) 표 헤더 칸의 글씨(charPr 14,16,38,48,50) 모두 굵게 적용
+          hx = hx.replace(/<hh:charPr id="(14|16|38|48|50)"[\s\S]*?<\/hh:charPr>/g, m =>
+            m.includes('<hh:bold') ? m : m.replace('<hh:strikeout', '<hh:bold/><hh:strikeout')
+          );
+          // 6) v48: 미래역량 맨 오른쪽 끝 칸(c19) 선택 시 사용할 #D1E4EA borderFill(id="59") 추가
+          const bf59 = '<hh:borderFill id="59" threeD="0" shadow="0" centerLine="NONE" breakCellSeparateLine="0"><hh:slash type="NONE" Crooked="0" isCounter="0"/><hh:backSlash type="NONE" Crooked="0" isCounter="0"/><hh:leftBorder type="SOLID" width="0.12 mm" color="#808080"/><hh:rightBorder type="NONE" width="0.4 mm" color="#808080"/><hh:topBorder type="SOLID" width="0.12 mm" color="#808080"/><hh:bottomBorder type="SOLID" width="0.12 mm" color="#808080"/><hh:diagonal type="SOLID" width="0.1 mm" color="#000000"/><hc:fillBrush><hc:winBrush faceColor="#D1E4EA" hatchColor="#000000" alpha="0"/></hc:fillBrush></hh:borderFill>';
+          hx = hx.replace(/<hh:borderFills itemCnt="58">/, '<hh:borderFills itemCnt="59">').replace('</hh:borderFills>', bf59 + '</hh:borderFills>');
+          // 7) v48: GRASPS 내용 분량별 동적 폰트 크기용 charPr(56~64, 함초롬돋움) 추가
+          const mkCp = (id, h, sp, bold) => `<hh:charPr id="${id}" height="${h}" textColor="#000000" shadeColor="none" useFontSpace="0" useKerning="0" symMark="NONE" borderFillIDRef="6"><hh:fontRef hangul="2" latin="2" hanja="2" japanese="2" other="2" symbol="2" user="2"/><hh:ratio hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/><hh:spacing hangul="${sp}" latin="${sp}" hanja="${sp}" japanese="${sp}" other="${sp}" symbol="${sp}" user="${sp}"/><hh:relSz hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/><hh:offset hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/>${bold ? '<hh:bold/>' : ''}<hh:strikeout shape="3D" color="#000000"/></hh:charPr>`;
+          const extraCps = [
+            mkCp(56, 950, -2, false), mkCp(57, 900, -2, false), mkCp(58, 850, -3, false),
+            mkCp(59, 800, -3, false), mkCp(60, 750, -4, false), mkCp(61, 700, -4, false),
+            mkCp(62, 950, -2, true),  mkCp(63, 850, -3, true),  mkCp(64, 750, -4, true)
+          ].join('');
+          hx = hx.replace(/<hh:charProperties itemCnt="56">/, '<hh:charProperties itemCnt="65">').replace('</hh:charProperties>', extraCps + '</hh:charProperties>');
           headEntry.data = new TextEncoder().encode(hx);
         }
         const blob = await zipStored(entries);
