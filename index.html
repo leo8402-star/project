@@ -6,7 +6,7 @@
   <title>대구미래학교 30차시 프로젝트 수업 설계기</title>
   <script>
     /* 버전은 여기 한 곳만 바꾸면 잠금 화면과 헤더에 함께 반영됩니다. */
-    const APP_VERSION = 'v41';
+    const APP_VERSION = 'v44';
     document.addEventListener('DOMContentLoaded', () => {
       document.querySelectorAll('[data-app-version]').forEach(el => { el.textContent = APP_VERSION; });
     });
@@ -408,7 +408,7 @@
     .pf-ibox { border:1px solid #6d9be8; padding:0.45cqw 0.6cqw; margin-top:0.55cqw; }
     .pf-act { margin-bottom:0.5cqw; }
     .pf-act > b { font-size:1.04cqw; }
-    .pf-act ul { margin:0.12cqw 0 0 1.15cqw; padding:0; }
+    .pf-act ul { margin:0.12cqw 0 0 1.15cqw; padding:0; list-style:none; }
     .pf-act li { margin:0.08cqw 0; }
     .pf-chip { display:inline-block; border:1px solid #9db8dd; border-radius:999px; padding:0.08cqw 0.5cqw; margin:0.12cqw 0.15cqw 0.12cqw 0; font-size:0.9cqw; background:#eef4ff; white-space:nowrap; }
     .pf-skills { display:flex; flex-wrap:wrap; gap:0.3cqw; }
@@ -757,6 +757,14 @@
           loaded.frame.overrides = {}; loaded.currentStep = 1; loaded.maxStepReached = 1;
           if (autoMismatch) loaded.step1.curriculum = null;
         }
+        // 옛 저장 상태 방어: 깨진 필드는 기본값으로 복구해 버튼이 조용히 죽지 않게 함
+        if (!Array.isArray(loaded.step1.subjects)) loaded.step1.subjects = [...init.step1.subjects];
+        if (!Array.isArray(loaded.step1.lenses)) loaded.step1.lenses = [];
+        if (typeof loaded.step1.topic !== 'string') loaded.step1.topic = '';
+        if (!Array.isArray(loaded.step2.questions)) loaded.step2.questions = [];
+        loaded.step2.phases = loaded.step2.phases.map((ph, i) => (ph && typeof ph === 'object')
+          ? { ...init.step2.phases[i], ...ph } : { ...init.step2.phases[i] });
+        if (loaded.step1.curriculum && typeof loaded.step1.curriculum !== 'object') loaded.step1.curriculum = null;
         migrateSavedGeminiModel(loaded);
         if (loaded.step4 && Array.isArray(loaded.step4.rubric)) loaded.step4.rubric = normalizeRubricArray(loaded.step4.rubric);
         return loaded;
@@ -1259,8 +1267,8 @@
         ['시연·전시하고', '발표·전시하고'],
         ['실제 학교·생활 적용 실천 준비물', '전시·발표 준비물'],
         ['구현함', '완성함'],
-        ['기초 실태 조사 실행', '표현 소재 수집과 연습 실행'],
-        ['배경지식과 실태 깊이 읽기', '작품과 표현 방법 깊이 읽기'],
+        ['직접 조사해 보기', '표현 소재 수집과 연습 실행'],
+        ['자료 읽으며 배경 알아보기', '작품과 표현 방법 깊이 읽기'],
         ['우리 학교·지역의 실태를 정리합니다', '표현할 소재와 장면을 정리합니다'],
         ['실태 읽기에서 발견한 궁금증', '작품 감상에서 발견한 궁금증'],
         ['가장 시급하게 해결해야 할 신호는 무엇인가요', '가장 표현하고 싶은 장면이나 생각은 무엇인가요'],
@@ -1348,8 +1356,8 @@
         ['시연·전시하고', '발표·전시하고'],
         ['실제 학교·생활 적용 실천 준비물', '발표 준비물'],
         ['구현함', '완성함'],
-        ['기초 실태 조사 실행', '관찰·실험 실행'],
-        ['배경지식과 실태 깊이 읽기', '배경지식과 관찰 자료 깊이 읽기'],
+        ['직접 조사해 보기', '관찰·실험 실행'],
+        ['자료 읽으며 배경 알아보기', '배경지식과 관찰 자료 깊이 읽기'],
         ['우리 학교·지역의 실태를 정리합니다', '관찰·실험할 점을 정리합니다'],
         ['실태 읽기에서 발견한 궁금증', '자료 읽기에서 발견한 궁금증'],
         ['가장 시급하게 해결해야 할 신호는 무엇인가요', '가장 먼저 확인하고 싶은 궁금증은 무엇인가요'],
@@ -1544,13 +1552,85 @@
       const parts = t.split(/[\n·,\/]+/).map(x => x.split(':')[0].trim()).filter(x => x && x.length <= 14 && /평가|질문|기록지$/.test(x) && !/한다|이다|확인|성찰|관찰한다/.test(x));
       return parts.length >= 2 ? [...new Set(parts)].join(' · ') : fallback;
     }
+    // v43: 평가 영역 설명 칸은 영역명 접두 없이 서술형으로 쓴다. 준거(S)만 질문형을 유지한다.
+    function normalizeEvalDescription(text) {
+      let t = String(text || '').trim();
+      if (!t) return t;
+      t = t.replace(/^\s*\[[^\]]*\]\s*/, '');
+      const prefixRe = /^\s*(개념\s*이해|문제\s*해결|표현과\s*전달|의사소통|지식·이해|과정·기능|가치·태도)\s*(?:—|–|-|:|：)\s*/;
+      while (prefixRe.test(t)) t = t.replace(prefixRe, '');
+      t = t.replace(/\([^)]*\)/g, ' ').replace(/\[[^\]]*\]/g, ' ').replace(/（[^）]*）/g, ' ');
+      t = t.replace(/\s+/g, ' ').replace(/\s+([,.])/g, '$1').trim();
+      t = concretizeRubricText(t);
+      t = t.replace(/\s+/g, ' ').trim();
+      // 존댓말·추측형 질문 종결을 평서형 질문 종결로 먼저 맞춘다
+      t = t.replace(/하나요[?？]?$/, '하는가').replace(/인가요[?？]?$/, '인가')
+           .replace(/한가요[?？]?$/, '한가').replace(/은가요[?？]?$/, '은가')
+           .replace(/는가요[?？]?$/, '는가').replace(/있나요[?？]?$/, '있는가')
+           .replace(/할까요[?？]?$/, '하는가').replace(/될까요[?？]?$/, '되는가')
+           .replace(/일까요[?？]?$/, '인가');
+      const endings = [
+        [/할 수 있는가[?？]?$/, '할 수 있다'], [/수 있는가[?？]?$/, '수 있다'],
+        [/있는가[?？]?$/, '있다'], [/없는가[?？]?$/, '없다'],
+        [/하는가[?？]?$/, '한다'], [/되는가[?？]?$/, '된다'],
+        [/인가[?？]?$/, '이다'], [/어떤가[?？]?$/, '어떻다'],
+        [/한가[?？]?$/, '하다'], [/은가[?？]?$/, '다']
+      ];
+      let converted = false;
+      for (const [re, to] of endings) {
+        if (re.test(t)) { t = t.replace(re, to); converted = true; break; }
+      }
+      if (!converted && /는가[?？]?$/.test(t)) {
+        const stem = t.replace(/는가[?？]?$/, '');
+        const last = stem.slice(-1);
+        const code = last.charCodeAt(0);
+        if (code >= 0xAC00 && code <= 0xD7A3 && (code - 0xAC00) % 28 === 0) {
+          // 가는가→간다, 보는가→본다처럼 받침 없는 어간에는 ㄴ 받침을 붙인다
+          t = stem.slice(0, -1) + String.fromCharCode(code + 4) + '다';
+        } else {
+          t = stem + '는다';
+        }
+        converted = true;
+      }
+      t = t.replace(/[?？]+/g, '').replace(/\s+/g, ' ').trim();
+      t = t.replace(/[.。\s]+$/, '');
+      if (!t) return t;
+      if (/하기$/.test(t)) t = t.replace(/하기$/, '한다');
+      else if (/함$/.test(t)) t = t.replace(/함$/, '한다');
+      else if (!/다$/.test(t)) t = t + '한다';
+      return t + '.';
+    }
+    function evalDescriptionToQuestion(text) {
+      let t = normalizeEvalDescription(text).replace(/[.。\s]+$/, '');
+      if (!t) return t;
+      const endings = [
+        [/할 수 있다$/, '할 수 있는가?'], [/수 있다$/, '수 있는가?'],
+        [/있다$/, '있는가?'], [/없다$/, '없는가?'],
+        [/한다$/, '하는가?'], [/된다$/, '되는가?'],
+        [/이다$/, '인가?'], [/하다$/, '한가?'], [/는다$/, '는가?']
+      ];
+      for (const [re, to] of endings) {
+        if (re.test(t)) return t.replace(re, to);
+      }
+      const last = t.slice(-1);
+      const code = last.charCodeAt(0);
+      // 간다→가는가처럼 ㄴ 받침 종결은 받침을 떼고 는가를 붙인다
+      if (/다$/.test(t) && t.length >= 2) {
+        const stemLast = t.slice(-2, -1);
+        const sc = stemLast.charCodeAt(0);
+        if (sc >= 0xAC00 && sc <= 0xD7A3 && (sc - 0xAC00) % 28 === 4) {
+          return t.slice(0, -2) + String.fromCharCode(sc - 4) + '는가?';
+        }
+      }
+      return t.replace(/다$/, '는가?');
+    }
     function normalizeRubricSentence(text) {
       let t = String(text || '').trim();
       if (!t) return t;
-      if (/\?$/.test(t)) return t.replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
+      if (/\?$/.test(t)) return normalizeEvalDescription(t);
       t = t.replace(/^\s*\[[^\]]*\]\s*/, '');
       t = t.replace(/\([^)]*\)/g, ' ').replace(/\[[^\]]*\]/g, ' ').replace(/（[^）]*）/g, ' ');
-      t = t.replace(/^(지식·이해|과정·기능|가치·태도|개념 이해|문제 해결|표현과 전달|의사소통)\s*[:：]\s*/, '');
+      t = t.replace(/^(지식·이해|과정·기능|가치·태도|개념 이해|문제 해결|표현과 전달|의사소통)\s*(?:—|–|-|:|：)\s*/, '');
       // v38: 수치적 표현 제거, 질적 성취 수준만 남긴다
       t = t.replace(/사례\s*\d+\s*가지\s*(이상|이하)?(을|를)?\s*근거로/g, '사례를 근거로')
            .replace(/\d+\s*가지\s*(이상|이하)?\s*의\s*/g, ' ')
@@ -1606,51 +1686,51 @@
       let rows;
       if (info.band === 'low') {
         rows = [
-          { area: '개념 이해', question: `${concept}이(가) 우리 생활과 어떻게 연결되는지 알고 있는가?`,
+          { area: '개념 이해', question: `${concept}이(가) 우리 생활과 어떻게 연결되는지 알고 있다.`,
             excellent: `${josa(concept,'와/과')} 우리 생활의 관계를 자신의 말로 정확하게 설명할 수 있다.`,
             good: `${concept}을(를) 소중히 대해야 한다는 것을 알며 그 이유를 간단하게 말할 수 있다.`,
             developing: `교사의 안내를 받아 ${josa(concept,'와/과')} 우리 생활의 관계를 찾아 말할 수 있다.` },
-          { area: '문제 해결', question: `우리 반에서 바로 지킬 수 있는 실천 약속을 잘 정하는가?`,
+          { area: '문제 해결', question: `우리 반에서 바로 지킬 수 있는 실천 약속을 잘 정한다.`,
             excellent: `교실에서 매일 지킬 수 있는 구체적이고 다양한 약속을 정할 수 있다.`,
             good: `교실에서 지킬 수 있는 단순하고 기본적인 약속을 정할 수 있다.`,
             developing: `친구나 교사의 도움을 받아 교실에서 지킬 수 있는 약속을 따라 기록할 수 있다.` },
-          { area: '표현과 전달', question: `'${output}'을(를) 보기 좋게 꾸미고 짝꿍에게 잘 설명하는가?`,
+          { area: '표현과 전달', question: `'${output}'을(를) 보기 좋게 꾸미고 짝꿍에게 잘 설명한다.`,
             excellent: `${role}로서 그림과 글씨를 정성껏 꾸미고 짝꿍에게 또박또박 자신 있게 설명할 수 있다.`,
             good: `'${output}'을(를) 완성하고 짝꿍에게 자신의 약속을 간단히 전달할 수 있다.`,
             developing: `'${output}'의 일부를 완성하고 짧은 단어로 짝꿍에게 말할 수 있다.` }
         ];
       } else if (info.band === 'mid') {
         rows = [
-          { area: '개념 이해', question: `${concept}이(가) 자연과 우리 생활에 어떤 영향을 주는지 이해하고 있는가?`,
+          { area: '개념 이해', question: `${concept}이(가) 자연과 우리 생활에 어떤 영향을 주는지 이해하고 있다.`,
             excellent: `${concept}이(가) 자연과 우리 생활에 미치는 영향을 구체적인 이유와 사례를 들어 정확하게 설명할 수 있다.`,
             good: `${concept}의 영향을 이해하고 그 영향을 부분적으로 설명할 수 있다.`,
             developing: `${concept}에 대한 기본적인 사실만 간단히 말할 수 있다.` },
-          { area: '문제 해결', question: `우리 학교 친구들이 실제로 실천할 수 있는 좋은 해결 방법을 제시하는가?`,
+          { area: '문제 해결', question: `우리 학교 친구들이 실제로 실천할 수 있는 좋은 해결 방법을 제시한다.`,
             excellent: `우리 학교 상황에 맞고 친구들이 매일 쉽게 실천할 수 있는 구체적이고 창의적인 방법을 다양하게 제시할 수 있다.`,
             good: `학교에서 실천할 수 있는 알맞은 방법을 제시할 수 있다.`,
             developing: `일반적이고 막연한 실천 방법만 제시할 수 있다.` },
-          { area: '표현과 전달', question: `${role}로서 ${audience}이(가) 잘 이해할 수 있게 '${output}'을(를) 만들고 발표하는가?`,
+          { area: '표현과 전달', question: `${role}로서 ${audience}이(가) 잘 이해할 수 있게 '${output}'을(를) 만들고 발표한다.`,
             excellent: `${role}답게 자신감 있는 목소리로 발표하며 눈길을 끄는 그림과 핵심 문구를 '${output}'에 잘 담아 표현할 수 있다.`,
             good: `주제에 맞는 '${output}'을(를) 만들고 준비한 내용을 친구들 앞에서 발표할 수 있다.`,
             developing: `'${output}'에 기본적인 글이나 그림을 표현하고 적힌 내용을 그대로 읽으며 발표할 수 있다.` }
         ];
       } else {
         rows = [
-          { area: '개념 이해', question: `${josa(concept,'와/과')} 우리 삶의 상호의존성을 파악하고 지속가능성의 관점에서 문제를 분석하는가?`,
+          { area: '개념 이해', question: `${josa(concept,'와/과')} 우리 삶의 상호의존성을 파악하고 지속가능성의 관점에서 문제를 분석한다.`,
             excellent: `${josa(concept,'이/가')} 생태계와 학교 공동체에 미치는 영향을 인과관계에 따라 논리적으로 분석하고 지속가능한 운영의 필요성을 명확히 설명할 수 있다.`,
             good: `${concept} 문제의 심각성과 지속가능성의 필요성을 이해하고 관계를 부분적으로 설명할 수 있다.`,
             developing: `${concept}에 대한 일반적인 사실을 나열하고 문제 상황을 간단히 말할 수 있다.` },
-          { area: '문제 해결', question: `학교의 특성을 반영하여 실현 가능하고 체계적인 해결 방안을 제시하는가?`,
+          { area: '문제 해결', question: `학교의 특성을 반영하여 실현 가능하고 체계적인 해결 방안을 제시한다.`,
             excellent: `실현 가능한 구체적 대안을 제시하고 실행 시 예상되는 어려움과 보완책까지 함께 제안할 수 있다.`,
             good: `학교에 적용할 수 있는 타당한 대안을 제시하고 기본적인 실행 방법을 설명할 수 있다.`,
             developing: `학교의 구체적인 조건을 고려하지 않은 일반적인 해결 방안만 제시할 수 있다.` },
-          { area: '의사소통', question: `${role}로서 객관적 근거를 들어 ${audience}을(를) 설득력 있게 표현하는가?`,
+          { area: '의사소통', question: `${role}로서 객관적 근거를 들어 ${audience}을(를) 설득력 있게 표현한다.`,
             excellent: `설문조사 그래프 등 객관적 자료를 효과적으로 활용하며 ${audience}을(를) 설득할 수 있는 예의 바르고 논리적인 태도로 발표할 수 있다.`,
             good: `맡은 역할과 청중을 고려해 발표 자료를 구성하고 자신의 주장을 논리적으로 전달할 수 있다.`,
             developing: `개인적인 생각을 중심으로 발표 자료를 만들고 화면의 글을 읽으며 내용을 전달할 수 있다.` }
         ];
       }
-      return rows.map(r => { const q = polishSentence(r.question, topic); return { ...r, question: q, criteria: q,
+      return rows.map(r => { const desc = normalizeEvalDescription(polishSentence(r.question, topic)); return { ...r, description: desc, question: desc, criteria: desc, stdQuestion: evalDescriptionToQuestion(desc),
         excellent: normalizeRubricSentence(polishSentence(r.excellent, topic)),
         good: normalizeRubricSentence(polishSentence(r.good, topic)),
         developing: normalizeRubricSentence(polishSentence(r.developing, topic)),
@@ -1665,9 +1745,13 @@
           const t = normalizeRubricSentence(v || '');
           return t && t.length >= 8 ? t : fb;
         };
-        const question = (r.question && /\?$/.test(String(r.question).trim())) ? String(r.question).replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim() : br.question;
+        const rawDesc = r.description || r.element || r.question || r.criteria || '';
+        const desc0 = normalizeEvalDescription(rawDesc);
+        const description = desc0 && desc0.length >= 6 ? desc0 : br.description;
+        const rawStd = String(r.stdQuestion || '').trim();
+        const stdQuestion = /\?$/.test(rawStd) ? evalDescriptionToQuestion(rawStd) : evalDescriptionToQuestion(description);
         const area = ['개념 이해','문제 해결','표현과 전달','의사소통'].includes(r.area) ? r.area : br.area;
-        return { area, question, criteria: question,
+        return { area, description, question: description, criteria: description, stdQuestion,
           excellent: pick(r.excellent, br.excellent),
           good: pick(r.good, br.good),
           developing: pick(r.developing, br.developing),
@@ -1774,7 +1858,7 @@
 [핵심 아이디어] 주어는 하나만 세우고 두 주어를 나란히 세우지 마세요. 탐구 후 새 상황에 전이 가능한 보편 원리를 현재시제 한 문장으로 진술하세요. 공식은 [개념 A]+[관계를 드러내는 강력한 동사: 유발한다/반영한다/촉진한다/자극한다/이끌어낸다/경계 짓는다/드러낸다]+[개념 B]입니다. 개념 2개 이상을 관계로 엮고, 약한 동사(~이다/~있다/영향을 미친다), 고유명사·특정 시공간·특정 소재, 당위 표현(~해야 한다), 활동 설명문을 금지합니다.
 [개념적 렌즈·탐구질문] 형태/기능/원인/변화/연결/관점/책임 중 주제에 맞는 2~3개만 고르세요. 탐구질문 개수는 선택 렌즈 개수와 같고, 각 질문은 해당 렌즈의 핵심 질문(형태=어떤 모습인가, 기능=어떻게 작동하는가, 원인=왜 그런 현상이 나타나는가, 변화=어떻게 변하고 있는가, 연결=어떻게 연결되어 있는가, 관점=어떤 다양한 시각이 있는가, 책임=우리의 책임은 무엇인가)을 주제 맥락으로 구체화하세요. 유형 표기는 절대 넣지 마세요. 개념적 이해는 핵심 아이디어 일반화에 도달하는 문장으로 연계하세요.
 [GRASPS·평가 예시 형식] 수석교사 멘토링 예시(우리 지역 생태계 보물찾기)의 형식을 따르세요. 수행과제는 짧은 과제명(예: 우리 지역 생태계 보물찾기). 목표(G)는 조사하고 알아보고 설명하는 자료를 제작하여 공유한다처럼 수행 동사를 연결해 구체적으로 진술. 역할(R)은 무엇을 조사하고 파악하여 설명하는지. 청중(A)은 우리 학교 학생, 가족, 지역 주민 등 구체 대상 나열(교사 아님). '가족님'처럼 어색한 존칭을 쓰지 말고 '가족'으로 쓰세요. 상황(S)은 배경 질문·필요성·제작물 소개를 서술. 결과물(P)은 포함 요소(사진·그림, 이름과 특징, 관계 등)와 표현 형태(포스터·영상 등 다양한 형태 선택)를 명시. 준거(S)는 번호 매긴 질문형 3개(…이해하고 있는가? / …비교·분석하여 효과적으로 표현하고 공유할 수 있는가? / …태도를 지니고 있는가?). 일반적·모호한 문구를 금지합니다.
-[실행표 평가] 실행표 마지막 평가 칸에는 평가 방식이 아니라 이 프로젝트에서 평가하고자 하는 바를 수행과제·산출물·청중과 연동된 질문 형식으로 쓰세요. 예: 우리 지역의 생태계 보물들을 조사 정리하여 발표할 수 있는가? [학년군별 GRASPS·루브릭] 학년군 발달 단계에 맞추세요. 1~2학년군은 생활 속 실천 중심으로 핵심 개념·목표·역할·청중·상황·산출물을 우리 반과 짝꿍 수준으로 구체화하고, 3~4학년군은 학교 공동체와 인과관계 중심으로 전교생·캠페인 수준으로, 5~6학년군은 근거 기반 설득과 시스템 개선 중심으로 설문 자료·제안서·운영위원회 수준으로 구체화하세요. 평가 영역은 개념 이해, 문제 해결, 표현과 전달이며 5~6학년군은 표현과 전달 대신 의사소통으로 쓰세요. 영역마다 평가 질문을 1개씩 쓰고, 수준은 상·중·하 3단계로 쓰세요. 상은 구체적이고 다양하게 자신의 말로 정확하게 이유와 사례를 들어 인과관계에 따라 논리적으로 진술하고, 중은 기본적이고 부분적으로 간단히 전달하며, 하는 교사의 안내나 도움을 받아 짧은 단어로 막연하게 또는 그대로 읽으며 진술합니다. 수준별 기술어는 모두 ~할 수 있다로 끝내고 수치적 표현을 절대 넣지 않으며 질적인 성취 수준이 드러나게 쓰고, 괄호와 괄호 안 문구와 수준 태그를 절대 넣지 마세요. 기타 평가는 문장이 아니라 평가 방법만 나열하세요. 예: 관찰평가 · 자기평가 · 동료평가 · 포트폴리오 평가. 방법명 뒤에 설명을 붙이지 마세요.
+[실행표 평가] 실행표 마지막 평가 칸에는 평가 방식이 아니라 이 프로젝트에서 평가하고자 하는 바를 수행과제·산출물·청중과 연동된 질문 형식으로 쓰세요. 예: 우리 지역의 생태계 보물들을 조사 정리하여 발표할 수 있는가? [학년군별 GRASPS·루브릭] 학년군 발달 단계에 맞추세요. 1~2학년군은 생활 속 실천 중심으로 핵심 개념·목표·역할·청중·상황·산출물을 우리 반과 짝꿍 수준으로 구체화하고, 3~4학년군은 학교 공동체와 인과관계 중심으로 전교생·캠페인 수준으로, 5~6학년군은 근거 기반 설득과 시스템 개선 중심으로 설문 자료·제안서·운영위원회 수준으로 구체화하세요. 평가 영역은 개념 이해, 문제 해결, 표현과 전달이며 5~6학년군은 표현과 전달 대신 의사소통으로 쓰세요. 영역마다 영역명을 앞에 붙이지 않은 서술형 평가 내용을 1개씩 쓰고, 물음표를 쓰지 말고 ~한다 또는 ~있다로 끝내세요. 준거(S)만 질문 형식을 유지하세요. 수준은 상·중·하 3단계로 쓰세요. 상은 구체적이고 다양하게 자신의 말로 정확하게 이유와 사례를 들어 인과관계에 따라 논리적으로 진술하고, 중은 기본적이고 부분적으로 간단히 전달하며, 하는 교사의 안내나 도움을 받아 짧은 단어로 막연하게 또는 그대로 읽으며 진술합니다. 수준별 기술어는 모두 ~할 수 있다로 끝내고 수치적 표현을 절대 넣지 않으며 질적인 성취 수준이 드러나게 쓰고, 괄호와 괄호 안 문구와 수준 태그를 절대 넣지 마세요. 기타 평가는 문장이 아니라 평가 방법만 나열하세요. 예: 관찰평가 · 자기평가 · 동료평가 · 포트폴리오 평가. 방법명 뒤에 설명을 붙이지 마세요.
 [구체성] 루브릭·GRASPS·개념적 이해에 '산출물', '청중', '핵심 개념', '배운 원리' 같은 일반 단어를 그대로 남기지 말고 실제 산출물 이름, 실제 청중, 주제 개념을 넣어 진술하세요. 개념적 이해는 핵심 아이디어 일반화와 같은 결로, 렌즈의 눈으로 사례를 비교해 도달하는 문장으로 쓰세요. 청중 표기는 하나로 통일하세요(예: 유치원 동생들). 차시 제목에 차시 번호를 넣지 마세요. 같은 꼬리 문구를 차시마다 반복하지 마세요. [학년 수준] 1~2학년이면 학부모 설명·공공 통계·뉴스 팩트체크·찬반 토론·공론장·캠페인을 금지하고 관찰·놀이·이야기 나누기·가족에게 소개 수준으로 설계하세요. 제목이 질문으로 끝나면 조사를 직접 붙이지 말고 '…라는 질문'으로 연결하고, '모으기하기' 같은 하기 중복과 '실천하려는 태도를 실천하여' 같은 같은 말 반복을 금지합니다.\n[교과서 단원명] 단원명은 프롬프트에 주어진 확인된 대단원명만 인용하고 새 단원명을 지어내지 마세요. 학년용 교과는 학기 구분이 없으니 특정 학기 단원이라고 단정하지 마세요. [교과·성취기준] 교과는 초등 교과만으로 4~6개 범위에서 주제·산출물·탐구 과정과의 적합도를 판단해 구성하세요. 어울리는 교과가 많으면 5~6개까지 넓히되, 관련 없는 교과를 억지로 넣어 6개를 채우지 마세요. 핵심교과가 가장 많은 차시를 차지하게 하세요. 성취기준 원문은 지어내지 말고 코드 후보만 제안하세요. 앱이 DB에 실제 있는 코드만 채택해 원문을 연결합니다. 과목을 넣으면 그 과목 성취기준이 최소 1개 있어야 합니다(창의적 체험활동 제외).`;
     function resetDownstreamDesign() {
       const init = getInitialState();
@@ -2453,7 +2537,7 @@ ${standardsText}
       const templatesByPhase = {
         0: [ // 읽고
           {
-            title: `[${vFlavor.tag}] 주제 마주하기: 첫 만남`,
+            title: `[${vFlavor.tag}] 주제와 처음 만나기`,
             intro: `도입 자료를 보며 ${v.focus} 관점에서 첫인상을 나눕니다.`,
             dev: `${vFlavor.readMethod}을(를) 활용해 우리 학교·지역의 실태를 정리합니다.`,
             close: `오늘 새롭게 발견한 문제의식을 한 문장으로 작성해 학급 보드에 공유합니다.`,
@@ -2462,7 +2546,7 @@ ${standardsText}
             tools: `${vFlavor.toolsBase}, 포스트잇`
           },
           {
-            title: `[${vFlavor.tag}] 배경지식과 실태 깊이 읽기`,
+            title: `[${vFlavor.tag}] 자료 읽으며 배경 알아보기`,
             intro: `지난 차시 문제의식을 확인하고 ${subjText} 연계 읽기 자료를 탐색합니다.`,
             dev: `자료 속 핵심 사실과 근거를 표시하며 '${topicShort}'이(가) 우리 삶에 미치는 영향을 구조화합니다.`,
             close: `읽은 내용 중 꼭 기억해야 할 핵심 사실 1가지를 짝과 나눕니다.`,
@@ -2471,7 +2555,7 @@ ${standardsText}
             tools: `읽기 자료집, 형광펜, ${vFlavor.toolsBase}`
           },
           {
-            title: `[${vFlavor.tag}] 핵심 탐구 질문 다듬기`,
+            title: `[${vFlavor.tag}] 궁금한 점 모아 탐구 질문 정하기`,
             intro: `실태 읽기에서 발견한 궁금증을 모아 질문 만들기를 시작합니다.`,
             dev: `개별 질문을 분류·정교화하여 프로젝트 전체를 이끌 핵심 탐구 질문(예: ${q1})을 도출합니다.`,
             close: `도출된 질문이 ${v.style}에 적합한지 기준표로 점검합니다.`,
@@ -2480,7 +2564,7 @@ ${standardsText}
             tools: `질문 보드, 포스트잇, 디지털 화이트보드`
           },
           {
-            title: `[${vFlavor.tag}] 탐구 계획 세우기 및 1단계 질문 공유`,
+            title: `[${vFlavor.tag}] 탐구 계획 세우고 질문 나누기`,
             intro: `확정된 핵심 탐구 질문을 해결하기 위한 30차시 여정을 그려봅니다.`,
             dev: `모둠별 역할을 정하고, 1차 기초 탐구에서 활용할 ${vFlavor.investigateTool} 계획을 세웁니다.`,
             close: `전체 학급과 탐구 질문 및 계획을 공유하고 다음 구간(탐구·공유 1차)을 준비합니다.`,
@@ -2491,7 +2575,7 @@ ${standardsText}
         ],
         1: [ // 탐구하고 공유하고 1차
           {
-            title: `[이전 공유 연계 · ${vFlavor.tag}] 1차 기초 탐구 출발 및 도구 설계`,
+            title: `[이전 공유 연계 · ${vFlavor.tag}] 첫 탐구 시작하기: 조사 방법 정하기`,
             intro: `이전 '읽고' 구간에서 공유한 핵심 질문(${prevShare})을 다시 확인하며 1차 탐구를 출발합니다.`,
             dev: `${vFlavor.investigateTool}을(를) 직접 설계하여 우리 학교·생활 속 실태를 파악할 준비를 합니다.`,
             close: `설계한 도구가 핵심 질문에 답을 줄 수 있는지 모둠 간 상호 점검합니다.`,
@@ -2500,7 +2584,7 @@ ${standardsText}
             tools: `${vFlavor.toolsBase}, 조사 설계지`
           },
           {
-            title: `[${vFlavor.tag}] 기초 실태 조사 실행`,
+            title: `[${vFlavor.tag}] 직접 조사해 보기`,
             intro: `안전 수칙과 조사·소통 예절을 확인하고 본격적인 기초 탐구에 나섭니다.`,
             dev: `${vFlavor.investigateAct}을(를) 통해 생생한 기초 자료와 근거를 수집·기록합니다.`,
             close: `수집한 자료를 분실하지 않도록 디지털 폴더나 탐구 기록장에 정리합니다.`,
@@ -2509,7 +2593,7 @@ ${standardsText}
             tools: `${vFlavor.toolsBase}, 스마트기기`
           },
           {
-            title: `[${vFlavor.tag}] 수집 자료 정리 및 핵심 발견 추출`,
+            title: `[${vFlavor.tag}] 조사한 자료 정리하고 발견한 점 찾기`,
             intro: `수집한 기초 자료들을 한눈에 볼 수 있게 분류합니다.`,
             dev: `${subjText} 교과 역량을 활용해 자료를 표·그래프·지도 등으로 정리하고 핵심 발견점 3가지를 뽑습니다.`,
             close: `자료 정리 과정에서 추가로 확인이 필요한 의문점을 메모합니다.`,
@@ -2518,7 +2602,7 @@ ${standardsText}
             tools: `${vFlavor.toolsBase}, 차트 용지`
           },
           {
-            title: `[${vFlavor.tag}] 1차 중간 공유회 준비`,
+            title: `[${vFlavor.tag}] 중간 공유 준비하기`,
             intro: `1차 기초 탐구에서 발견한 사실을 나눌 ${vFlavor.shareFormat} 자료를 구성합니다.`,
             dev: `핵심 발견 내용, 증거 자료, 그리고 동료들에게 듣고 싶은 질문 1가지를 포함해 발표 보드를 만듭니다.`,
             close: `발표 시간과 역할을 점검하며 리허설합니다.`,
@@ -2527,7 +2611,7 @@ ${standardsText}
             tools: `프레젠테이션 도구, 전지, 마커`
           },
           {
-            title: `[${vFlavor.tag}] 1차 중간 공유회 및 동료 피드백`,
+            title: `[${vFlavor.tag}] 중간 공유하고 친구들 의견 듣기`,
             intro: `따뜻하고 구체적인 피드백 규칙(칭찬-질문-제안)을 함께 약속합니다.`,
             dev: `${vFlavor.shareFormat}을(를) 진행하며 동료들로부터 '잘 발견한 점'과 '더 깊이 파고들 원인/궁금증' 피드백을 받습니다.`,
             close: `받은 피드백을 모두 모아 소중히 기록합니다.`,
@@ -2536,7 +2620,7 @@ ${standardsText}
             tools: `동료 피드백 포스트잇, 피드백 기록지`
           },
           {
-            title: `[${vFlavor.tag}] 1차 피드백 성찰 및 심화 과제 도출`,
+            title: `[${vFlavor.tag}] 친구들 의견을 돌아보고 다음 탐구 정하기`,
             intro: `1차 공유회에서 받은 동료 피드백을 항목별로 분류합니다.`,
             dev: `피드백 중 가장 의미 있는 질문과 제안을 선별하여, 다음 구간(2차 심화 탐구)에서 집중 분석할 과제를 확정합니다.`,
             close: `1차 탐구 성찰 일지를 작성하며 2차 탐구를 예고합니다.`,
@@ -2547,7 +2631,7 @@ ${standardsText}
         ],
         2: [ // 탐구하고 공유하고 2차
           {
-            title: `[1차 피드백 연계 · ${vFlavor.tag}] 심화 탐구 출발 및 원인 분석`,
+            title: `[1차 피드백 연계 · ${vFlavor.tag}] 의견을 반영해 더 깊이 파고들기`,
             intro: `1차 공유회 피드백(${prevShare})을 출발점으로 삼아 심화 탐구 목표를 확인합니다.`,
             dev: `'왜 이런 문제가 반복될까?'(${q2})를 주제로 ${vFlavor.analysisMethod}을(를) 수행하여 근본 원인을 파악합니다.`,
             close: `가장 핵심적인 근본 원인 1~2가지를 선정해 공유합니다.`,
@@ -2556,7 +2640,7 @@ ${standardsText}
             tools: `원인 분석 활동지, 1차 피드백 기록지, ${vFlavor.toolsBase}`
           },
           {
-            title: `[${vFlavor.tag}] 교과 연계 심화 탐구 및 사례 비교`,
+            title: `[${vFlavor.tag}] 여러 사례를 비교하며 탐구 이어가기`,
             intro: `선정한 근본 원인을 ${subjText} 교과 근거로 검증할 계획을 세웁니다.`,
             dev: `심화 자료와 다른 학교·지역의 성공/실패 사례를 조사·비교하며 해결의 실마리를 찾습니다.`,
             close: `우리 상황에 적용할 수 있는 시사점을 정리합니다.`,
@@ -2565,7 +2649,7 @@ ${standardsText}
             tools: `태블릿, 사례 비교표, 도서 자료`
           },
           {
-            title: `[${vFlavor.tag}] 창의적 해결 아이디어 발산`,
+            title: `[${vFlavor.tag}] 해결 아이디어 자유롭게 떠올리기`,
             intro: `원인 분석 결과를 바탕으로 다양한 해결 아이디어를 떠올립니다.`,
             dev: `${vFlavor.ideateMethod}을(를) 활용해 '${output}'에 담을 기발하고 실현 가능한 아이디어를 대량 생성합니다.`,
             close: `아이디어들을 유목화하여 핵심 해결 방향을 잡습니다.`,
@@ -2574,7 +2658,7 @@ ${standardsText}
             tools: `아이디어 카드, 포스트잇, 마인드맵 앱`
           },
           {
-            title: `[${vFlavor.tag}] 해결 아이디어 구체화 및 타당성 검토`,
+            title: `[${vFlavor.tag}] 아이디어를 골라 실현 가능한지 따져 보기`,
             intro: `도출된 아이디어 중 가장 효과적인 안을 선별합니다.`,
             dev: `${vFlavor.protoFocus}, 실현 가능성, 대상자 공감도 기준으로 아이디어를 평가하고 핵심 해결안을 구체화합니다.`,
             close: `선정된 아이디어의 강점과 보완할 점을 정리합니다.`,
@@ -2583,7 +2667,7 @@ ${standardsText}
             tools: `의사결정 매트릭스 활동지, 필기도구`
           },
           {
-            title: `[${vFlavor.tag}] 2차 공유회 자료 구조화`,
+            title: `[${vFlavor.tag}] 공유 자료 만들기`,
             intro: `원인 분석에서 해결 아이디어까지의 흐름을 시각적으로 구조화합니다.`,
             dev: `문제 원인 → 심화 근거 → 핵심 해결 아이디어가 한눈에 드러나는 2차 공유 보드를 제작합니다.`,
             close: `동료들에게 아이디어 확장을 부탁할 핵심 질문을 적어둡니다.`,
@@ -2592,7 +2676,7 @@ ${standardsText}
             tools: `${vFlavor.toolsBase}, 전지, 색연필`
           },
           {
-            title: `[${vFlavor.tag}] 2차 공유회 및 아이디어 확장 피드백`,
+            title: `[${vFlavor.tag}] 공유하고 아이디어 넓히기`,
             intro: `${vFlavor.shareFormat} 방식으로 서로의 해결 아이디어를 관람하고 질문합니다.`,
             dev: `동료들의 아이디어에 '덧붙이기(+)'와 '대안 제시' 피드백을 남기며 집단지성으로 아이디어를 확장합니다.`,
             close: `가장 영감을 준 타 모둠의 아이디어와 우리 모둠이 받은 제안을 공유합니다.`,
@@ -2601,7 +2685,7 @@ ${standardsText}
             tools: `공유회 평가지, 피드백 스티커`
           },
           {
-            title: `[${vFlavor.tag}] 2차 피드백 반영 및 시제품 설계 방향 확정`,
+            title: `[${vFlavor.tag}] 의견을 반영해 만들 방향 정하기`,
             intro: `2차 공유에서 확장된 아이디어를 정리합니다.`,
             dev: `동료 제안을 반영해 최종 해결안을 확정하고, 다음 구간(3차 탐구·공유)에서 제작할 '${output}'의 설계 조건을 정리합니다.`,
             close: `2차 탐구 성장 기록을 작성합니다.`,
@@ -2612,7 +2696,7 @@ ${standardsText}
         ],
         3: [ // 탐구하고 공유하고 3차
           {
-            title: `[2차 피드백 연계 · ${vFlavor.tag}] '${output}' 상세 설계도 작성`,
+            title: `[2차 피드백 연계 · ${vFlavor.tag}] '${output}' 설계도 그리기`,
             intro: `2차 공유회 피드백(${prevShare})을 반영해 '${output}' 제작의 출발점을 확인합니다.`,
             dev: `${vFlavor.protoFocus}을(를) 살려 산출물의 대상, 핵심 메시지, 구성 요소, 모둠 역할 분담을 상세 설계합니다.`,
             close: `설계도가 핵심 탐구 질문(${q3})에 잘 답하고 있는지 점검합니다.`,
@@ -2621,7 +2705,7 @@ ${standardsText}
             tools: `설계도/스토리보드 양식, 2차 피드백 기록지`
           },
           {
-            title: `[${vFlavor.tag}] '${output}' 시제품 제작 1: 핵심 구현`,
+            title: `[${vFlavor.tag}] '${output}' 만들기 1: 뼈대 세우기`,
             intro: `설계도에 따라 필요한 재료와 디지털 도구를 준비합니다.`,
             dev: `${v.focus} 근거와 해결 메시지를 담아 '${output}'의 핵심 골격과 주요 콘텐츠를 제작합니다.`,
             close: `진행 상황을 점검하고 막히는 부분을 교사·동료와 상의합니다.`,
@@ -2630,7 +2714,7 @@ ${standardsText}
             tools: `${vFlavor.toolsBase}, 제작 재료/편집 도구`
           },
           {
-            title: `[${vFlavor.tag}] '${output}' 시제품 제작 2: 완성도 높이기`,
+            title: `[${vFlavor.tag}] '${output}' 만들기 2: 다듬어 완성하기`,
             intro: `초안 제작 내용을 점검하고 보완할 부분을 확인합니다.`,
             dev: `${vFlavor.protoFocus}을(를) 중심으로 시각적 가독성, 논리적 흐름, 창의적 표현을 정교하게 다듬습니다.`,
             close: `3차 공유회에서 테스트해 볼 체크포인트를 정리합니다.`,
@@ -2639,7 +2723,7 @@ ${standardsText}
             tools: `편집 도구, 제작 재료, 체크리스트`
           },
           {
-            title: `[${vFlavor.tag}] 시제품 자체 테스트 및 3차 시연 준비`,
+            title: `[${vFlavor.tag}] 만든 것 시험해 보고 발표 준비하기`,
             intro: `실제 대상자(청중) 입장에서 시제품을 미리 테스트해 봅니다.`,
             dev: `오류나 실현 가능성의 허점을 스스로 찾아 수정하고 3차 공유·시연회 발표를 준비합니다.`,
             close: `시연 시 동료에게 검증받고 싶은 질문 2가지를 작성합니다.`,
@@ -2648,7 +2732,7 @@ ${standardsText}
             tools: `자체 점검표, 시제품`
           },
           {
-            title: `[${vFlavor.tag}] 3차 공유·시연회 및 보완 피드백`,
+            title: `[${vFlavor.tag}] 보여 주고 의견 듣기`,
             intro: `시제품을 실제 사용자처럼 체험하며 건설적인 피드백을 나눕니다.`,
             dev: `모둠별 '${output}' 시제품을 시연·전시하고, 동료들로부터 '매력적인 점'과 '보완하면 완벽해질 점' 피드백을 받습니다.`,
             close: `실제 적용을 앞두고 받은 핵심 보완 사항을 정리합니다.`,
@@ -2657,7 +2741,7 @@ ${standardsText}
             tools: `시제품, 보완 피드백 카드`
           },
           {
-            title: `[${vFlavor.tag}] 3차 피드백 기반 최종 보완 및 수정`,
+            title: `[${vFlavor.tag}] 의견을 반영해 마지막으로 고치기`,
             intro: `3차 공유회에서 받은 보완 피드백의 우선순위를 정합니다.`,
             dev: `핵심 보완 사항을 집중 반영하여 '${output}'을(를) 최종 완성본으로 업그레이드합니다.`,
             close: `수정 전후를 비교하며 피드백의 가치를 되새깁니다.`,
@@ -2666,7 +2750,7 @@ ${standardsText}
             tools: `제작 도구, 최종 점검 체크리스트`
           },
           {
-            title: `[${vFlavor.tag}] 최종 산출물 마감 및 적용 실행 준비`,
+            title: `[${vFlavor.tag}] 마무리하고 실천 준비하기`,
             intro: `완성된 '${output}'의 최종 품질을 확인합니다.`,
             dev: `마지막 구간(공유하고 적용하고)에서 진행할 발표회 및 실제 학교·생활 적용 실천 준비물을 최종 점검합니다.`,
             close: `3차 탐구·공유 여정을 마무리하며 기대감을 나눕니다.`,
@@ -2677,7 +2761,7 @@ ${standardsText}
         ],
         4: [ // 공유하고 적용하고
           {
-            title: `[3차 피드백 연계 · ${vFlavor.tag}] 최종 공유회 기획 및 홍보`,
+            title: `[3차 피드백 연계 · ${vFlavor.tag}] 최종 공유회 준비하고 알리기`,
             intro: `3차 공유에서 보완 완성한 '${output}'(${prevShare})을(를) 누구와 나눌지 최종 확인합니다.`,
             dev: `학급, 전교생, 학부모 또는 지역사회 대상 최종 공유회(발표·전시) 공간과 순서를 기획하고 홍보물을 제작합니다.`,
             close: `역할별 동선과 발표 태도를 최종 리허설합니다.`,
@@ -2686,7 +2770,7 @@ ${standardsText}
             tools: `최종 산출물, 홍보 포스터, 발표 대본`
           },
           {
-            title: `[${vFlavor.tag}] 최종 프로젝트 공유회(발표·전시) 실행`,
+            title: `[${vFlavor.tag}] 최종 공유회 열기`,
             intro: `탐구 여정의 주인공으로서 자신감을 갖고 공유회를 시작합니다.`,
             dev: `완성된 '${output}'을(를) 발표·전시하고, 관람객(동료·교사·학부모 등)의 질문에 근거를 들어 답변합니다.`,
             close: `관람객들이 남긴 응원 메시지와 실천 다짐을 함께 읽습니다.`,
@@ -2695,7 +2779,7 @@ ${standardsText}
             tools: `최종 산출물, 방명록/응원 보드, 마이크/스크린`
           },
           {
-            title: `[${vFlavor.tag}] 학교·생활 속 실제 적용 계획 수립`,
+            title: `[${vFlavor.tag}] 학교와 생활에서 실천할 계획 세우기`,
             intro: `발표로 끝나지 않고 실제 삶에 적용하는 '적용하고' 단계를 시작합니다.`,
             dev: `탐구에서 찾은 약속을 우리 학교와 가정에서 실천할 수 있도록 구체적인 행동 수칙과 실천 계획표를 작성합니다.`,
             close: `각자 책임지고 실천할 약속을 선언합니다.`,
@@ -2704,7 +2788,7 @@ ${standardsText}
             tools: `실천 계획표 워크북, 다짐 카드`
           },
           {
-            title: `[${vFlavor.tag}] 실제 학교·생활 적용 실천 활동 실행`,
+            title: `[${vFlavor.tag}] 계획대로 실천해 보기`,
             intro: `실천 계획표에 따라 실제 적용 활동을 전개합니다.`,
             dev: `학교 캠페인, 제안서 전달, 제작물 배포·설치 등 실제 공동체 속에서 변화를 만드는 활동을 실행하고 기록합니다.`,
             close: `적용 과정에서 나타난 주변의 반응과 변화를 사진·메모로 남깁니다.`,
@@ -2713,7 +2797,7 @@ ${standardsText}
             tools: `최종 산출물, 실천 기록지, 카메라`
           },
           {
-            title: `[${vFlavor.tag}] 적용 결과 나눔 및 지속 가능성 점검`,
+            title: `[${vFlavor.tag}] 실천 결과 나누고 이어갈 방법 찾기`,
             intro: `실제 적용 활동의 성과와 아쉬운 점을 솔직하게 나눕니다.`,
             dev: `적용 결과를 공유하며 일회성으로 끝나지 않고 꾸준히 이어갈 수 있는 지속 실천 방안을 함께 토의합니다.`,
             close: `프로젝트를 통해 공동체에 기여한 서로를 격려합니다.`,
@@ -2722,7 +2806,7 @@ ${standardsText}
             tools: `적용 결과 기록지, 지속 실천 보드`
           },
           {
-            title: `[${vFlavor.tag}] 30차시 배움과 성장 성찰(포트폴리오 정리)`,
+            title: `[${vFlavor.tag}] 배움을 돌아보고 기록 정리하기`,
             intro: `1차시 '읽고'부터 30차시 '적용하고'까지의 전체 여정을 되돌아봅니다.`,
             dev: `성장 중심 루브릭을 바탕으로 자기평가와 동료평가를 실시하고, 나의 배움과 성장 이야기를 성찰 카드로 정리합니다.`,
             close: `서로에게 성장 칭찬 롤링페이퍼를 나누며 30차시 프로젝트를 축하합니다.`,
@@ -2738,7 +2822,7 @@ ${standardsText}
         const cr = nature === 'creative';
         templatesByPhase[2] = [
           {
-            title: `[1차 피드백 연계 · ${vFlavor.tag}] ${cr ? '표현 구상 심화 출발' : '규칙·원리 찾기 출발'}`,
+            title: `[1차 피드백 연계 · ${vFlavor.tag}] ${cr ? '표현 구상 이어가기' : '규칙과 원리 찾아보기'}`,
             intro: `1차 공유회 피드백(${prevShare})을 출발점으로 삼아 심화 탐구 목표를 확인합니다.`,
             dev: `'${q2}'를 주제로 ${vFlavor.analysisMethod}을(를) 수행합니다.`,
             close: cr ? `작품에 꼭 살리고 싶은 표현의 핵심 1~2가지를 선정해 공유합니다.` : `가장 핵심적인 규칙과 원리 1~2가지를 선정해 공유합니다.`,
@@ -2747,7 +2831,7 @@ ${standardsText}
             tools: `${cr ? '표현 구상 기록지' : '규칙·원리 정리표'}, 1차 피드백 기록지, ${vFlavor.toolsBase}`
           },
           {
-            title: `[${vFlavor.tag}] 교과 연계 심화 탐구 및 사례 비교`,
+            title: `[${vFlavor.tag}] 여러 사례를 비교하며 탐구 이어가기`,
             intro: cr ? `선정한 표현의 핵심을 ${subjText} 교과 근거로 다듬을 계획을 세웁니다.` : `선정한 규칙과 원리를 ${subjText} 교과 근거로 검증할 계획을 세웁니다.`,
             dev: cr ? `심화 자료와 다른 작품의 표현 사례를 감상·비교하며 우리 작품에 살릴 표현을 찾습니다.` : `심화 자료와 다른 탐구 사례를 조사·비교하며 규칙과 원리의 근거를 찾습니다.`,
             close: cr ? `우리 작품에 적용할 표현의 시사점을 정리합니다.` : `우리 탐구 결과에 적용할 시사점을 정리합니다.`,
@@ -2756,7 +2840,7 @@ ${standardsText}
             tools: `태블릿, 사례 비교표, 도서 자료`
           },
           {
-            title: `[${vFlavor.tag}] ${cr ? '표현 아이디어 발산' : '탐구 방법 아이디어 발산'}`,
+            title: `[${vFlavor.tag}] ${cr ? '표현 아이디어 떠올리기' : '탐구 방법 떠올리기'}`,
             intro: cr ? `표현 구상 결과를 바탕으로 다양한 표현 아이디어를 떠올립니다.` : `규칙·원리 찾기 결과를 바탕으로 결과를 설명할 다양한 방법을 떠올립니다.`,
             dev: `${vFlavor.ideateMethod}을(를) 활용해 '${output}'에 담을 기발하고 실현 가능한 아이디어를 대량 생성합니다.`,
             close: `아이디어들을 유목화하여 핵심 방향을 잡습니다.`,
@@ -2765,7 +2849,7 @@ ${standardsText}
             tools: `아이디어 카드, 포스트잇, 마인드맵 앱`
           },
           {
-            title: `[${vFlavor.tag}] ${cr ? '표현 구상 구체화 및 타당성 검토' : '탐구 계획 구체화 및 타당성 검토'}`,
+            title: `[${vFlavor.tag}] ${cr ? '표현 구상 다듬기' : '탐구 계획 다듬기'}`,
             intro: `도출된 아이디어 중 가장 효과적인 안을 선별합니다.`,
             dev: `${vFlavor.protoFocus}, 실현 가능성 기준으로 아이디어를 평가하고 핵심 구상을 구체화합니다.`,
             close: `선정된 아이디어의 강점과 보완할 점을 정리합니다.`,
@@ -2774,7 +2858,7 @@ ${standardsText}
             tools: `의사결정 매트릭스 활동지, 필기도구`
           },
           {
-            title: `[${vFlavor.tag}] 2차 공유회 자료 구조화`,
+            title: `[${vFlavor.tag}] 공유 자료 만들기`,
             intro: cr ? `감상에서 표현 구상까지의 흐름을 시각적으로 구조화합니다.` : `관찰·실험에서 규칙·원리까지의 흐름을 시각적으로 구조화합니다.`,
             dev: cr ? `표현 소재 → 감상 근거 → 핵심 표현 구상이 한눈에 드러나는 2차 공유 보드를 제작합니다.` : `관찰·실험 자료 → 규칙·원리 → 핵심 탐구 결과가 한눈에 드러나는 2차 공유 보드를 제작합니다.`,
             close: `동료들에게 아이디어 확장을 부탁할 핵심 질문을 적어둡니다.`,
@@ -2783,7 +2867,7 @@ ${standardsText}
             tools: `${vFlavor.toolsBase}, 전지, 색연필`
           },
           {
-            title: `[${vFlavor.tag}] 2차 공유회 및 아이디어 확장 피드백`,
+            title: `[${vFlavor.tag}] 공유하고 아이디어 넓히기`,
             intro: `${vFlavor.shareFormat} 방식으로 서로의 ${cr ? '표현 구상을' : '탐구 결과를'} 관람하고 질문합니다.`,
             dev: `동료들의 아이디어에 '덧붙이기(+)'와 '대안 제시' 피드백을 남기며 집단지성으로 아이디어를 확장합니다.`,
             close: `가장 영감을 준 타 모둠의 아이디어와 우리 모둠이 받은 제안을 공유합니다.`,
@@ -2792,7 +2876,7 @@ ${standardsText}
             tools: `공유회 평가지, 피드백 스티커`
           },
           {
-            title: `[${vFlavor.tag}] 2차 피드백 반영 및 ${cr ? '작품 창작' : '결과물 제작'} 방향 확정`,
+            title: `[${vFlavor.tag}] 의견을 반영해 ${cr ? '작품 만들' : '결과물 만들'} 방향 정하기`,
             intro: `2차 공유에서 확장된 아이디어를 정리합니다.`,
             dev: `동료 제안을 반영해 최종 구상을 확정하고, 다음 구간(3차 탐구·공유)에서 만들 '${output}'의 설계 조건을 정리합니다.`,
             close: `2차 탐구 성장 기록을 작성합니다.`,
@@ -2803,7 +2887,7 @@ ${standardsText}
         ];
         templatesByPhase[4] = [
           {
-            title: `[3차 피드백 연계 · ${vFlavor.tag}] 최종 ${cr ? '전시·발표회' : '발표회'} 기획 및 홍보`,
+            title: `[3차 피드백 연계 · ${vFlavor.tag}] 최종 ${cr ? '전시·발표회' : '발표회'} 준비하고 알리기`,
             intro: `3차 공유에서 보완 완성한 '${output}'(${prevShare})을(를) 누구와 나눌지 최종 확인합니다.`,
             dev: `학급, 전교생, 학부모 대상 최종 ${cr ? '전시·발표회' : '탐구 결과 발표회'} 공간과 순서를 기획하고 홍보물을 제작합니다.`,
             close: `역할별 동선과 발표 태도를 최종 리허설합니다.`,
@@ -2812,7 +2896,7 @@ ${standardsText}
             tools: `최종 산출물, 홍보 포스터, 발표 대본`
           },
           {
-            title: `[${vFlavor.tag}] 최종 ${cr ? '전시·발표회' : '탐구 결과 발표회'} 실행`,
+            title: `[${vFlavor.tag}] 최종 ${cr ? '전시·발표회' : '탐구 결과 발표회'} 열기`,
             intro: cr ? `창작의 주인공으로서 자신감을 갖고 전시·발표회를 시작합니다.` : `탐구의 주인공으로서 자신감을 갖고 발표회를 시작합니다.`,
             dev: `완성된 '${output}'을(를) ${cr ? '전시·발표하고, 관람객' : '발표하고, 청중'}의 질문에 근거를 들어 답변합니다.`,
             close: cr ? `관람객들이 남긴 감상 메시지를 함께 읽습니다.` : `청중이 남긴 응원 메시지와 궁금증을 함께 읽습니다.`,
@@ -2821,7 +2905,7 @@ ${standardsText}
             tools: `최종 산출물, 방명록/응원 보드, 마이크/스크린`
           },
           {
-            title: `[${vFlavor.tag}] ${cr ? '감상 나눔 및 작품 소감 정리' : '탐구 결과 나눔 및 궁금증 해결 점검'}`,
+            title: `[${vFlavor.tag}] ${cr ? '작품 감상 나누기' : '탐구 결과 나누고 궁금증 풀렸는지 확인하기'}`,
             intro: cr ? `전시·발표에서 받은 감상을 모아 작품의 의미를 되새깁니다.` : `발표에서 받은 질문을 모아 탐구 결과가 궁금증을 풀었는지 점검합니다.`,
             dev: cr ? `관람객 감상 카드와 동료 피드백을 분류하고, 작품에 담긴 표현 의도가 어떻게 전해졌는지 정리합니다.` : `청중 질문과 동료 피드백을 분류하고, 증거가 탐구 질문에 어떻게 답했는지 정리합니다.`,
             close: cr ? `가장 마음에 남은 감상 한마디를 골라 공유합니다.` : `아직 풀리지 않은 궁금증을 골라 공유합니다.`,
@@ -2830,7 +2914,7 @@ ${standardsText}
             tools: `${cr ? '감상 카드, 소감 기록지' : '질문 카드, 탐구 기록지'}`
           },
           {
-            title: `[${vFlavor.tag}] ${cr ? '작품 보완 및 다시 전시하기' : '탐구 보완 및 추가 확인하기'}`,
+            title: `[${vFlavor.tag}] ${cr ? '작품 고쳐 다시 전시하기' : '부족한 탐구 보완하기'}`,
             intro: cr ? `감상 나눔에서 얻은 보완점을 작품에 반영합니다.` : `궁금증 점검에서 얻은 보완점을 탐구에 반영합니다.`,
             dev: cr ? `핵심 보완 사항을 다듬어 작품을 완성하고, 바뀐 점을 설명하며 다시 전시·발표합니다.` : `부족한 증거를 추가로 관찰·실험해 확인하고, 보완한 결과를 다시 발표합니다.`,
             close: cr ? `보완 전후를 비교하며 피드백의 가치를 되새깁니다.` : `보완 전후 결과를 비교하며 증거의 가치를 되새깁니다.`,
@@ -2839,7 +2923,7 @@ ${standardsText}
             tools: `최종 산출물, 보완 기록지`
           },
           {
-            title: `[${vFlavor.tag}] ${cr ? '전시·발표 소감 나눔 및 지속 가능성 점검' : '발표 소감 나눔 및 다음 탐구 점검'}`,
+            title: `[${vFlavor.tag}] ${cr ? '전시 소감 나누기' : '발표 소감 나누고 다음 탐구 생각하기'}`,
             intro: cr ? `전시·발표의 성과와 아쉬운 점을 솔직하게 나눕니다.` : `발표의 성과와 아쉬운 점을 솔직하게 나눕니다.`,
             dev: cr ? `감상 나눔 결과를 공유하며 다음 창작에서 이어갈 표현 방법과 태도를 함께 토의합니다.` : `발표 결과를 공유하며 다음 탐구에서 이어갈 궁금증과 방법을 함께 토의합니다.`,
             close: `프로젝트를 통해 함께 성장한 서로를 격려합니다.`,
@@ -2848,7 +2932,7 @@ ${standardsText}
             tools: `소감 기록지, 성찰 보드`
           },
           {
-            title: `[${vFlavor.tag}] 30차시 배움과 성장 성찰(포트폴리오 정리)`,
+            title: `[${vFlavor.tag}] 배움을 돌아보고 기록 정리하기`,
             intro: `1차시 '읽고'부터 30차시까지의 전체 여정을 되돌아봅니다.`,
             dev: `성장 중심 루브릭을 바탕으로 자기평가와 동료평가를 실시하고, 나의 배움과 성장 이야기를 성찰 카드로 정리합니다.`,
             close: `서로에게 성장 칭찬 롤링페이퍼를 나누며 30차시 프로젝트를 축하합니다.`,
@@ -2977,8 +3061,25 @@ ${standardsText}
      * 5. ASYNC GENERATION ACTIONS (STEP 2, STEP 3 PHASE, STEP 4)
      *************************************************************************/
     async function runGenerateStep2(isRefresh = false) {
-      if (!state.step1.topic.trim()) {
-        showToast('프로젝트 주제를 먼저 입력해 주세요.', 'warn');
+      try {
+        await runGenerateStep2Inner(isRefresh);
+      } catch (e) {
+        console.error(e);
+        isLoading = false;
+        try { render(); } catch (_) {}
+        showToast('2단계 생성 중 오류가 생겼어요: ' + (e && e.message ? e.message : e) + ' — 주제와 교과를 확인한 뒤 다시 눌러 주세요.', 'error');
+      }
+    }
+    async function runGenerateStep2Inner(isRefresh = false) {
+      // 옛 상태 방어: 구간 데이터가 깨졌으면 기본값으로 복구
+      if (!Array.isArray(state.step2.phases) || state.step2.phases.length !== 5 || state.step2.phases.some(ph => !ph || typeof ph !== 'object')) {
+        state.step2.phases = getInitialState().step2.phases;
+      }
+      if (!Array.isArray(state.step1.subjects)) state.step1.subjects = [];
+      if (!state.step1.topic || !state.step1.topic.trim()) {
+        showToast('프로젝트 주제를 먼저 입력해 주세요. 위쪽 주제 칸으로 이동했어요.', 'warn');
+        const ti = document.getElementById('topicInput');
+        if (ti) { ti.scrollIntoView({ behavior: 'smooth', block: 'center' }); ti.focus(); ti.style.outline = '3px solid #dc2626'; setTimeout(() => { ti.style.outline = ''; }, 2500); }
         return;
       }
       const nextVariant = isRefresh
@@ -3116,7 +3217,7 @@ ${phaseIdx > 0 ? `이전 구간 공유·피드백 결과(반드시 첫 차시 �
 {
   "lessons": [
     {
-      "title": "차시 활동 주제",
+      "title": "차시 활동명(교사가 쓰는 자연스러운 말로. 딱딱한 명사 나열 금지, 예: 친구들 의견을 돌아보고 다음 탐구 정하기)",
       "intro": "도입 활동(1~2문장)",
       "dev": "전개 활동(2문장)",
       "close": "정리 활동(1문장)",
@@ -3165,7 +3266,7 @@ ${phaseIdx > 0 ? `이전 구간 공유·피드백 결과(반드시 첫 차시 �
 주제: ${state.step1.topic} (${state.step1.grade}, 교과: ${state.step1.subjects.join(', ')}, 산출물: ${getOutputLabel()})
 이번 추천 스타일: ${vInfo.badge} (${vInfo.style})
 주제 성격에 맞지 않는 현장 답사·당사자 인터뷰·문제 해결 틀을 억지로 넣지 마세요.
-다음 JSON 스키마로 매 공유 차시의 동료 피드백 질문·관찰 포인트, 실천 계획표, 루브릭을 한국어로 생성하세요. 루브릭은 학년군 발달 단계에 맞춘 평가 영역 3개로 쓰세요. 영역은 개념 이해, 문제 해결, 표현과 전달이며 5~6학년군은 표현과 전달 대신 의사소통으로 쓰세요. 영역마다 평가 질문 1개와 상·중·하 3단계 기술어를 쓰세요. 상은 구체적이고 다양하게 자신의 말로 정확하게 이유와 사례를 들어 인과관계에 따라 논리적으로 진술하고, 중은 기본적이고 부분적으로 간단히 전달하며, 하는 교사의 안내나 도움을 받아 짧은 단어로 막연하게 또는 그대로 읽으며 진술합니다. 기술어는 모두 ~할 수 있다로 끝내고 수치적 표현을 절대 넣지 않으며 질적인 성취 수준이 드러나게 쓰고 괄호와 괄호 안 문구와 수준 태그를 절대 넣지 마세요. 기타 평가는 문장이 아니라 평가 방법만 나열하세요. 예: 관찰평가 · 자기평가 · 동료평가 · 포트폴리오 평가.
+다음 JSON 스키마로 매 공유 차시의 동료 피드백 질문·관찰 포인트, 실천 계획표, 루브릭을 한국어로 생성하세요. 루브릭은 학년군 발달 단계에 맞춘 평가 영역 3개로 쓰세요. 영역은 개념 이해, 문제 해결, 표현과 전달이며 5~6학년군은 표현과 전달 대신 의사소통으로 쓰세요. 영역마다 영역명을 앞에 붙이지 않은 서술형 평가 내용(description) 1개와 상·중·하 3단계 기술어를 쓰세요. description에는 물음표를 쓰지 말고 ~한다 또는 ~있다로 끝내세요. 상은 구체적이고 다양하게 자신의 말로 정확하게 이유와 사례를 들어 인과관계에 따라 논리적으로 진술하고, 중은 기본적이고 부분적으로 간단히 전달하며, 하는 교사의 안내나 도움을 받아 짧은 단어로 막연하게 또는 그대로 읽으며 진술합니다. 기술어는 모두 ~할 수 있다로 끝내고 수치적 표현을 절대 넣지 않으며 질적인 성취 수준이 드러나게 쓰고 괄호와 괄호 안 문구와 수준 태그를 절대 넣지 마세요. 기타 평가는 문장이 아니라 평가 방법만 나열하세요. 예: 관찰평가 · 자기평가 · 동료평가 · 포트폴리오 평가.
 {
   "shareAssessments": [
     { "phaseName": "구간명", "peerQuestions": ["질문1", "질문2", "질문3"], "teacherPoints": "과정 중심 평가 관찰 포인트" }
@@ -3174,9 +3275,9 @@ ${phaseIdx > 0 ? `이전 구간 공유·피드백 결과(반드시 첫 차시 �
     { "area": "항목명", "guide": "학생 안내 문구", "example": "작성 예시" }
   ],
   "rubric": [
-    { "area": "개념 이해", "question": "핵심 개념이 우리 생활과 어떻게 연결되는지 알고 있는가?", "excellent": "핵심 개념과 우리 생활의 관계를 자신의 말로 정확하게 설명할 수 있다.", "good": "핵심 개념을 이해하고 우리 생활과의 연결을 부분적으로 설명할 수 있다.", "developing": "교사의 안내를 받아 핵심 개념과 우리 생활의 관계를 찾아 말할 수 있다." },
-    { "area": "문제 해결", "question": "실제로 실천할 수 있는 해결 방법을 제시하는가?", "excellent": "상황에 맞고 매일 실천할 수 있는 구체적이고 다양한 방법을 제시할 수 있다.", "good": "실천할 수 있는 기본적인 방법을 제시할 수 있다.", "developing": "교사의 안내를 받아 일반적이고 막연한 실천 방법만 제시할 수 있다." },
-    { "area": "표현과 전달", "question": "역할에 맞게 산출물을 만들고 청중에게 잘 설명하는가?", "excellent": "역할답게 산출물을 정성껏 만들고 청중에게 또박또박 자신 있게 설명할 수 있다.", "good": "산출물을 완성하고 청중에게 간단히 전달할 수 있다.", "developing": "산출물의 일부를 완성하고 짧은 단어로 청중에게 말할 수 있다." }
+    { "area": "개념 이해", "description": "핵심 개념이 우리 생활과 어떻게 연결되는지 알고 있다.", "excellent": "핵심 개념과 우리 생활의 관계를 자신의 말로 정확하게 설명할 수 있다.", "good": "핵심 개념을 이해하고 우리 생활과의 연결을 부분적으로 설명할 수 있다.", "developing": "교사의 안내를 받아 핵심 개념과 우리 생활의 관계를 찾아 말할 수 있다." },
+    { "area": "문제 해결", "description": "실제로 실천할 수 있는 해결 방법을 제시한다.", "excellent": "상황에 맞고 매일 실천할 수 있는 구체적이고 다양한 방법을 제시할 수 있다.", "good": "실천할 수 있는 기본적인 방법을 제시할 수 있다.", "developing": "교사의 안내를 받아 일반적이고 막연한 실천 방법만 제시할 수 있다." },
+    { "area": "표현과 전달", "description": "역할에 맞게 산출물을 만들고 청중에게 잘 설명한다.", "excellent": "역할답게 산출물을 정성껏 만들고 청중에게 또박또박 자신 있게 설명할 수 있다.", "good": "산출물을 완성하고 청중에게 간단히 전달할 수 있다.", "developing": "산출물의 일부를 완성하고 짧은 단어로 청중에게 말할 수 있다." }
   ]
 }`;
         const aiRes = await callGeminiJSON(prompt);
@@ -4117,6 +4218,7 @@ ${phaseIdx > 0 ? `이전 구간 공유·피드백 결과(반드시 첫 차시 �
               <div>
                 <label class="block text-sm font-bold text-forest-800 mb-1.5">프로젝트 주제 <span class="text-red-500">*</span></label>
                 <input
+                  id="topicInput"
                   type="text"
                   value="${escapeHtml(s1.topic)}"
                   oninput="updateStep1('topic', this.value)"
@@ -4672,7 +4774,7 @@ ${phaseIdx > 0 ? `이전 구간 공유·피드백 결과(반드시 첫 차시 �
                   <thead>
                     <tr class="bg-forest-50 text-forest-800">
                       <th class="p-3 border-b border-stone-200 w-32">평가 영역</th>
-                      <th class="p-3 border-b border-stone-200">평가 질문</th>
+                      <th class="p-3 border-b border-stone-200">평가 내용</th>
                       <th class="p-3 border-b border-stone-200">상</th>
                       <th class="p-3 border-b border-stone-200">중</th>
                       <th class="p-3 border-b border-stone-200">하</th>
@@ -4987,7 +5089,7 @@ ${phaseIdx > 0 ? `이전 구간 공유·피드백 결과(반드시 첫 차시 �
                   <tbody>
                     ${(s4.rubric || []).map(r => `
                       <tr>
-                        <td class="p-2 border border-stone-300 font-bold text-forest-800">${escapeHtml(normalizeRubricSentence(r.criteria))}</td>
+                        <td class="p-2 border border-stone-300 font-bold text-forest-800">${escapeHtml(normalizeEvalDescription(r.description || r.criteria || r.question))}</td>
                         <td class="p-2 border border-stone-300">${escapeHtml(normalizeRubricSentence(r.excellent))}</td>
                         <td class="p-2 border border-stone-300">${escapeHtml(normalizeRubricSentence(r.good))}</td>
                         <td class="p-2 border border-stone-300">${escapeHtml(normalizeRubricSentence(r.developing))}</td>
@@ -5034,7 +5136,7 @@ ${phaseIdx > 0 ? `이전 구간 공유·피드백 결과(반드시 첫 차시 �
       if (document.getElementById('ai-diff-modal') || (typeof aiRegenBusy !== 'undefined' && aiRegenBusy) || (window.__aiAppliedAt && Date.now() - window.__aiAppliedAt < 1500)) return;
       const fr = ensureFrame();
       const v = (text || '').replace(/\u00a0/g, ' ').trim();
-      if (v) fr.overrides[key] = key === 'otherEval' ? normalizeOtherEval(v) : /^eval-(hi|mid|low)-/.test(key) ? normalizeRubricSentence(v) : v; else delete fr.overrides[key];
+      if (v) fr.overrides[key] = key === 'otherEval' ? normalizeOtherEval(v) : /^eval-el-/.test(key) ? normalizeEvalDescription(v) : /^eval-(hi|mid|low)-/.test(key) ? normalizeRubricSentence(v) : v; else delete fr.overrides[key];
       saveState();
     }
     function resetFrameOverrides() {
@@ -5062,7 +5164,7 @@ ${phaseIdx > 0 ? `이전 구간 공유·피드백 결과(반드시 첫 차시 �
     function pfCell(key, html, cls) {
       const fr = ensureFrame();
       const ov = fr.overrides[key];
-      let ovText = ov; if (ovText && key === 'otherEval') ovText = normalizeOtherEval(ovText); if (ovText && /^eval-(hi|mid|low)-/.test(key)) ovText = normalizeRubricSentence(ovText); if (ovText && /^(q[123]|exec-q[123]-head)$/.test(key)) ovText = ovText.split('\n').filter(Boolean)[0] || ovText; if (key === 'exec-eval') ovText = normalizeEvalQuestion(ovText) || null; const inner = ovText ? escapeHtml(ovText).replace(/\n/g, '<br>') : html;
+      let ovText = ov; if (ovText && key === 'otherEval') ovText = normalizeOtherEval(ovText); if (ovText && /^eval-el-/.test(key)) ovText = normalizeEvalDescription(ovText); if (ovText && /^eval-(hi|mid|low)-/.test(key)) ovText = normalizeRubricSentence(ovText); if (ovText && /^(q[123]|exec-q[123]-head)$/.test(key)) ovText = ovText.split('\n').filter(Boolean)[0] || ovText; if (key === 'exec-eval') ovText = normalizeEvalQuestion(ovText) || null; const inner = ovText ? escapeHtml(ovText).replace(/\n/g, '<br>') : html;
       return `<div class="pf-ed ${cls || ''}" data-pfkey="${key}" contenteditable="true" spellcheck="false" onfocus="showAiCellBtn(this)" onblur="saveFrameCell('${key}', this.innerText); setTimeout(hideAiCellBtn, 250)">${inner}</div>`;
     }
     const AI_CELL_ROLES = {
@@ -5089,11 +5191,11 @@ ${phaseIdx > 0 ? `이전 구간 공유·피드백 결과(반드시 첫 차시 �
     };
     function aiCellRole(key) {
       if (AI_CELL_ROLES[key]) return AI_CELL_ROLES[key];
-      if (key.startsWith('eval-el-')) return ['평가 영역과 평가 질문', '개념 이해, 문제 해결, 표현과 전달 중 해당 영역명과 평가 질문 1개를 쓰세요. 5~6학년군은 표현과 전달 대신 의사소통으로 쓰세요. 질문은 학년군 발달 단계에 맞게 쓰고 괄호 문구를 넣지 마세요.'];
+      if (key.startsWith('eval-el-')) return ['평가 영역 설명', '영역명(개념 이해·문제 해결·표현과 전달·의사소통)을 앞에 붙이지 말고, 평가 내용을 서술형 한 문장으로 쓰세요. 물음표를 쓰지 말고 ~한다 또는 ~있다로 끝내세요. 학년군 발달 단계에 맞게 쓰고 괄호 문구를 넣지 마세요.'];
       if (key.startsWith('eval-hi-')) return ['루브릭 상 수준', '구체적이고 다양하게 자신의 말로 정확하게 이유와 사례를 들어 인과관계에 따라 논리적으로, 수치적 표현 없이 질적 수준이 드러나게 ~할 수 있다로 끝나는 한 문장으로 진술. 괄호와 괄호 안 문구와 수준 태그 금지.'];
       if (key.startsWith('eval-mid-')) return ['루브릭 중 수준', '기본적이고 부분적으로 간단히 전달하는 모습을 수치적 표현 없이 질적 수준이 드러나게 ~할 수 있다로 끝나는 한 문장으로 진술. 괄호와 괄호 안 문구와 수준 태그 금지.'];
       if (key.startsWith('eval-low-')) return ['루브릭 하 수준', '교사의 안내나 도움을 받아 짧은 단어로 막연하게 또는 그대로 읽으며 수행하는 모습을 수치적 표현 없이 질적 수준이 드러나게 ~할 수 있다로 끝나는 한 문장으로 진술. 괄호와 괄호 안 문구와 수준 태그 금지.'];
-      if (key.startsWith('exec-')) return ['실행 단계 교수·학습 활동', '"◎ 공유하기 「활동 제목」(미2)" 형식으로 활동 동사와 제목 뒤에 교과 약어와 시수를 괄호로 표기하고 "• 활동" 불릿 형식을 유지. 활동은 동사형 어미, 구간 목표와 연계, 창의적이고 구체적으로.'];
+      if (key.startsWith('exec-')) return ['실행 단계 교수·학습 활동', '"◎ 활동명(미2)" 형식으로 쓰고, 활동명 앞에 탐구하기·공유하기 같은 접두를 붙이지 말며 꺾은 괄호(「」)도 쓰지 마세요. 활동명은 교사가 실제로 쓰는 자연스러운 말로 지으세요. 딱딱한 명사 나열(예: 심화 탐구 출발 및 원인 분석, 자료 구조화, 설계 방향 확정)은 피하고 "~하기", "~해 보기"처럼 부드럽게 쓰세요. 세부 활동은 줄마다 작은 점(·)으로 시작하세요. 활동명 뒤 교과 약어와 시수 괄호 표기는 유지하세요.'];
       return null;
     }
     let aiRegenBusy = false;
@@ -5124,7 +5226,7 @@ ${before}
       aiRegenBusy = false;
       if (btn) { btn.textContent = oldBtn; btn.disabled = false; }
       if (!res || !res.text) { showToast('AI 재생성에 실패했어요. 기존 내용이 유지돼요.', 'warn'); return; }
-      const after = key === 'otherEval' ? normalizeOtherEval(String(res.text).trim()) : /^eval-(hi|mid|low)-/.test(key) ? normalizeRubricSentence(String(res.text).trim()) : key === 'exec-eval' ? normalizeEvalQuestion(String(res.text).trim()) : String(res.text).trim();
+      const after = key === 'otherEval' ? normalizeOtherEval(String(res.text).trim()) : /^eval-el-/.test(key) ? normalizeEvalDescription(String(res.text).trim()) : /^eval-(hi|mid|low)-/.test(key) ? normalizeRubricSentence(String(res.text).trim()) : key === 'exec-eval' ? normalizeEvalQuestion(String(res.text).trim()) : String(res.text).trim();
       const ok = await confirmAiChanges('AI 칸 재생성 변경 확인 — ' + role[0], [{ label: role[0], before, after }]);
       if (!ok) { showToast('AI 재생성을 취소했어요. 기존 내용이 유지돼요.'); return; }
       const fr = ensureFrame();
@@ -5163,13 +5265,71 @@ ${before}
       const hours = subjectHoursMap();
       return subs.map(su => `${su}(${hours[su] || 0})`).join(', ');
     }
+    const PF_STIFF_TITLES = [
+      ['심화 탐구 출발 및 원인 분석', '의견을 반영해 더 깊이 파고들기'],
+      ['교과 연계 심화 탐구 및 사례 비교', '여러 사례를 비교하며 탐구 이어가기'],
+      ['창의적 해결 아이디어 발산', '해결 아이디어 자유롭게 떠올리기'],
+      ['해결 아이디어 구체화 및 타당성 검토', '아이디어를 골라 실현 가능한지 따져 보기'],
+      ['2차 공유회 자료 구조화', '공유 자료 만들기'],
+      ['2차 공유회 및 아이디어 확장 피드백', '공유하고 아이디어 넓히기'],
+      ['2차 피드백 반영 및 시제품 설계 방향 확정', '의견을 반영해 만들 방향 정하기'],
+      ['1차 기초 탐구 출발 및 도구 설계', '첫 탐구 시작하기: 조사 방법 정하기'],
+      ['기초 실태 조사 실행', '직접 조사해 보기'],
+      ['수집 자료 정리 및 핵심 발견 추출', '조사한 자료 정리하고 발견한 점 찾기'],
+      ['1차 중간 공유회 준비', '중간 공유 준비하기'],
+      ['1차 중간 공유회 및 동료 피드백', '중간 공유하고 친구들 의견 듣기'],
+      ['1차 피드백 성찰 및 심화 과제 도출', '친구들 의견을 돌아보고 다음 탐구 정하기'],
+      ['탐구 계획 세우기 및 1단계 질문 공유', '탐구 계획 세우고 질문 나누기'],
+      ['배경지식과 실태 깊이 읽기', '자료 읽으며 배경 알아보기'],
+      ['핵심 탐구 질문 다듬기', '궁금한 점 모아 탐구 질문 정하기'],
+      ['주제 마주하기: 첫 만남', '주제와 처음 만나기'],
+      ['상세 설계도 작성', '설계도 그리기'],
+      ['시제품 제작 1: 핵심 구현', '만들기 1: 뼈대 세우기'],
+      ['시제품 제작 2: 완성도 높이기', '만들기 2: 다듬어 완성하기'],
+      ['시제품 자체 테스트 및 3차 시연 준비', '만든 것 시험해 보고 발표 준비하기'],
+      ['3차 공유·시연회 및 보완 피드백', '보여 주고 의견 듣기'],
+      ['3차 피드백 기반 최종 보완 및 수정', '의견을 반영해 마지막으로 고치기'],
+      ['최종 산출물 마감 및 적용 실행 준비', '마무리하고 실천 준비하기'],
+      ['최종 공유회 기획 및 홍보', '최종 공유회 준비하고 알리기'],
+      ['최종 프로젝트 공유회(발표·전시) 실행', '최종 공유회 열기'],
+      ['학교·생활 속 실제 적용 계획 수립', '학교와 생활에서 실천할 계획 세우기'],
+      ['실제 학교·생활 적용 실천 활동 실행', '계획대로 실천해 보기'],
+      ['적용 결과 나눔 및 지속 가능성 점검', '실천 결과 나누고 이어갈 방법 찾기'],
+      ['30차시 배움과 성장 성찰(포트폴리오 정리)', '배움을 돌아보고 기록 정리하기'],
+      ['표현 구상 심화 출발', '표현 구상 이어가기'],
+      ['규칙·원리 찾기 출발', '규칙과 원리 찾아보기'],
+      ['자료 구조화', '자료 정리하기'],
+      ['설계 방향 확정', '만들 방향 정하기'],
+      ['타당성 검토', '실현 가능한지 따져 보기'],
+      ['아이디어 발산', '아이디어 떠올리기'],
+      ['원인 분석', '원인 살펴보기'],
+      ['심화 탐구', '더 깊이 탐구하기']
+    ];
     function pfCleanTitle(t) {
       const out = getOutputLabel();
-      const cleaned = out && out !== '프로젝트 산출물' ? String(t || '').replace(/최종 산출물/g, `'${out}'`) : String(t || '');
-      return pfTrunc(cleaned
-        .replace(/^\[[^\]]*\]\s*/, '')
+      let cleaned = out && out !== '프로젝트 산출물' ? String(t || '').replace(/최종 산출물/g, `'${out}'`) : String(t || '');
+      cleaned = cleaned
+        .replace(/^[\[【][^\]】]*[\]】]\s*/, '')
         .replace(/^제?\d+\s*(?:~\s*\d+)?\s*차시\s*[:：\-·]?\s*/, '')
-        .replace(/\s*\(제?\d+\s*(?:~\s*\d+)?\s*차시\)\s*$/, ''), 36);
+        .replace(/\s*\(제?\d+\s*(?:~\s*\d+)?\s*차시\)\s*$/, '')
+        .replace(/^(?:탐구하기|공유하기|읽고|적용하기)\s+/, '')
+        .replace(/[「」『』]/g, '')
+        .trim();
+      PF_STIFF_TITLES.forEach(([a, b]) => { cleaned = cleaned.split(a).join(b); });
+      return pfTrunc(cleaned, 36);
+    }
+    function normalizeExecText(ov) {
+      if (!ov) return ov;
+      return String(ov).split('\n').map(line => {
+        let l = line.replace(/^(\s*◎\s*)(?:탐구하기|공유하기|읽고|적용하기)\s+/, '$1').replace(/[「」『』]/g, '');
+        if (/^\s*◎/.test(l)) {
+          const m = l.match(/^(\s*◎\s*)(.*?)(\([가-힣][^)]*\))?\s*$/);
+          if (m) l = m[1] + pfCleanTitle(m[2]) + (m[3] || '');
+        } else if (l.trim()) {
+          l = '· ' + l.trim().replace(/^[•\-·]\s*/, '');
+        }
+        return l;
+      }).join('\n');
     }
     function pfLessonGroups(phaseIdxs) {
       const groups = [];
@@ -5183,7 +5343,7 @@ ${before}
         return phaseIdxs.map(pi => {
           const ph = state.step2.phases[pi];
           const startL = getPhaseStartLesson(pi);
-          return { title: pfTrunc(ph.goal || ph.name, 36), actVerb: pi === 0 ? '읽고' : pi === 4 ? '공유하기' : '탐구하기', tag: lessonSubjectTag(state.step1.coreSubject || state.step1.subjects[0] || '국어', parseInt(ph.hours, 10) || 1), range: `제${startL}~${startL + (parseInt(ph.hours, 10) || 1) - 1}차시`,
+          return { title: pfCleanTitle(ph.goal || ph.name), tag: lessonSubjectTag(state.step1.coreSubject || state.step1.subjects[0] || '국어', parseInt(ph.hours, 10) || 1), range: `제${startL}~${startL + (parseInt(ph.hours, 10) || 1) - 1}차시`,
             bullets: [pfTrunc(ph.sharePoint || '상세 차시 미생성 — 3단계에서 생성해 주세요', 60)] };
         });
       }
@@ -5195,11 +5355,8 @@ ${before}
         const counts = {};
         chunk.forEach(c => { const su = assignments[c.phaseIdx + '-' + c.lessonIdx] || c.lesson.subject || state.step1.subjects[0] || '국어'; counts[su] = (counts[su] || 0) + 1; });
         const tag = '(' + Object.keys(counts).map(su => (SUBJECT_ABBR[su] || su.slice(0,1)) + counts[su]).join(', ') + ')';
-        const isLastChunk = i + size >= items.length;
-        const actVerb = phaseIdx0 === 0 ? '읽고' : phaseIdx0 === 4 ? (i === 0 ? '공유하기' : '적용하기') : (isLastChunk ? '공유하기' : '탐구하기');
         groups.push({
           title: pfCleanTitle(chunk[0].lesson.title),
-          actVerb,
           tag,
           range: chunk.length > 1 ? `제${chunk[0].no}~${chunk[chunk.length - 1].no}차시` : `제${chunk[0].no}차시`,
           bullets: chunk.map((c, bi) => pfTrunc(polishSentence(verbifyAct(c.lesson.studentAct || c.lesson.dev || c.lesson.title), (state.step1.topic || '').split(':')[0].trim())
@@ -5249,7 +5406,7 @@ ${before}
       const q3 = fix(qs[2] || natureQ[2]);
       const lens = (fr.lens && fr.lens.trim()) || ['관계와 변화', '증거와 패턴', '공감과 설계', '가치와 공동체', '감각과 표현', '규칙과 원리'][s2.variant || 0] || '관계와 변화';
       const rubric = normalizeRubricArray(s4.rubric || []);
-      const evalRows = rubric.map(r => ({ area: r.area, element: `${r.area} — ${r.question}`, question: r.question, hi: r.excellent, mid: r.good, low: r.developing }));
+      const evalRows = rubric.map(r => ({ area: r.area, element: r.description, description: r.description, question: r.description, stdQuestion: r.stdQuestion, hi: r.excellent, mid: r.good, low: r.developing }));
       const subByNature = {
         creative: [['어떤 장면·생각·느낌을 표현하고 싶은가?', '어떤 표현 방법이 주제와 잘 어울리는가?', '작품 감상에서 발견한 표현의 특징은 무엇인가?'],
           ['표현의 핵심은 무엇인가?', '어떤 표현 방법이 가장 잘 전해지는가?', '완성한 작품을 나누면 어떤 감동이 생길까?']],
@@ -5345,7 +5502,7 @@ ${before}
         : band.band === 'mid'
         ? fix(`'${output}'을(를) 제작하고 1분 발표로 전한다. 실천 방법과 핵심 문구를 포함한다.`)
         : fix(`'${output}'을(를) 제작하고 발표한다. 설문조사 결과와 객관적 근거, 실행 절차와 보완책을 포함한다.`);
-      const rubricStd = rubric.map(r => r.question);
+      const rubricStd = rubric.map(r => r.stdQuestion || evalDescriptionToQuestion(r.description));
       const otherEvalTxt = normalizeOtherEval('');
       return {
         topic, output, subjText, q1: fQ1, q2: fQ2, q3: fQ3, frameQ1, frameQ2, frameQ3, phaseQuestions, designQuestions: lensQs.slice(0, 3), concept3: fix(`새로운 상황에서도 ${fCore} 이 원리는 선택과 실천의 기준이 된다.`), lens: selLens || lens, evalRows,
@@ -5384,7 +5541,7 @@ ${before}
       const d = buildFrameData();
       const groups = pfLessonGroups(phaseIdxs);
       const subjShort = state.step1.subjects.length > 2 ? state.step1.subjects.slice(0, 2).join('·') + ' 외' : d.subjText;
-      const acts = groups.map((g, i) => `<div class="pf-act"><b>◎ ${escapeHtml(g.actVerb || '탐구하기')} 「${escapeHtml(g.title)}」${escapeHtml(g.tag || '')}</b><ul>${g.bullets.map(b => `<li>${escapeHtml(b)}</li>`).join('')}</ul></div>`).join('');
+      const acts = groups.map((g, i) => `<div class="pf-act"><b>◎ ${escapeHtml(g.title)}${escapeHtml(g.tag || '')}</b><ul>${g.bullets.map(b => `<li>· ${escapeHtml(b)}</li>`).join('')}</ul></div>`).join('');
       const tools = pfTools(phaseIdxs);
       return `<tr>
         <td class="pf-c" style="width:15%"><b>${stageName}</b></td>
@@ -5395,8 +5552,9 @@ ${before}
     }
     function pfText(key, fallback) {
       let ov = ensureFrame().overrides[key];
-      if (ov && key === 'otherEval') ov = normalizeOtherEval(ov); if (ov && /^eval-(hi|mid|low)-/.test(key)) ov = normalizeRubricSentence(ov);
+      if (ov && key === 'otherEval') ov = normalizeOtherEval(ov); if (ov && /^eval-el-/.test(key)) ov = normalizeEvalDescription(ov); if (ov && /^eval-(hi|mid|low)-/.test(key)) ov = normalizeRubricSentence(ov);
       if (ov && /^(q[123]|exec-q[123]-head)$/.test(key)) ov = ov.split('\n').filter(Boolean)[0] || ov;
+      if (/^exec-(read|q1|q1b|q2|apply)$/.test(key)) ov = normalizeExecText(ov);
       if (key === 'exec-eval') ov = normalizeEvalQuestion(ov) || null;
       return ov ? ov : fallback;
     }
@@ -5421,7 +5579,7 @@ ${before}
       const subjShort = state.step1.subjects.length > 2 ? state.step1.subjects.slice(0, 2).join('·') + ' 외' : d.subjText;
       const stageRowsHtml = stageDefs.map(sd => {
         const groups = pfLessonGroups(sd.phases);
-        const acts = groups.map(g => `◎ ${g.actVerb || '탐구하기'} 「${g.title}」${g.tag || ''}\n` + g.bullets.map(b => '· ' + b).join('\n')).join('\n');
+        const acts = groups.map(g => `◎ ${g.title}${g.tag || ''}\n` + g.bullets.map(b => '· ' + b).join('\n')).join('\n');
         const tools = pfTools(sd.phases);
         const body = pfText('exec-' + sd.key, acts);
         return `<tr><td class="c" style="width:13%"><b>${sd.name}</b></td><td style="width:65%">${NL(sd.head + body + sd.foot)}</td><td style="width:22%">${sd.skills.map(E).join('<br>')}<br>□ 자료<br>${tools.length ? tools.map(t => '· ' + E(pfTrunc(t, 22))).join('<br>') : '· 탐구 기록장'}</td></tr>`;
@@ -5468,7 +5626,7 @@ h2 { font-size: 12pt; background: #fdeeda; padding: 4pt 6pt; margin: 8pt 0 4pt; 
 <tr><th>준거(S)</th><td>${NL(pfText('grasps-std', d.grasps.std.map((x, i) => (i + 1) + '. ' + x).join('\n')))}</td></tr>
 </table>
 <table>
-<tr><th style="width:12%">평가 영역</th><th style="width:22%">평가 질문</th><th>상</th><th>중</th><th>하</th></tr>
+<tr><th style="width:12%">평가 영역</th><th style="width:22%">평가 내용</th><th>상</th><th>중</th><th>하</th></tr>
 ${evalRowsHtml}
 </table>
 <table><tr><th style="width:14%">기타 평가</th><td>${NL(pfText('otherEval', d.otherEval))}</td></tr></table>
@@ -5667,7 +5825,7 @@ ${stageRowsHtml}
         const subjShort = state.step1.subjects.length > 2 ? state.step1.subjects.slice(0, 2).join('·') + ' 외' : d.subjText;
         const execText = (phaseIdxs, key) => {
           const groups = pfLessonGroups(phaseIdxs);
-          const acts = groups.map(gr => `◎ ${gr.actVerb || '탐구하기'} 「${gr.title}」${gr.tag || ''}\n` + gr.bullets.map(b => '• ' + b).join('\n')).join('\n');
+          const acts = groups.map(gr => `◎ ${gr.title}${gr.tag || ''}\n` + gr.bullets.map(b => '· ' + b).join('\n')).join('\n');
           return pfText(key, acts);
         };
         const matText = phaseIdxs => {
