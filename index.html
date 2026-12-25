@@ -6357,8 +6357,10 @@ ${stageRowsHtml}
         const headEntry = entries.find(e => e.name === 'Contents/header.xml');
         if (headEntry && headEntry.data) {
           let hx = new TextDecoder().decode(headEntry.data);
-          // 1) 모든 폰트(대체 폰트 포함)를 함초롬돋움으로 통일
-          hx = hx.replace(/<hh:font\s+id="(\d+)"\s+face="[^"]+"\s+type="[^"]+"/g, '<hh:font id="$1" face="함초롬돋움" type="TTF"');
+          // 1) HY헤드라인M(틀·제목용)은 그대로 유지하고, 그 외 본문/칸 폰트(대체 폰트 포함)는 함초롬돋움으로 통일
+          hx = hx.replace(/<hh:font\s+id="(\d+)"\s+face="([^"]+)"\s+type="[^"]+"/g, (m, id, face) =>
+            face === 'HY헤드라인M' ? m : `<hh:font id="${id}" face="함초롬돋움" type="TTF"`
+          );
           hx = hx.replace(/<hh:substFont\s+face="[^"]+"/g, '<hh:substFont face="함초롬돋움"');
           // 2) 줄간격 125%로 정돈
           hx = hx.replace(/lineSpacing type="PERCENT" value="160"/g, 'lineSpacing type="PERCENT" value="125"');
