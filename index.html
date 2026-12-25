@@ -6,7 +6,7 @@
   <title>대구미래학교 30차시 프로젝트 수업 설계기</title>
   <script>
     /* 버전은 여기 한 곳만 바꾸면 잠금 화면과 헤더에 함께 반영됩니다. */
-    const APP_VERSION = 'v49';
+    const APP_VERSION = 'v50';
     document.addEventListener('DOMContentLoaded', () => {
       document.querySelectorAll('[data-app-version]').forEach(el => { el.textContent = APP_VERSION; });
     });
@@ -495,6 +495,11 @@
           <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
         </select>
         <p class="text-[11px] text-stone-400 mt-1">예전에 저장된 사용 불가 모델은 자동으로 자동 선택으로 바뀝니다.</p>
+        <div class="mt-3 flex items-center gap-2">
+          <button type="button" id="testApiBtn" onclick="testGeminiApi()" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-amberWarm-500/40 bg-amberWarm-50 text-amberWarm-700 hover:bg-amberWarm-100 transition">🔍 API 연결 테스트</button>
+          <span class="text-[11px] text-stone-400">저장 전에도 키와 응답 속도를 바로 확인할 수 있어요.</span>
+        </div>
+        <div id="apiTestResult" class="hidden mt-2 text-xs rounded-xl px-3 py-2 border"></div>
       </div>
 
       <div class="flex justify-end gap-2">
@@ -970,16 +975,38 @@
      *************************************************************************/
     let geminiModelCache = '';
     let lastGeminiError = '';
-    async function geminiFetchJson(url, options) {
-      const res = await fetch(url, options);
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        const msg = (data && data.error && (data.error.message || data.error.status)) || res.statusText || '요청 실패';
-        throw new Error(`HTTP ${res.status} ${msg}`);
+    let activeGeminiAbort = null;
+    let geminiCancelledByUser = false;
+    let loadingStatusText = '';
+    function cancelActiveGemini() {
+      geminiCancelledByUser = true;
+      if (activeGeminiAbort) {
+        try { activeGeminiAbort.abort(); } catch (e) {}
+        activeGeminiAbort = null;
       }
-      return data;
     }
-    const GEMINI_MODEL_PREFS = ['gemini-3.5-flash','gemini-3-flash','gemini-2.5-flash','gemini-3.5-flash-lite','gemini-3.1-flash-lite','gemini-2.5-flash-lite','gemini-2.0-flash-lite'];
+    async function geminiFetchJson(url, options = {}, timeoutMs = 25000) {
+      const ctrl = new AbortController();
+      activeGeminiAbort = ctrl;
+      const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, { ...options, signal: ctrl.signal });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          const msg = (data && data.error && (data.error.message || data.error.status)) || res.statusText || '요청 실패';
+          throw new Error(`HTTP ${res.status} ${msg}`);
+        }
+        return data;
+      } catch (e) {
+        if (e && e.name === 'AbortError') throw new Error(`응답 시간 초과(${Math.round(timeoutMs / 1000)}초) 또는 사용자 취소`);
+        throw e;
+      } finally {
+        clearTimeout(timer);
+        if (activeGeminiAbort === ctrl) activeGeminiAbort = null;
+      }
+    }
+    // v50: 실제 제공되는 빠른 Flash 계열 우선 (없는 모델명 404 왕복 제거)
+    const GEMINI_MODEL_PREFS = ['gemini-2.5-flash','gemini-2.5-flash-lite','gemini-3-flash','gemini-3.5-flash','gemini-3.5-flash-lite','gemini-3.1-flash-lite','gemini-2.0-flash-lite'];
     const GEMINI_UNAVAILABLE = new Set(['gemini-2.0-flash','gemini-1.5-flash','gemini-1.5-flash-8b','gemini-1.5-pro','gemini-pro']);
     let geminiModelList = [];
     function rankGeminiModels(models) {
@@ -995,23 +1022,102 @@
       usable.filter(x => !ranked.includes(x)).forEach(x => ranked.push(x));
       return ranked;
     }
-    async function pickGeminiModel() {
-      if (geminiModelCache && !GEMINI_UNAVAILABLE.has(geminiModelCache)) return geminiModelCache;
-      geminiModelCache = '';
-      const saved = sanitizeGeminiModel(state.geminiModel);
-      if (saved !== state.geminiModel) { state.geminiModel = saved; saveState(); }
-      const headers = { 'x-goog-api-key': state.apiKey };
+    async function pickGeminiModel(overrideKey, overrideModel) {
+      const key = overrideKey || state.apiKey;
+      const saved = sanitizeGeminiModel(overrideModel !== undefined ? overrideModel : state.geminiModel);
+      if (!overrideKey && geminiModelCache && !GEMINI_UNAVAILABLE.has(geminiModelCache)) return geminiModelCache;
+      if (!overrideKey) {
+        geminiModelCache = '';
+        if (saved !== state.geminiModel) { state.geminiModel = saved; saveState(); }
+      }
+      const headers = { 'x-goog-api-key': key };
+      let chosen = '';
       try {
-        const data = await geminiFetchJson('https://generativelanguage.googleapis.com/v1beta/models', { headers });
-        geminiModelList = rankGeminiModels(data.models || []);
-        geminiModelCache = (saved && geminiModelList.includes(saved)) ? saved : (geminiModelList[0] || GEMINI_MODEL_PREFS[0]);
+        const data = await geminiFetchJson('https://generativelanguage.googleapis.com/v1beta/models', { headers }, 10000);
+        const ranked = rankGeminiModels(data.models || []);
+        if (!overrideKey) geminiModelList = ranked;
+        chosen = (saved && ranked.includes(saved)) ? saved : (ranked[0] || GEMINI_MODEL_PREFS[0]);
       } catch (e) {
-        geminiModelList = [...GEMINI_MODEL_PREFS];
-        geminiModelCache = (saved && GEMINI_MODEL_PREFS.includes(saved)) ? saved : GEMINI_MODEL_PREFS[0];
+        if (!overrideKey) geminiModelList = [...GEMINI_MODEL_PREFS];
+        chosen = (saved && GEMINI_MODEL_PREFS.includes(saved)) ? saved : GEMINI_MODEL_PREFS[0];
         lastGeminiError = '모델 목록 조회 실패: ' + e.message;
       }
-      if (GEMINI_UNAVAILABLE.has(geminiModelCache)) geminiModelCache = GEMINI_MODEL_PREFS[0];
-      return geminiModelCache;
+      if (GEMINI_UNAVAILABLE.has(chosen)) chosen = GEMINI_MODEL_PREFS[0];
+      if (!overrideKey) geminiModelCache = chosen;
+      return chosen;
+    }
+    function buildGeminiGenConfig(model, maxTokens = 8192, includeThinkingZero = true) {
+      const cfg = { responseMimeType: 'application/json', temperature: 0.7, maxOutputTokens: maxTokens };
+      // v50: Gemini 2.5 계열은 기본 thinking이 켜져 30~60초씩 지연되므로 thinkingBudget:0으로 3~6초대 고속 응답 유도
+      if (includeThinkingZero && /gemini-2\.5-flash/.test(model)) {
+        cfg.thinkingConfig = { thinkingBudget: 0 };
+      }
+      return cfg;
+    }
+    async function testGeminiApi() {
+      const keyEl = document.getElementById('apiKeyInput');
+      const msEl = document.getElementById('geminiModelSelect');
+      const btn = document.getElementById('testApiBtn');
+      const box = document.getElementById('apiTestResult');
+      const key = (keyEl ? keyEl.value : state.apiKey || '').trim();
+      if (!key) {
+        if (box) {
+          box.className = 'mt-2 text-xs rounded-xl px-3 py-2 border bg-amberWarm-50 border-amberWarm-200 text-amberWarm-700';
+          box.textContent = '⚠️ 먼저 Gemini API 키를 입력해 주세요.';
+        }
+        return;
+      }
+      if (btn) { btn.disabled = true; btn.textContent = '⏳ 연결 확인 중…'; }
+      if (box) {
+        box.className = 'mt-2 text-xs rounded-xl px-3 py-2 border bg-stone-50 border-stone-200 text-stone-600';
+        box.textContent = 'Google Gemini 서버에 모델 조회 및 테스트 응답을 요청하고 있어요…';
+      }
+      const t0 = Date.now();
+      try {
+        const chosenModel = sanitizeGeminiModel(msEl ? msEl.value : '') || await pickGeminiModel(key, '');
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(chosenModel)}:generateContent`;
+        let data;
+        try {
+          data = await geminiFetchJson(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+            body: JSON.stringify({
+              contents: [{ role: 'user', parts: [{ text: 'Return JSON {"ok":true}' }] }],
+              generationConfig: buildGeminiGenConfig(chosenModel, 64, true)
+            })
+          }, 15000);
+        } catch (e1) {
+          if (/HTTP 400/.test(e1.message || '')) {
+            data = await geminiFetchJson(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+              body: JSON.stringify({
+                contents: [{ role: 'user', parts: [{ text: 'Return JSON {"ok":true}' }] }],
+                generationConfig: buildGeminiGenConfig(chosenModel, 64, false)
+              })
+            }, 15000);
+          } else { throw e1; }
+        }
+        const sec = ((Date.now() - t0) / 1000).toFixed(1);
+        const text = ((data.candidates || [])[0]?.content?.parts || []).map(x => x.text || '').join('').trim();
+        if (box) {
+          box.className = 'mt-2 text-xs rounded-xl px-3 py-2 border bg-emerald-50 border-emerald-200 text-emerald-800';
+          box.innerHTML = `✅ <b>연결 정상!</b> 모델 <code>${escapeHtml(chosenModel)}</code> · 응답 <b>${sec}초</b>${text ? ' (정상 JSON 수신)' : ''}`;
+        }
+      } catch (err) {
+        const msg = err.message || String(err);
+        let hint = '';
+        if (/HTTP 400|API_KEY_INVALID|API key not valid/i.test(msg)) hint = ' → API 키가 잘못되었거나 복사 시 공백이 들어갔는지 확인해 주세요.';
+        else if (/HTTP 403/i.test(msg)) hint = ' → API 키 권한 또는 도메인 제한 설정을 확인해 주세요.';
+        else if (/HTTP 429|RESOURCE_EXHAUSTED/i.test(msg)) hint = ' → 무료 할당량(분당/일일 요청 한도)을 초과했습니다. 잠시 후 다시 시도하거나 flash-lite 모델을 선택해 주세요.';
+        else if (/시간 초과/i.test(msg)) hint = ' → Google 서버 응답이 지연되고 있습니다. flash-lite 모델을 선택하거나 잠시 후 다시 시도해 주세요.';
+        if (box) {
+          box.className = 'mt-2 text-xs rounded-xl px-3 py-2 border bg-red-50 border-red-200 text-red-700';
+          box.textContent = '❌ 연결 실패: ' + msg + hint;
+        }
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = '🔍 API 연결 테스트'; }
+      }
     }
     function parseGeminiJSON(text) {
       let t = String(text || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/,'').trim();
@@ -1029,48 +1135,69 @@
     }
     async function callGeminiJSON(prompt) {
       if (!state.apiKey) return null;
+      geminiCancelledByUser = false;
       try {
+        loadingStatusText = '사용 가능한 Gemini 모델 확인 중…';
         await pickGeminiModel();
-        // 사용 불가(404) 모델이면 오류가 안내하는 모델을 우선해 다음 후보로 자동 재시도
+        // 사용 불가(404), 할당량(429), 혼잡(503), 시간초과 시 다음 빠른 후보 모델로 자동 재시도
         let queue = [...new Set([geminiModelCache, ...geminiModelList, ...GEMINI_MODEL_PREFS])]
           .filter(m => m && !GEMINI_UNAVAILABLE.has(m));
         let lastErr = null;
-        for (let attempt = 0; attempt < Math.min(queue.length, 5); attempt++) {
+        for (let attempt = 0; attempt < Math.min(queue.length, 4); attempt++) {
+          if (geminiCancelledByUser) throw new Error('사용자가 취소했습니다.');
           const model = queue[attempt];
           if (GEMINI_UNAVAILABLE.has(model)) continue;
+          loadingStatusText = `Gemini AI (${model}) 응답 생성 중…`;
+          const statusEl = document.getElementById('loadingStatusDetail');
+          if (statusEl) statusEl.textContent = loadingStatusText;
           try {
             const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
-            const data = await geminiFetchJson(url, {
+            const sendReq = (useThinkingZero) => geminiFetchJson(url, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json', 'x-goog-api-key': state.apiKey },
               body: JSON.stringify({
                 contents: [{ role: 'user', parts: [{ text: prompt }] }],
-                generationConfig: { responseMimeType: 'application/json', temperature: 0.7, maxOutputTokens: 8192 }
+                generationConfig: buildGeminiGenConfig(model, 8192, useThinkingZero)
               })
-            });
+            }, 25000);
+            let data;
+            try {
+              data = await sendReq(true);
+            } catch (e400) {
+              // thinkingConfig 미지원 모델이면 제외하고 즉시 1회 재시도
+              if (/HTTP 400/.test(e400.message || '') && /thinking/i.test(e400.message || '')) {
+                data = await sendReq(false);
+              } else { throw e400; }
+            }
             const text = ((data.candidates || [])[0]?.content?.parts || []).map(x => x.text || '').join('');
             if (!text) throw new Error('빈 응답' + (data.promptFeedback ? ' · ' + JSON.stringify(data.promptFeedback) : ''));
             geminiModelCache = model;
             lastGeminiError = '';
+            loadingStatusText = '';
             return parseGeminiJSON(text);
           } catch (err) {
             lastErr = err;
+            if (geminiCancelledByUser) throw err;
             const msg = err.message || String(err);
-            if (!/HTTP 404/.test(msg)) throw err;
-            GEMINI_UNAVAILABLE.add(model);
-            if (geminiModelCache === model) geminiModelCache = '';
-            const hinted = ((msg.match(/use models\/([a-z0-9.\-]+)/i) || [])[1]) || ([...msg.matchAll(/models\/([a-z0-9.\-]+)/gi)].pop() || [])[1];
-            if (hinted && !GEMINI_UNAVAILABLE.has(hinted)) {
-              queue = queue.filter(m => m !== hinted);
-              queue.splice(attempt + 1, 0, hinted);
+            const retryable = /HTTP 404|HTTP 429|HTTP 503|시간 초과/.test(msg);
+            if (!retryable) throw err;
+            if (/HTTP 404/.test(msg)) {
+              GEMINI_UNAVAILABLE.add(model);
+              if (geminiModelCache === model) geminiModelCache = '';
+              const hinted = ((msg.match(/use models\/([a-z0-9.\-]+)/i) || [])[1]) || ([...msg.matchAll(/models\/([a-z0-9.\-]+)/gi)].pop() || [])[1];
+              if (hinted && !GEMINI_UNAVAILABLE.has(hinted)) {
+                queue = queue.filter(m => m !== hinted);
+                queue.splice(attempt + 1, 0, hinted);
+              }
             }
           }
         }
         throw lastErr || new Error('사용 가능한 Gemini 모델을 찾지 못했습니다.');
       } catch (err) {
         lastGeminiError = err.message || String(err);
+        loadingStatusText = '';
         console.warn('Gemini API fallback to rule-based:', err);
-        showToast('Gemini API 호출 실패: ' + lastGeminiError + ' — 규칙 기반으로 생성합니다.', 'error');
+        showToast(geminiCancelledByUser ? 'AI 생성을 취소하고 규칙 기반으로 바로 생성합니다.' : ('Gemini API 호출 실패: ' + lastGeminiError + ' — 규칙 기반으로 생성합니다.'), geminiCancelledByUser ? 'info' : 'error');
         return null;
       }
     }
@@ -3574,6 +3701,8 @@ description에는 영역명 접두와 물음표를 넣지 말고 ~한다로 끝�
             <div class="w-12 h-12 rounded-full border-4 border-forest-200 border-t-forest-600 animate-spin mx-auto mb-4"></div>
             <h3 class="text-base font-bold text-forest-800">대구미래학교 30차시 탐구 수업안을 생성하고 있습니다...</h3>
             <p class="text-xs text-stone-500 mt-1">입력하신 주제와 탐구 흐름에 맞춰 내용을 구성 중입니다.</p>
+            <p id="loadingStatusDetail" class="text-xs font-medium text-amberWarm-700 mt-2">${escapeHtml(loadingStatusText || (state.mode === 'gemini' && state.apiKey ? 'Gemini AI 응답을 기다리는 중… (최대 25초)' : ''))}</p>
+            ${state.mode === 'gemini' && state.apiKey ? `<button type="button" onclick="cancelActiveGemini()" class="mt-4 px-3.5 py-1.5 rounded-lg text-xs font-medium border border-stone-300 text-stone-600 hover:bg-stone-100 transition">기다리지 않고 규칙 기반으로 바로 생성</button>` : ''}
           </div>
         `;
         return;
