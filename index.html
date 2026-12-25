@@ -6,7 +6,7 @@
   <title>대구미래학교 30차시 프로젝트 수업 설계기</title>
   <script>
     /* 버전은 여기 한 곳만 바꾸면 잠금 화면과 헤더에 함께 반영됩니다. */
-    const APP_VERSION = 'v46';
+    const APP_VERSION = 'v47';
     document.addEventListener('DOMContentLoaded', () => {
       document.querySelectorAll('[data-app-version]').forEach(el => { el.textContent = APP_VERSION; });
     });
@@ -514,7 +514,7 @@
         <div>
           <div class="flex items-center gap-2">
             <h1 class="text-base sm:text-lg font-bold text-forest-800 tracking-tight">대구미래학교 30차시 프로젝트 수업 설계기</h1>
-            <span class="hidden sm:inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full bg-forest-50 text-forest-700 border border-forest-200">학생 중심 탐구</span><span data-app-version class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amberWarm-50 text-amberWarm-600 border border-amberWarm-100">v46</span>
+            <span class="hidden sm:inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full bg-forest-50 text-forest-700 border border-forest-200">학생 중심 탐구</span><span data-app-version class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amberWarm-50 text-amberWarm-600 border border-amberWarm-100">v47</span>
           </div>
           
         </div>
@@ -5895,17 +5895,45 @@ ${before}
         evalQuestion: fix(`'${output}'을(를) 조사하고 정리하여 ${bandAud}에게 발표할 수 있는가?`)
       };
     }
-    function pfStageRow(key, stageName, phaseIdxs, skills, headHtml, footHtml) {
+    const COMP_IMG_FILES = {
+      '창의융합적 사고': 'assets/창의융합적사고.png',
+      '자기관리': 'assets/자기관리.png',
+      '공감소통': 'assets/공감소통.png',
+      '공동체': 'assets/공동체.png'
+    };
+    const SKILL_IMG_FILES = {
+      '질문 생성하기': 'assets/질문생성하기.png',
+      '조사하기': 'assets/조사하기.png',
+      '자료·매체 활용하기': 'assets/자료매체활용하기.png',
+      '비교·분석하기': 'assets/비교분석하기.png',
+      '종합·정리하기': 'assets/종합정리하기.png',
+      '의사소통하기': 'assets/의사소통하기.png',
+      '성찰하기': 'assets/성찰하기.png',
+      '삶과 연결하기': 'assets/삶과연결하기.png',
+      '새롭게 생각하기': 'assets/새롭게생각하기.png',
+      '검증·일반화하기': 'assets/검증일반화하기.png'
+    };
+    function pfCompImg(name, cls) {
+      const src = COMP_IMG_FILES[name];
+      if (!src) return `<div class="pf-comp-name">${escapeHtml(name)}</div>`;
+      return `<img src="${src}" alt="${escapeHtml(name)}" title="${escapeHtml(name)}" class="${cls || ''}" style="height:1.55cqw;width:auto;margin:0 auto 0.3cqw;object-fit:contain" onerror="this.outerHTML='<div class=pf-comp-name>${escapeHtml(name)}</div>'" />`;
+    }
+    function pfSkillImg(name, heightCqw) {
+      const src = SKILL_IMG_FILES[name];
+      if (!src) return `<span class="pf-chip">${escapeHtml(name)}</span>`;
+      const h = heightCqw || '2.05cqw';
+      return `<img src="${src}" alt="${escapeHtml(name)}" title="${escapeHtml(name)}" style="height:${h};width:auto;display:inline-block;margin:0.1cqw 0.14cqw 0.1cqw 0;vertical-align:middle;object-fit:contain" onerror="this.outerHTML='<span class=pf-chip>${escapeHtml(name)}</span>'" />`;
+    }
+    function pfStageRow(key, stageName, phaseIdxs, compName, skills, headHtml, footHtml) {
       const d = buildFrameData();
       const groups = pfLessonGroups(phaseIdxs);
-      const subjShort = state.step1.subjects.length > 2 ? state.step1.subjects.slice(0, 2).join('·') + ' 외' : d.subjText;
       const acts = groups.map((g, i) => `<div class="pf-act"><b>◎ ${escapeHtml(g.title)}${escapeHtml(g.tag || '')}</b><ul>${g.bullets.map(b => `<li>· ${escapeHtml(b)}</li>`).join('')}</ul></div>`).join('');
       const tools = pfTools(phaseIdxs);
       return `<tr>
         <td class="pf-c" style="width:15%"><b>${stageName}</b></td>
         <td style="width:63%">${headHtml || ''}${pfCell('exec-' + key, acts)}${footHtml || ''}</td>
-        <td style="width:22%">${skills.map(sk => `<span class="pf-chip">${sk}</span>`).join('')}
-          <div style="margin-top:0.4cqw">□ 자료<br>${tools.length ? tools.map(t => '· ' + escapeHtml(pfTrunc(t, 22))).join('<br>') : '· 탐구 기록장'}</div></td>
+        <td style="width:22%">${compName ? `<div style="margin-bottom:0.25cqw">${pfCompImg(compName)}</div>` : ''}<div style="display:flex;flex-wrap:wrap;gap:0.12cqw;align-items:center">${skills.map(sk => pfSkillImg(sk, '2.0cqw')).join('')}</div>
+          <div style="margin-top:0.35cqw">□ 자료<br>${tools.length ? tools.map(t => '· ' + escapeHtml(pfTrunc(t, 22))).join('<br>') : '· 탐구 기록장'}</div></td>
       </tr>`;
     }
     function pfText(key, fallback) {
@@ -6126,7 +6154,7 @@ ${stageRowsHtml}
           const cells = [...rows[ri].children].filter(el => el.localName === 'tc');
           return cells[ci];
         };
-        const makePara = (template, line) => {
+        const makePara = (template, line, forceCharPrId) => {
           const p = template.cloneNode(true);
           [...p.getElementsByTagNameNS(HP, 'linesegarray')].forEach(el => el.remove());
           [...p.getElementsByTagNameNS(HP, 'tbl')].forEach(el => { const r = el.closest('run') || el.parentNode; if (r && r !== p) r.remove(); else el.remove(); });
@@ -6140,6 +6168,9 @@ ${stageRowsHtml}
             const t = doc.createElementNS(HP, 'hp:t');
             t.textContent = line;
             run.appendChild(t);
+          }
+          if (forceCharPrId) {
+            [...p.children].filter(el => el.localName === 'run').forEach(r => r.setAttribute('charPrIDRef', forceCharPrId));
           }
           return p;
         };
@@ -6159,20 +6190,89 @@ ${stageRowsHtml}
           const keep = ps.filter(p => p.getElementsByTagNameNS(HP, 'tbl').length);
           const insertBefore = keep.length > 1 ? keep[keep.length - 1] : null;
           ps.forEach(p => { if (!keep.includes(p)) p.remove(); });
+          // v47: ◎ 활동명은 굵게(charPr 25), · 세부 활동은 굵게 해제(charPr 33)
           String(text).split('\n').forEach(line => {
-            const np = makePara(template, line);
+            const isHeading = /^\s*◎/.test(line);
+            const np = makePara(template, line, isHeading ? '25' : '33');
             if (insertBefore) sub.insertBefore(np, insertBefore); else sub.appendChild(np);
           });
         };
-        const setMaterials = (ri, skills, toolsText) => {
+        // v47: 원본 양식의 4대 미래역량(Table 1)과 10대 필수학습기능(Table 17) 이미지 노드 수집
+        const HC = 'http://www.hancom.co.kr/hwpml/2011/core';
+        let nextPicId = 2140000100;
+        const compNamesOrder = ['창의융합적 사고', '자기관리', '공감소통', '공동체'];
+        const compPicTemplates = {};
+        compNamesOrder.forEach((name, idx) => {
+          const tcComp = cell(1, 2, idx + 1);
+          const pic = tcComp && tcComp.getElementsByTagNameNS(HP, 'pic')[0];
+          if (pic) compPicTemplates[name] = pic.cloneNode(true);
+        });
+        const skillIdToName = {
+          image15: '질문 생성하기', image16: '조사하기', image14: '자료·매체 활용하기',
+          image21: '비교·분석하기', image19: '종합·정리하기', image11: '의사소통하기',
+          image20: '성찰하기', image17: '삶과 연결하기', image22: '새롭게 생각하기', image23: '검증·일반화하기'
+        };
+        const skillPicTemplates = {};
+        const t17Cell = cell(17, 1, 0);
+        if (t17Cell) {
+          [...t17Cell.getElementsByTagNameNS(HP, 'pic')].forEach(pic => {
+            const img = pic.getElementsByTagNameNS(HC, 'img')[0];
+            const ref = img && img.getAttribute('binaryItemIDRef');
+            if (ref && skillIdToName[ref]) skillPicTemplates[skillIdToName[ref]] = pic.cloneNode(true);
+          });
+        }
+        const clonePicNode = (tpl, scaleToExecComp) => {
+          const pic = tpl.cloneNode(true);
+          const uid = String(nextPicId++);
+          pic.setAttribute('id', uid);
+          pic.setAttribute('instid', String(nextPicId++));
+          if (scaleToExecComp) {
+            const ratio = 7177 / 8503;
+            const curSz = pic.getElementsByTagNameNS(HP, 'curSz')[0];
+            const origH = curSz ? parseInt(curSz.getAttribute('height') || '1729', 10) : 1729;
+            const newH = Math.round(origH * ratio);
+            if (curSz) { curSz.setAttribute('width', '7177'); curSz.setAttribute('height', String(newH)); }
+            const sz = pic.getElementsByTagNameNS(HP, 'sz')[0];
+            if (sz) { sz.setAttribute('width', '7178'); sz.setAttribute('height', String(newH + 1)); }
+            const rot = pic.getElementsByTagNameNS(HP, 'rotationInfo')[0];
+            if (rot) { rot.setAttribute('centerX', '3589'); rot.setAttribute('centerY', String(Math.round(newH / 2))); }
+            const sca = pic.getElementsByTagNameNS(HC, 'scaMatrix')[0];
+            if (sca) {
+              const e1 = parseFloat(sca.getAttribute('e1') || '1');
+              const e5 = parseFloat(sca.getAttribute('e5') || '1');
+              sca.setAttribute('e1', (e1 * ratio).toFixed(6));
+              sca.setAttribute('e5', (e5 * ratio).toFixed(6));
+            }
+          }
+          return pic;
+        };
+        const makePicPara = (template, picNodes) => {
+          const p = makePara(template, '', '24');
+          [...p.children].filter(el => el.localName === 'run').forEach(r => r.remove());
+          picNodes.forEach(pic => {
+            const run = doc.createElementNS(HP, 'hp:run');
+            run.setAttribute('charPrIDRef', '24');
+            run.appendChild(pic);
+            const t = doc.createElementNS(HP, 'hp:t');
+            run.appendChild(t);
+            p.appendChild(run);
+          });
+          return p;
+        };
+        const setMaterials = (ri, compName, skills, toolsText) => {
           const tc = cell(9, ri, 2); if (!tc) return;
           const sub = [...tc.children].find(el => el.localName === 'subList'); if (!sub) return;
           const ps = [...sub.children].filter(el => el.localName === 'p');
           const template = ps.find(p => p.getElementsByTagNameNS(HP, 't').length) || ps[0]; if (!template) return;
-          // v45: 원본 예시(생태계)의 잔존 필수학습기능 아이콘을 제거하고 실제 단계 기능·자료를 깔끔하게 채운다
           ps.forEach(p => p.remove());
-          const lines = [...skills.map(sk => '[' + sk + ']'), '□ 자료', ...String(toolsText).split('\n')];
-          lines.forEach(line => sub.appendChild(makePara(template, line)));
+          if (compName && compPicTemplates[compName]) {
+            sub.appendChild(makePicPara(template, [clonePicNode(compPicTemplates[compName], true)]));
+          }
+          const skillPics = (skills || []).map(sk => skillPicTemplates[sk] ? clonePicNode(skillPicTemplates[sk], false) : null).filter(Boolean);
+          if (skillPics.length) {
+            sub.appendChild(makePicPara(template, skillPics));
+          }
+          ['□ 자료', ...String(toolsText).split('\n')].forEach(line => sub.appendChild(makePara(template, line, '24')));
         };
         const stripConceptPrefix = s => String(s || '').replace(/^개념적\s*이해\s*[:：]?\s*/, '').replace(/^💡\s*/, '').trim();
         const stripQPrefix = s => String(s || '').replace(/^❓\s*/, '').trim();
@@ -6235,11 +6335,11 @@ ${stageRowsHtml}
           const tools = pfTools(phaseIdxs);
           return tools.length ? tools.map(t => '· ' + pfTrunc(t, 22)).join('\n') : '· 탐구 기록장';
         };
-        setExecCell(1, execText([0], 'exec-read')); setMaterials(1, ['질문 생성하기', '조사하기'], matText([0]));
-        setExecCell(2, execText([1], 'exec-q1')); setMaterials(2, ['조사하기', '자료·매체 활용하기', '의사소통하기'], matText([1]));
-        setExecCell(3, execText([2], 'exec-q1b')); setMaterials(3, ['비교·분석하기', '종합·정리하기', '의사소통하기'], matText([2]));
-        setExecCell(5, execText([3], 'exec-q2')); setMaterials(5, ['새롭게 생각하기', '검증·일반화하기', '의사소통하기'], matText([3]));
-        setExecCell(6, execText([4], 'exec-apply')); setMaterials(6, ['삶과 연결하기', '성찰하기', '의사소통하기'], matText([4]));
+        setExecCell(1, execText([0], 'exec-read')); setMaterials(1, '창의융합적 사고', ['질문 생성하기', '조사하기'], matText([0]));
+        setExecCell(2, execText([1], 'exec-q1')); setMaterials(2, '공감소통', ['조사하기', '자료·매체 활용하기', '의사소통하기'], matText([1]));
+        setExecCell(3, execText([2], 'exec-q1b')); setMaterials(3, '창의융합적 사고', ['비교·분석하기', '종합·정리하기', '의사소통하기'], matText([2]));
+        setExecCell(5, execText([3], 'exec-q2')); setMaterials(5, '자기관리', ['새롭게 생각하기', '검증·일반화하기', '의사소통하기'], matText([3]));
+        setExecCell(6, execText([4], 'exec-apply')); setMaterials(6, '공동체', ['삶과 연결하기', '성찰하기', '의사소통하기'], matText([4]));
         // v45: 실행표 탐구질문❶❷❸ 라벨 오타(Table 14) 수정 및 overrides/concept3 완전 동기화
         setCell(10, 0, 0, '탐구질문❶');
         setCell(10, 0, 1, '❓ ' + stripQPrefix(pfText('exec-q1-head', pfTrunc(d.phaseQuestions[0], 96))));
@@ -6251,14 +6351,23 @@ ${stageRowsHtml}
         setCell(14, 0, 1, '❓ ' + stripQPrefix(pfText('exec-q3-head', pfTrunc(d.phaseQuestions[2], 96))));
         setCell(15, 0, 0, '개념적 이해: ' + stripConceptPrefix(pfText('exec-concept3', pfText('concept3', d.concept3))));
         setCell(16, 0, 1, pfText('exec-eval', d.evalQuestion));
-        setCell(17, 1, 0, '질문 생성하기 · 조사하기 · 자료·매체 활용하기 · 비교·분석하기 · 종합·정리하기 · 의사소통하기 · 성찰하기 · 삶과 연결하기 · 새롭게 생각하기 · 검증·일반화하기');
+        // v47: Table 17(10대 필수학습기능)은 원본 10개 이미지 아이콘을 그대로 유지(텍스트로 덮어쓰지 않음)
         const newXml = new XMLSerializer().serializeToString(doc);
         secEntry.data = new TextEncoder().encode('<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>' + newXml.replace(/^<\?xml[^>]*\?>/, ''));
         const headEntry = entries.find(e => e.name === 'Contents/header.xml');
         if (headEntry && headEntry.data) {
           let hx = new TextDecoder().decode(headEntry.data);
+          // 1) 모든 폰트(대체 폰트 포함)를 함초롬돋움으로 통일
+          hx = hx.replace(/<hh:font\s+id="(\d+)"\s+face="[^"]+"\s+type="[^"]+"/g, '<hh:font id="$1" face="함초롬돋움" type="TTF"');
+          hx = hx.replace(/<hh:substFont\s+face="[^"]+"/g, '<hh:substFont face="함초롬돋움"');
+          // 2) 줄간격 125%로 정돈
           hx = hx.replace(/lineSpacing type="PERCENT" value="160"/g, 'lineSpacing type="PERCENT" value="125"');
+          // 3) 교과 및 창체 시수(charPr 52) 빨간색 → 검정색
+          hx = hx.replace(/(<hh:charPr id="52"[^>]*textColor=")#FF0000(")/i, '$1#000000$2');
+          // 4) 성취기준(charPr 47: 7pt→8.5pt), 내용요소(charPr 46: 9pt 유지) 적정 크기로 보정(페이지 넘침 방지)
           hx = hx.replace(/charPr id="(\d+)" height="(\d+)"/g, (m, id, h) => {
+            if (id === '47') return 'charPr id="47" height="850"';
+            if (id === '46') return 'charPr id="46" height="900"';
             const n = parseInt(h, 10);
             const nh = n >= 850 && n <= 1200 ? Math.max(800, Math.round(n * 0.88 / 50) * 50) : n;
             return `charPr id="${id}" height="${nh}"`;
@@ -6323,7 +6432,7 @@ ${has3 ? `탐구질문3: ${pfText('q3', d.q3)}\n` : ''}수행과제: ${pfText('g
       const periodTxt = escapeHtml(pfPeriodText());
       const periodTxt2 = escapeHtml(pfPeriodText());
       const compCells = FRAME_COMPETENCIES.map((name, i) => `<td>
-          <div class="pf-comp-name">${name}</div>
+          ${pfCompImg(name)}
           <div class="pf-scores">${[5, 4, 3, 2, 1].map(n => `<button type="button" class="${fr.competencies[i] === n ? 'on' : ''}" onclick="setCompetency(${i}, ${n})" title="${name} 관련성 ${n}">${n}</button>`).join('')}</div>
         </td>`).join('');
       const evalBody = d.evalRows.map((r, i) => `<tr>
@@ -6414,11 +6523,11 @@ ${has3 ? `탐구질문3: ${pfText('q3', d.q3)}\n` : ''}수행과제: ${pfText('g
             <div class="pf-sec">개념기반 탐구 중심 프로젝트 실행</div>
             <table class="pf-t pf-grow">
               ${execHead}
-              ${pfStageRow('read', '읽고', [0], ['질문 생성하기', '조사하기'], '', '')}
-              ${pfStageRow('q1', '탐구하고<br>공유하고<br>1차', [1], ['조사하기', '자료·매체 활용하기', '의사소통하기'],
+              ${pfStageRow('read', '읽고', [0], '창의융합적 사고', ['질문 생성하기', '조사하기'], '', '')}
+              ${pfStageRow('q1', '탐구하고<br>공유하고<br>1차', [1], '공감소통', ['조사하기', '자료·매체 활용하기', '의사소통하기'],
                 `<div class="pf-qbox"><b>탐구질문❶</b>${pfCell('exec-q1-head', '❓ ' + escapeHtml(pfTrunc(d.phaseQuestions[0], 96)))}</div>`,
                 `<div class="pf-ibox">${pfCell('exec-concept1', '<b>개념적 이해:</b> ' + escapeHtml(d.concept1))}</div>`)}
-              ${pfStageRow('q1b', '탐구하고<br>공유하고<br>2차', [2], ['비교·분석하기', '종합·정리하기', '의사소통하기'],
+              ${pfStageRow('q1b', '탐구하고<br>공유하고<br>2차', [2], '창의융합적 사고', ['비교·분석하기', '종합·정리하기', '의사소통하기'],
                 `<div class="pf-qbox"><b>탐구질문❷</b>${pfCell('exec-q2-head', '❓ ' + escapeHtml(pfTrunc(d.phaseQuestions[1], 96)))}</div>`,
                 `<div class="pf-ibox">${pfCell('exec-concept2', '<b>개념적 이해:</b> ' + escapeHtml(d.concept2))}</div>`)}
             </table>
@@ -6426,15 +6535,15 @@ ${has3 ? `탐구질문3: ${pfText('q3', d.q3)}\n` : ''}수행과제: ${pfText('g
           <div class="pf-col">
             <table class="pf-t pf-grow">
               ${execHead}
-              ${pfStageRow('q2', '탐구하고<br>공유하고<br>3차', [3], ['새롭게 생각하기', '검증·일반화하기', '의사소통하기'],
+              ${pfStageRow('q2', '탐구하고<br>공유하고<br>3차', [3], '자기관리', ['새롭게 생각하기', '검증·일반화하기', '의사소통하기'],
                 `<div class="pf-qbox"><b>탐구질문❸</b>${pfCell('exec-q3-head', '❓ ' + escapeHtml(pfTrunc(d.phaseQuestions[2], 96)))}</div>`,
                 `<div class="pf-ibox">${pfCell('exec-concept3', '<b>개념적 이해:</b> ' + escapeHtml(d.concept3))}</div>`)}
-              ${pfStageRow('apply', '공유하고<br>적용하고', [4], ['삶과 연결하기', '성찰하기', '의사소통하기'], '',
+              ${pfStageRow('apply', '공유하고<br>적용하고', [4], '공동체', ['삶과 연결하기', '성찰하기', '의사소통하기'], '',
                 `<div class="pf-ibox"><b>평가</b> ${pfCell('exec-eval', escapeHtml(d.evalQuestion))}</div>`)}
             </table>
             <table class="pf-t">
               <tr><th>10대 필수학습기능</th></tr>
-              <tr><td><div class="pf-skills">${FRAME_SKILLS.map(sk => `<span>${sk}</span>`).join('')}</div></td></tr>
+              <tr><td><div class="pf-skills" style="justify-content:center">${FRAME_SKILLS.map(sk => pfSkillImg(sk, '2.15cqw')).join('')}</div></td></tr>
             </table>
           </div>
         </div>
