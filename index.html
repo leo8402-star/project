@@ -716,6 +716,22 @@
       } catch (e) {}
       return found;
     }
+    const API_PREFS_KEY = 'daegu_future_school_api_prefs_v1';
+    function saveApiPrefs(obj) {
+      try {
+        localStorage.setItem(API_PREFS_KEY, JSON.stringify({
+          mode: (obj && obj.mode) || 'rule',
+          apiKey: (obj && obj.apiKey) || '',
+          geminiModel: (obj && obj.geminiModel) || ''
+        }));
+      } catch (e) {}
+    }
+    function loadApiPrefs() {
+      try {
+        const raw = localStorage.getItem(API_PREFS_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) { return null; }
+    }
     let state = loadState();
     // v45: state 초기화 완료 후에만 루브릭을 정규화해 loadState 내부 TDZ 오류(새로고침 시 저장 초기화) 방지
     try {
@@ -728,9 +744,18 @@
     let toastTimer = null;
 
     function loadState() {
+      const prefs = loadApiPrefs();
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return getInitialState();
+        if (!raw) {
+          const fresh = getInitialState();
+          if (prefs && prefs.apiKey) {
+            fresh.apiKey = prefs.apiKey;
+            fresh.mode = prefs.mode || 'gemini';
+            fresh.geminiModel = sanitizeGeminiModel(prefs.geminiModel);
+          }
+          return fresh;
+        }
         const parsed = JSON.parse(raw);
         const init = getInitialState();
         const loaded = {
@@ -773,15 +798,29 @@
           ? { ...init.step2.phases[i], ...ph } : { ...init.step2.phases[i] });
         if (loaded.step1.curriculum && typeof loaded.step1.curriculum !== 'object') loaded.step1.curriculum = null;
         migrateSavedGeminiModel(loaded);
+        if (!loaded.apiKey && prefs && prefs.apiKey) {
+          loaded.apiKey = prefs.apiKey;
+          loaded.mode = prefs.mode || loaded.mode || 'gemini';
+          if (!loaded.geminiModel && prefs.geminiModel) loaded.geminiModel = sanitizeGeminiModel(prefs.geminiModel);
+        } else if (loaded.apiKey) {
+          saveApiPrefs(loaded);
+        }
         return loaded;
       } catch (e) {
-        return getInitialState();
+        const fb = getInitialState();
+        if (prefs && prefs.apiKey) {
+          fb.apiKey = prefs.apiKey;
+          fb.mode = prefs.mode || 'gemini';
+          fb.geminiModel = sanitizeGeminiModel(prefs.geminiModel);
+        }
+        return fb;
       }
     }
 
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        saveApiPrefs(state);
         const badge = document.getElementById('saveStatusBadge');
         if (badge) {
           badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span> 자동 저장됨';
