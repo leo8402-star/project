@@ -6,7 +6,7 @@
   <title>대구미래학교 30차시 프로젝트 수업 설계기</title>
   <script>
     /* 버전은 여기 한 곳만 바꾸면 잠금 화면과 헤더에 함께 반영됩니다. */
-    const APP_VERSION = 'v50';
+    const APP_VERSION = 'v45';
     document.addEventListener('DOMContentLoaded', () => {
       document.querySelectorAll('[data-app-version]').forEach(el => { el.textContent = APP_VERSION; });
     });
@@ -487,24 +487,70 @@
         <label class="block text-xs font-semibold text-stone-700 mt-3 mb-1.5">Gemini 모델</label>
         <select id="geminiModelSelect" class="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-forest-500">
           <option value="">자동 선택 (추천 · 사용 가능 모델 중 최신)</option>
-          <option value="gemini-3.5-flash">gemini-3.5-flash (고품질·추천)</option>
-          <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (빠름)</option>
-          <option value="gemini-3-flash">gemini-3-flash</option>
+          <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (빠름·추천)</option>
+          <option value="gemini-3.5-flash">gemini-3.5-flash</option>
           <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite</option>
-          <option value="gemini-2.5-flash">gemini-2.5-flash (안정·고품질)</option>
+          <option value="gemini-3-flash">gemini-3-flash</option>
           <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
         </select>
         <p class="text-[11px] text-stone-400 mt-1">예전에 저장된 사용 불가 모델은 자동으로 자동 선택으로 바뀝니다.</p>
-        <div class="mt-3 flex items-center gap-2">
-          <button type="button" id="testApiBtn" onclick="testGeminiApi()" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-amberWarm-500/40 bg-amberWarm-50 text-amberWarm-700 hover:bg-amberWarm-100 transition">🔍 API 연결 테스트</button>
-          <span class="text-[11px] text-stone-400">저장 전에도 키와 응답 속도를 바로 확인할 수 있어요.</span>
-        </div>
-        <div id="apiTestResult" class="hidden mt-2 text-xs rounded-xl px-3 py-2 border"></div>
       </div>
 
       <div class="flex justify-end gap-2">
         <button onclick="closeSettingsModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-stone-600 bg-stone-100 hover:bg-stone-200 transition">닫기</button>
         <button onclick="saveSettings()" class="px-5 py-2 rounded-xl text-sm font-semibold text-white bg-forest-600 hover:bg-forest-700 transition">설정 저장</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- API Mode Help Modal -->
+  <div id="apiHelpModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-black/40 p-4" onclick="if(event.target===this) closeApiHelpModal()">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-stone-200" style="max-height:88vh;overflow-y:auto" role="dialog" aria-modal="true" aria-labelledby="apiHelpTitle">
+      <div class="flex items-center justify-between mb-3">
+        <h3 id="apiHelpTitle" class="text-lg font-bold text-forest-800">✨ API 모드 하는 방법</h3>
+        <button onclick="closeApiHelpModal()" aria-label="닫기" class="text-stone-400 hover:text-stone-700 text-xl leading-none">&times;</button>
+      </div>
+      <p class="text-sm text-stone-600 leading-relaxed mb-4">API 모드는 선생님 본인의 <strong>Gemini API 키</strong>로 AI가 주제에 맞게 제목·탐구질문·수업안·평가 문장을 생성하는 모드예요. 처음 한 번만 설정하면 이후에는 이 브라우저에서 계속 사용할 수 있어요.</p>
+
+      <div class="space-y-4 text-sm text-stone-700 leading-relaxed">
+        <div>
+          <div class="font-bold text-forest-800 mb-1">1단계. Gemini API 키 발급받기</div>
+          <p>① 아래 링크를 눌러 Google AI Studio를 열고 Google 계정으로 로그인하세요.<br>
+          ② <strong>Create API key</strong>(API 키 만들기)를 누르세요. 프로젝트를 고르라는 화면이 나오면 기존 프로젝트를 선택하거나 새 프로젝트를 만드세요.<br>
+          ③ 만들어진 키를 복사하세요. 키는 비밀번호처럼 취급하고 다른 사람에게 공유하지 마세요.</p>
+          <p class="mt-2"><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" style="color:#b45309;font-weight:800;text-decoration:underline;text-underline-offset:3px">🔑 Gemini API 키 발급 페이지 열기 (aistudio.google.com/apikey)</a></p>
+        </div>
+        <div>
+          <div class="font-bold text-forest-800 mb-1">2단계. 이 앱에서 API 모드 켜기</div>
+          <p>① 화면 위쪽의 주황색 <strong>✨ API 모드로 전환하기</strong> 버튼을 누르세요.<br>
+          ② <strong>Gemini API 맞춤형 AI 생성 모드</strong>를 선택하세요.<br>
+          ③ 나타나는 <strong>Gemini API 키</strong> 입력 칸에 복사한 키를 붙여 넣으세요.<br>
+          ④ 모델은 <strong>자동 선택(추천)</strong> 그대로 두고 <strong>설정 저장</strong>을 누르세요.<br>
+          ⑤ 위쪽 버튼이 <strong>Gemini AI 모드 사용 중</strong>으로 바뀌면 설정이 끝난 거예요.</p>
+        </div>
+        <div>
+          <div class="font-bold text-forest-800 mb-1">3단계. API 모드로 사용하기</div>
+          <p>단어 추천 후보, 직접 입력한 주제 보강, 단계별 AI 다듬기, 계획서 칸별 <strong>✨ AI 재생성</strong> 등에 AI가 사용됩니다. AI가 만든 내용은 바로 덮어쓰지 않고 <strong>변경 전/후를 비교한 뒤 확정</strong>할 수 있어요. 성취기준·내용요소는 교육과정 원문을 그대로 연결합니다.</p>
+        </div>
+        <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:12px 14px">
+          <div class="font-bold text-amberWarm-700 mb-1">🔒 키 보관과 보안</div>
+          <p>입력한 키는 <strong>선생님 브라우저(localStorage)에만 저장</strong>되고, 이 앱의 서버로 전송되지 않으며 Google Gemini API 호출에만 직접 사용됩니다. JSON 백업 파일에도 키는 포함되지 않아요. 다른 컴퓨터나 다른 브라우저에서는 키를 다시 입력해야 합니다. 공용 컴퓨터에서는 사용 후 설정에서 키를 지우고 규칙 기반 모드로 저장하세요. 키가 유출됐다면 AI Studio에서 그 키를 삭제하고 새로 발급받으세요.</p>
+        </div>
+        <div>
+          <div class="font-bold text-forest-800 mb-1">일반(규칙 기반) 모드와의 차이</div>
+          <p><strong>일반 모드</strong>는 키 없이 무료·오프라인으로 즉시 생성하지만, 문장이 다소 기계적이거나 어색할 수 있어요.<br>
+          <strong>API 모드</strong>는 학년·시기·주제 맥락에 맞게 더 자연스럽고 유기적인 문장을 만들지만, 인터넷 연결이 필요하고 생성에 시간이 조금 걸릴 수 있어요. API 호출이 실패하면 규칙 기반으로 안전하게 대체되고 이유가 화면에 표시됩니다.</p>
+        </div>
+        <div>
+          <div class="font-bold text-forest-800 mb-1">비용·주의사항</div>
+          <p>Gemini API의 무료 한도와 요금은 Google 정책·요금제에 따라 달라질 수 있어요. 사용량과 한도는 Google AI Studio에서 확인하세요. AI 결과는 학급 상황에 맞는지 선생님이 최종 검토해 주세요.</p>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 mt-5">
+        <button onclick="closeApiHelpModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-stone-600 bg-stone-100 hover:bg-stone-200 transition">닫기</button>
+        <button onclick="closeApiHelpModal(); openSettingsModal();" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;border:2px solid #b45309" class="px-5 py-2 rounded-xl text-sm font-bold transition">✨ 지금 API 모드 설정하기</button>
       </div>
     </div>
   </div>
@@ -519,7 +565,7 @@
         <div>
           <div class="flex items-center gap-2">
             <h1 class="text-base sm:text-lg font-bold text-forest-800 tracking-tight">대구미래학교 30차시 프로젝트 수업 설계기</h1>
-            <span class="hidden sm:inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full bg-forest-50 text-forest-700 border border-forest-200">학생 중심 탐구</span><span data-app-version class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amberWarm-50 text-amberWarm-600 border border-amberWarm-100">v47</span>
+            <span class="hidden sm:inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full bg-forest-50 text-forest-700 border border-forest-200">학생 중심 탐구</span><span data-app-version class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amberWarm-50 text-amberWarm-600 border border-amberWarm-100">v39</span>
           </div>
           
         </div>
@@ -529,9 +575,10 @@
         <span id="saveStatusBadge" class="text-xs text-stone-500 bg-creamDark px-2.5 py-1.5 rounded-lg flex items-center gap-1.5">
           <span class="w-2 h-2 rounded-full bg-emerald-500"></span> 자동 저장됨
         </span>
-        <button onclick="openSettingsModal()" id="modeBadgeBtn" class="text-xs font-semibold px-3 py-1.5 rounded-lg border border-forest-200 bg-forest-50 text-forest-700 hover:bg-forest-100 transition flex items-center gap-1.5">
-          <span>⚙️</span> <span id="modeBadgeText">규칙 기반 모드</span>
+        <button onclick="openSettingsModal()" id="modeBadgeBtn" title="Gemini API 키를 넣어 AI 모드로 전환하기" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;border:2px solid #b45309;box-shadow:0 4px 14px rgba(217,119,6,.45);font-size:13px;padding:8px 14px;white-space:nowrap" class="font-bold rounded-xl transition flex items-center gap-1.5">
+          <span>✨</span> <span id="modeBadgeText">API 모드로 전환하기</span>
         </button>
+        <button onclick="openApiHelpModal()" id="apiHelpLink" title="API 모드 설정 방법 자세히 보기" style="color:#b45309;font-size:12.5px;font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:6px 2px;white-space:nowrap">API 모드 하는 방법</button>
       </div>
     </div>
 
@@ -702,7 +749,7 @@
       };
     }
 
-    const GEMINI_UNAVAILABLE_MODELS = ['gemini-2.0-flash','gemini-1.5-flash','gemini-1.5-flash-8b','gemini-1.5-pro','gemini-pro'];
+    const GEMINI_UNAVAILABLE_MODELS = ['gemini-2.5-flash','gemini-2.0-flash','gemini-1.5-flash','gemini-1.5-flash-8b','gemini-1.5-pro','gemini-pro'];
     function sanitizeGeminiModel(v) {
       const m = String(v || '').replace(/^models\//, '').split(' ')[0].trim();
       return GEMINI_UNAVAILABLE_MODELS.includes(m) ? '' : m;
@@ -721,47 +768,15 @@
       } catch (e) {}
       return found;
     }
-    const API_PREFS_KEY = 'daegu_future_school_api_prefs_v1';
-    function saveApiPrefs(obj) {
-      try {
-        localStorage.setItem(API_PREFS_KEY, JSON.stringify({
-          mode: (obj && obj.mode) || 'rule',
-          apiKey: (obj && obj.apiKey) || '',
-          geminiModel: (obj && obj.geminiModel) || ''
-        }));
-      } catch (e) {}
-    }
-    function loadApiPrefs() {
-      try {
-        const raw = localStorage.getItem(API_PREFS_KEY);
-        return raw ? JSON.parse(raw) : null;
-      } catch (e) { return null; }
-    }
     let state = loadState();
-    // v45: state 초기화 완료 후에만 루브릭을 정규화해 loadState 내부 TDZ 오류(새로고침 시 저장 초기화) 방지
-    try {
-      if (state.step4 && Array.isArray(state.step4.rubric) && state.step4.rubric.length) {
-        const hasLegacyArea = state.step4.rubric.some(r => r && ['개념 이해','문제 해결','표현과 전달','의사소통'].includes(r.area));
-        state.step4.rubric = hasLegacyArea ? bandRubricRows() : normalizeRubricArray(state.step4.rubric);
-      }
-    } catch (e) {}
     let isLoading = false;
     let isKeywordLoading = false;
     let toastTimer = null;
 
     function loadState() {
-      const prefs = loadApiPrefs();
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) {
-          const fresh = getInitialState();
-          if (prefs && prefs.apiKey) {
-            fresh.apiKey = prefs.apiKey;
-            fresh.mode = prefs.mode || 'gemini';
-            fresh.geminiModel = sanitizeGeminiModel(prefs.geminiModel);
-          }
-          return fresh;
-        }
+        if (!raw) return getInitialState();
         const parsed = JSON.parse(raw);
         const init = getInitialState();
         const loaded = {
@@ -804,29 +819,16 @@
           ? { ...init.step2.phases[i], ...ph } : { ...init.step2.phases[i] });
         if (loaded.step1.curriculum && typeof loaded.step1.curriculum !== 'object') loaded.step1.curriculum = null;
         migrateSavedGeminiModel(loaded);
-        if (!loaded.apiKey && prefs && prefs.apiKey) {
-          loaded.apiKey = prefs.apiKey;
-          loaded.mode = prefs.mode || loaded.mode || 'gemini';
-          if (!loaded.geminiModel && prefs.geminiModel) loaded.geminiModel = sanitizeGeminiModel(prefs.geminiModel);
-        } else if (loaded.apiKey) {
-          saveApiPrefs(loaded);
-        }
+        if (loaded.step4 && Array.isArray(loaded.step4.rubric)) loaded.step4.rubric = normalizeRubricArray(loaded.step4.rubric);
         return loaded;
       } catch (e) {
-        const fb = getInitialState();
-        if (prefs && prefs.apiKey) {
-          fb.apiKey = prefs.apiKey;
-          fb.mode = prefs.mode || 'gemini';
-          fb.geminiModel = sanitizeGeminiModel(prefs.geminiModel);
-        }
-        return fb;
+        return getInitialState();
       }
     }
 
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        saveApiPrefs(state);
         const badge = document.getElementById('saveStatusBadge');
         if (badge) {
           badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span> 자동 저장됨';
@@ -908,6 +910,24 @@
       };
     }
 
+    function openApiHelpModal() {
+      const modal = document.getElementById('apiHelpModal');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeApiHelpModal() {
+      const modal = document.getElementById('apiHelpModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeApiHelpModal();
+    });
+
     function openSettingsModal() {
       const modal = document.getElementById('settingsModal');
       const radios = document.querySelectorAll('input[name="genMode"]');
@@ -962,11 +982,15 @@
       const btn = document.getElementById('modeBadgeBtn');
       if (!txt || !btn) return;
       if (state.mode === 'gemini' && state.apiKey) {
-        txt.textContent = 'Gemini AI 모드';
-        btn.className = 'text-xs font-semibold px-3 py-1.5 rounded-lg border border-amberWarm-500/40 bg-amberWarm-50 text-amberWarm-600 hover:bg-amberWarm-100 transition flex items-center gap-1.5';
+        txt.textContent = 'Gemini AI 모드 사용 중';
+        btn.className = 'font-bold rounded-xl transition flex items-center gap-1.5';
+        btn.style.cssText = 'background:linear-gradient(135deg,#2f5d50,#1b3830);color:#fff;border:2px solid #1b3830;box-shadow:0 4px 14px rgba(47,93,80,.4);font-size:13px;padding:8px 14px;white-space:nowrap';
+        btn.title = 'Gemini API 모드가 켜져 있어요. 눌러서 설정을 바꿀 수 있어요.';
       } else {
-        txt.textContent = '규칙 기반 모드';
-        btn.className = 'text-xs font-semibold px-3 py-1.5 rounded-lg border border-forest-200 bg-forest-50 text-forest-700 hover:bg-forest-100 transition flex items-center gap-1.5';
+        txt.textContent = 'API 모드로 전환하기';
+        btn.className = 'font-bold rounded-xl transition flex items-center gap-1.5';
+        btn.style.cssText = 'background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;border:2px solid #b45309;box-shadow:0 4px 14px rgba(217,119,6,.45);font-size:13px;padding:8px 14px;white-space:nowrap';
+        btn.title = 'Gemini API 키를 넣어 AI 모드로 전환하기';
       }
     }
 
@@ -975,39 +999,17 @@
      *************************************************************************/
     let geminiModelCache = '';
     let lastGeminiError = '';
-    let activeGeminiAbort = null;
-    let geminiCancelledByUser = false;
-    let loadingStatusText = '';
-    function cancelActiveGemini() {
-      geminiCancelledByUser = true;
-      if (activeGeminiAbort) {
-        try { activeGeminiAbort.abort(); } catch (e) {}
-        activeGeminiAbort = null;
+    async function geminiFetchJson(url, options) {
+      const res = await fetch(url, options);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const msg = (data && data.error && (data.error.message || data.error.status)) || res.statusText || '요청 실패';
+        throw new Error(`HTTP ${res.status} ${msg}`);
       }
+      return data;
     }
-    async function geminiFetchJson(url, options = {}, timeoutMs = 25000) {
-      const ctrl = new AbortController();
-      activeGeminiAbort = ctrl;
-      const timer = setTimeout(() => ctrl.abort(), timeoutMs);
-      try {
-        const res = await fetch(url, { ...options, signal: ctrl.signal });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) {
-          const msg = (data && data.error && (data.error.message || data.error.status)) || res.statusText || '요청 실패';
-          throw new Error(`HTTP ${res.status} ${msg}`);
-        }
-        return data;
-      } catch (e) {
-        if (e && e.name === 'AbortError') throw new Error(`응답 시간 초과(${Math.round(timeoutMs / 1000)}초) 또는 사용자 취소`);
-        throw e;
-      } finally {
-        clearTimeout(timer);
-        if (activeGeminiAbort === ctrl) activeGeminiAbort = null;
-      }
-    }
-    // v50: 실제 제공되는 빠른 Flash 계열 우선 (없는 모델명 404 왕복 제거)
-    const GEMINI_MODEL_PREFS = ['gemini-2.5-flash','gemini-2.5-flash-lite','gemini-3-flash','gemini-3.5-flash','gemini-3.5-flash-lite','gemini-3.1-flash-lite','gemini-2.0-flash-lite'];
-    const GEMINI_UNAVAILABLE = new Set(['gemini-2.0-flash','gemini-1.5-flash','gemini-1.5-flash-8b','gemini-1.5-pro','gemini-pro']);
+    const GEMINI_MODEL_PREFS = ['gemini-3.5-flash-lite','gemini-3.5-flash','gemini-3.1-flash-lite','gemini-3-flash','gemini-2.5-flash-lite','gemini-2.0-flash-lite'];
+    const GEMINI_UNAVAILABLE = new Set(['gemini-2.5-flash','gemini-2.0-flash','gemini-1.5-flash','gemini-1.5-flash-8b','gemini-1.5-pro','gemini-pro']);
     let geminiModelList = [];
     function rankGeminiModels(models) {
       const usable = [...new Set((models || [])
@@ -1022,102 +1024,23 @@
       usable.filter(x => !ranked.includes(x)).forEach(x => ranked.push(x));
       return ranked;
     }
-    async function pickGeminiModel(overrideKey, overrideModel) {
-      const key = overrideKey || state.apiKey;
-      const saved = sanitizeGeminiModel(overrideModel !== undefined ? overrideModel : state.geminiModel);
-      if (!overrideKey && geminiModelCache && !GEMINI_UNAVAILABLE.has(geminiModelCache)) return geminiModelCache;
-      if (!overrideKey) {
-        geminiModelCache = '';
-        if (saved !== state.geminiModel) { state.geminiModel = saved; saveState(); }
-      }
-      const headers = { 'x-goog-api-key': key };
-      let chosen = '';
+    async function pickGeminiModel() {
+      if (geminiModelCache && !GEMINI_UNAVAILABLE.has(geminiModelCache)) return geminiModelCache;
+      geminiModelCache = '';
+      const saved = sanitizeGeminiModel(state.geminiModel);
+      if (saved !== state.geminiModel) { state.geminiModel = saved; saveState(); }
+      const headers = { 'x-goog-api-key': state.apiKey };
       try {
-        const data = await geminiFetchJson('https://generativelanguage.googleapis.com/v1beta/models', { headers }, 10000);
-        const ranked = rankGeminiModels(data.models || []);
-        if (!overrideKey) geminiModelList = ranked;
-        chosen = (saved && ranked.includes(saved)) ? saved : (ranked[0] || GEMINI_MODEL_PREFS[0]);
+        const data = await geminiFetchJson('https://generativelanguage.googleapis.com/v1beta/models', { headers });
+        geminiModelList = rankGeminiModels(data.models || []);
+        geminiModelCache = (saved && geminiModelList.includes(saved)) ? saved : (geminiModelList[0] || GEMINI_MODEL_PREFS[0]);
       } catch (e) {
-        if (!overrideKey) geminiModelList = [...GEMINI_MODEL_PREFS];
-        chosen = (saved && GEMINI_MODEL_PREFS.includes(saved)) ? saved : GEMINI_MODEL_PREFS[0];
+        geminiModelList = [...GEMINI_MODEL_PREFS];
+        geminiModelCache = (saved && GEMINI_MODEL_PREFS.includes(saved)) ? saved : GEMINI_MODEL_PREFS[0];
         lastGeminiError = '모델 목록 조회 실패: ' + e.message;
       }
-      if (GEMINI_UNAVAILABLE.has(chosen)) chosen = GEMINI_MODEL_PREFS[0];
-      if (!overrideKey) geminiModelCache = chosen;
-      return chosen;
-    }
-    function buildGeminiGenConfig(model, maxTokens = 8192, includeThinkingZero = true) {
-      const cfg = { responseMimeType: 'application/json', temperature: 0.7, maxOutputTokens: maxTokens };
-      // v50: Gemini 2.5 계열은 기본 thinking이 켜져 30~60초씩 지연되므로 thinkingBudget:0으로 3~6초대 고속 응답 유도
-      if (includeThinkingZero && /gemini-2\.5-flash/.test(model)) {
-        cfg.thinkingConfig = { thinkingBudget: 0 };
-      }
-      return cfg;
-    }
-    async function testGeminiApi() {
-      const keyEl = document.getElementById('apiKeyInput');
-      const msEl = document.getElementById('geminiModelSelect');
-      const btn = document.getElementById('testApiBtn');
-      const box = document.getElementById('apiTestResult');
-      const key = (keyEl ? keyEl.value : state.apiKey || '').trim();
-      if (!key) {
-        if (box) {
-          box.className = 'mt-2 text-xs rounded-xl px-3 py-2 border bg-amberWarm-50 border-amberWarm-200 text-amberWarm-700';
-          box.textContent = '⚠️ 먼저 Gemini API 키를 입력해 주세요.';
-        }
-        return;
-      }
-      if (btn) { btn.disabled = true; btn.textContent = '⏳ 연결 확인 중…'; }
-      if (box) {
-        box.className = 'mt-2 text-xs rounded-xl px-3 py-2 border bg-stone-50 border-stone-200 text-stone-600';
-        box.textContent = 'Google Gemini 서버에 모델 조회 및 테스트 응답을 요청하고 있어요…';
-      }
-      const t0 = Date.now();
-      try {
-        const chosenModel = sanitizeGeminiModel(msEl ? msEl.value : '') || await pickGeminiModel(key, '');
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(chosenModel)}:generateContent`;
-        let data;
-        try {
-          data = await geminiFetchJson(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-            body: JSON.stringify({
-              contents: [{ role: 'user', parts: [{ text: 'Return JSON {"ok":true}' }] }],
-              generationConfig: buildGeminiGenConfig(chosenModel, 64, true)
-            })
-          }, 15000);
-        } catch (e1) {
-          if (/HTTP 400/.test(e1.message || '')) {
-            data = await geminiFetchJson(url, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-              body: JSON.stringify({
-                contents: [{ role: 'user', parts: [{ text: 'Return JSON {"ok":true}' }] }],
-                generationConfig: buildGeminiGenConfig(chosenModel, 64, false)
-              })
-            }, 15000);
-          } else { throw e1; }
-        }
-        const sec = ((Date.now() - t0) / 1000).toFixed(1);
-        const text = ((data.candidates || [])[0]?.content?.parts || []).map(x => x.text || '').join('').trim();
-        if (box) {
-          box.className = 'mt-2 text-xs rounded-xl px-3 py-2 border bg-emerald-50 border-emerald-200 text-emerald-800';
-          box.innerHTML = `✅ <b>연결 정상!</b> 모델 <code>${escapeHtml(chosenModel)}</code> · 응답 <b>${sec}초</b>${text ? ' (정상 JSON 수신)' : ''}`;
-        }
-      } catch (err) {
-        const msg = err.message || String(err);
-        let hint = '';
-        if (/HTTP 400|API_KEY_INVALID|API key not valid/i.test(msg)) hint = ' → API 키가 잘못되었거나 복사 시 공백이 들어갔는지 확인해 주세요.';
-        else if (/HTTP 403/i.test(msg)) hint = ' → API 키 권한 또는 도메인 제한 설정을 확인해 주세요.';
-        else if (/HTTP 429|RESOURCE_EXHAUSTED/i.test(msg)) hint = ' → 무료 할당량(분당/일일 요청 한도)을 초과했습니다. 잠시 후 다시 시도하거나 flash-lite 모델을 선택해 주세요.';
-        else if (/시간 초과/i.test(msg)) hint = ' → Google 서버 응답이 지연되고 있습니다. flash-lite 모델을 선택하거나 잠시 후 다시 시도해 주세요.';
-        if (box) {
-          box.className = 'mt-2 text-xs rounded-xl px-3 py-2 border bg-red-50 border-red-200 text-red-700';
-          box.textContent = '❌ 연결 실패: ' + msg + hint;
-        }
-      } finally {
-        if (btn) { btn.disabled = false; btn.textContent = '🔍 API 연결 테스트'; }
-      }
+      if (GEMINI_UNAVAILABLE.has(geminiModelCache)) geminiModelCache = GEMINI_MODEL_PREFS[0];
+      return geminiModelCache;
     }
     function parseGeminiJSON(text) {
       let t = String(text || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/,'').trim();
@@ -1135,69 +1058,48 @@
     }
     async function callGeminiJSON(prompt) {
       if (!state.apiKey) return null;
-      geminiCancelledByUser = false;
       try {
-        loadingStatusText = '사용 가능한 Gemini 모델 확인 중…';
         await pickGeminiModel();
-        // 사용 불가(404), 할당량(429), 혼잡(503), 시간초과 시 다음 빠른 후보 모델로 자동 재시도
+        // 사용 불가(404) 모델이면 오류가 안내하는 모델을 우선해 다음 후보로 자동 재시도
         let queue = [...new Set([geminiModelCache, ...geminiModelList, ...GEMINI_MODEL_PREFS])]
           .filter(m => m && !GEMINI_UNAVAILABLE.has(m));
         let lastErr = null;
-        for (let attempt = 0; attempt < Math.min(queue.length, 4); attempt++) {
-          if (geminiCancelledByUser) throw new Error('사용자가 취소했습니다.');
+        for (let attempt = 0; attempt < Math.min(queue.length, 5); attempt++) {
           const model = queue[attempt];
           if (GEMINI_UNAVAILABLE.has(model)) continue;
-          loadingStatusText = `Gemini AI (${model}) 응답 생성 중…`;
-          const statusEl = document.getElementById('loadingStatusDetail');
-          if (statusEl) statusEl.textContent = loadingStatusText;
           try {
             const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
-            const sendReq = (useThinkingZero) => geminiFetchJson(url, {
+            const data = await geminiFetchJson(url, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json', 'x-goog-api-key': state.apiKey },
               body: JSON.stringify({
                 contents: [{ role: 'user', parts: [{ text: prompt }] }],
-                generationConfig: buildGeminiGenConfig(model, 8192, useThinkingZero)
+                generationConfig: { responseMimeType: 'application/json', temperature: 0.7, maxOutputTokens: 8192 }
               })
-            }, 25000);
-            let data;
-            try {
-              data = await sendReq(true);
-            } catch (e400) {
-              // thinkingConfig 미지원 모델이면 제외하고 즉시 1회 재시도
-              if (/HTTP 400/.test(e400.message || '') && /thinking/i.test(e400.message || '')) {
-                data = await sendReq(false);
-              } else { throw e400; }
-            }
+            });
             const text = ((data.candidates || [])[0]?.content?.parts || []).map(x => x.text || '').join('');
             if (!text) throw new Error('빈 응답' + (data.promptFeedback ? ' · ' + JSON.stringify(data.promptFeedback) : ''));
             geminiModelCache = model;
             lastGeminiError = '';
-            loadingStatusText = '';
             return parseGeminiJSON(text);
           } catch (err) {
             lastErr = err;
-            if (geminiCancelledByUser) throw err;
             const msg = err.message || String(err);
-            const retryable = /HTTP 404|HTTP 429|HTTP 503|시간 초과/.test(msg);
-            if (!retryable) throw err;
-            if (/HTTP 404/.test(msg)) {
-              GEMINI_UNAVAILABLE.add(model);
-              if (geminiModelCache === model) geminiModelCache = '';
-              const hinted = ((msg.match(/use models\/([a-z0-9.\-]+)/i) || [])[1]) || ([...msg.matchAll(/models\/([a-z0-9.\-]+)/gi)].pop() || [])[1];
-              if (hinted && !GEMINI_UNAVAILABLE.has(hinted)) {
-                queue = queue.filter(m => m !== hinted);
-                queue.splice(attempt + 1, 0, hinted);
-              }
+            if (!/HTTP 404/.test(msg)) throw err;
+            GEMINI_UNAVAILABLE.add(model);
+            if (geminiModelCache === model) geminiModelCache = '';
+            const hinted = ((msg.match(/use models\/([a-z0-9.\-]+)/i) || [])[1]) || ([...msg.matchAll(/models\/([a-z0-9.\-]+)/gi)].pop() || [])[1];
+            if (hinted && !GEMINI_UNAVAILABLE.has(hinted)) {
+              queue = queue.filter(m => m !== hinted);
+              queue.splice(attempt + 1, 0, hinted);
             }
           }
         }
         throw lastErr || new Error('사용 가능한 Gemini 모델을 찾지 못했습니다.');
       } catch (err) {
         lastGeminiError = err.message || String(err);
-        loadingStatusText = '';
         console.warn('Gemini API fallback to rule-based:', err);
-        showToast(geminiCancelledByUser ? 'AI 생성을 취소하고 규칙 기반으로 바로 생성합니다.' : ('Gemini API 호출 실패: ' + lastGeminiError + ' — 규칙 기반으로 생성합니다.'), geminiCancelledByUser ? 'info' : 'error');
+        showToast('Gemini API 호출 실패: ' + lastGeminiError + ' — 규칙 기반으로 생성합니다.', 'error');
         return null;
       }
     }
@@ -1637,7 +1539,7 @@
         const concept = ctx.concept || '';
         const particle = (word, type) => { const w = josa(word, type); return w.slice(word.length); };
         if (output) {
-          t = t.replace(/['‘’]?(최종\s*)?(산출물|결과물)['‘’]?(을|를|이|가|은|는|과|와|으로|로|에|의|도)?/g, (m, fin, noun, j) => {
+          t = t.replace(/(최종\s*)?(산출물|결과물)(을|를|이|가|은|는|과|와|으로|로|에|의|도)?/g, (m, fin, noun, j) => {
             if (!j) return `'${output}'`;
             if (j === '에' || j === '의' || j === '도') return `'${output}'${j}`;
             const type = (j === '을' || j === '를') ? '을/를' : (j === '이' || j === '가') ? '이/가' : (j === '은' || j === '는') ? '은/는' : (j === '과' || j === '와') ? '와/과' : '으로/로';
@@ -1685,37 +1587,31 @@
     }
     function bandAudience(raw) {
       const band = gradeBandInfo().band;
-      // v45: GRASPS '교사 청중 금지' 원칙 준수 + AI·교육과정에서 제시한 구체적 진짜 청중 보존
-      let a = String(raw || '').trim()
-        .replace(/가족님/g, '가족')
-        .replace(/[,·\s]*(?:담임\s*선생님|교사|선생님과|선생님)(?:과|와)?/g, '')
-        .replace(/^\s*[,·및]+\s*|\s*[,·및]+\s*$/g, '')
-        .trim();
-      const isGeneric = !a || /^(청중|학교 구성원|학생|관객)$/.test(a);
+      const a = String(raw || '').trim();
       if (band === 'low') {
-        if (!isGeneric && !/운영위원회|자치회 임원|지방자치|정책/.test(a)) return a;
-        return '우리 반 친구들과 가족';
+        if (/우리 반|짝꿍|담임|가족/.test(a) && !/전교생|학부모|지역|운영위원회|교장/.test(a)) return a;
+        return '우리 반 친구들과 담임 선생님';
       }
       if (band === 'mid') {
-        if (!isGeneric && !/운영위원회/.test(a)) return a;
-        return '우리 학교 친구들과 가족';
+        if (/전교생|교장|학교 친구|우리 학교/.test(a)) return a;
+        if (/운영위원회|자치회 임원/.test(a)) return '교장 선생님과 전교생 친구들';
+        return a && !/짝꿍|담임 선생님$/.test(a) ? a : '교장 선생님과 전교생 친구들';
       }
-      if (!isGeneric) return a;
-      return '우리 학교 학생자치회와 지역사회 구성원';
+      if (/운영위원회|자치회|학부모|지역사회|주민|전문가|심사/.test(a)) return a;
+      return '학생자치회 임원 및 학교 운영위원회';
     }
     function bandRole(raw) {
       const band = gradeBandInfo().band;
       const r = String(raw || '').trim();
-      const isGeneric = !r || /^(학생 탐구자|탐구자|학생)$/.test(r);
       if (band === 'low') {
-        if (isGeneric || /위원|자치회|컨설턴트|운영/.test(r)) return '우리 반 탐구 지킴이';
+        if (!r || /위원|자치회|전문가|컨설턴트|운영/.test(r)) return '우리 반 탐구 지킴이';
         return r;
       }
       if (band === 'mid') {
-        if (isGeneric || /운영위원회/.test(r)) return '우리 학교 어린이 탐구자';
+        if (!r || /위원|자치회|운영위원회/.test(r)) return '우리 학교 어린이 탐구 지킴이';
         return r;
       }
-      if (isGeneric) return '학생 탐구 기획자';
+      if (!r || /지킴이|짝꿍/.test(r)) return '학생자치회 탐구 위원';
       return r;
     }
     function normalizeOtherEval(text) {
@@ -1803,7 +1699,6 @@
       }
       return t.replace(/다$/, '는가?');
     }
-    const FIXED_RUBRIC_AREAS = ['지식·이해', '과정·기능', '가치·태도'];
     function normalizeRubricSentence(text) {
       let t = String(text || '').trim();
       if (!t) return t;
@@ -1811,7 +1706,7 @@
       t = t.replace(/^\s*\[[^\]]*\]\s*/, '');
       t = t.replace(/\([^)]*\)/g, ' ').replace(/\[[^\]]*\]/g, ' ').replace(/（[^）]*）/g, ' ');
       t = t.replace(/^(지식·이해|과정·기능|가치·태도|개념 이해|문제 해결|표현과 전달|의사소통)\s*(?:—|–|-|:|：)\s*/, '');
-      // 수치적 표현 제거, 질적 성취 수준만 남긴다
+      // v38: 수치적 표현 제거, 질적 성취 수준만 남긴다
       t = t.replace(/사례\s*\d+\s*가지\s*(이상|이하)?(을|를)?\s*근거로/g, '사례를 근거로')
            .replace(/\d+\s*가지\s*(이상|이하)?\s*의\s*/g, ' ')
            .replace(/\d+\s*가지\s*(이상|이하)?(을|를|이|가)?\s*/g, ' ')
@@ -1823,29 +1718,34 @@
       t = t.replace(/사례\s*\d+\s*가지\s*(이상|이하)?(을|를)?\s*근거로/g, '사례를 근거로').replace(/\d+\s*가지\s*(이상|이하)?(을|를|이|가)?\s*/g, ' ').replace(/\s+/g, ' ').trim();
       t = t.replace(/[.。\s]+$/, '');
       if (!t) return t;
-      // v46: 공식 루브릭 자연스러운 서술 종결(~할 수 있다 / ~어려움이 있다 / ~도움이 필요하다 / ~태도를 보인다 / ~태도가 부족하다 등) 보존
-      if (/(?:수 있다|어려움이 있다|도움이 필요하다|보완이 필요하다|필요하다|부족하다|태도를 보인다|보인다|한다|기른다|이해한다|드러낸다)$/.test(t)) return t + '.';
+      if (/수 있다$/.test(t)) return t + '.';
       const endings = [
-        [/어려워함$/, '어려움이 있다'],
-        [/어려움이 있음$/, '어려움이 있다'],
-        [/도움이 필요함$/, '도움이 필요하다'],
-        [/보완이 필요함$/, '보완이 필요하다'],
-        [/부족함$/, '부족하다'],
-        [/미흡함$/, '부족하다'],
-        [/태도를 보임$/, '태도를 보인다'],
-        [/보임$/, '보인다'],
+        [/읽기만 함$/, '읽으며 발표할 수 있다'], [/읽음$/, '읽으며 발표할 수 있다'],
+        [/하지 못함$/, '하지 못하고 교사의 안내를 받아 시도할 수 있다'],
+        [/못함$/, '못하고 교사의 안내를 받아 시도할 수 있다'],
+        [/어려워함$/, '어려움을 겪으며 교사의 안내를 받아 시도할 수 있다'],
+        [/어려움이 있다$/, '어려움을 겪으며 교사의 안내를 받아 시도할 수 있다'],
+        [/도움이 필요함$/, '도움을 받아 시도할 수 있다'], [/도움이 필요하다$/, '도움을 받아 시도할 수 있다'],
+        [/보완이 필요함$/, '기본적인 모습을 보일 수 있다'], [/보완이 필요하다$/, '기본적인 모습을 보일 수 있다'],
+        [/조금 부족함$/, '부분적으로 설명할 수 있다'], [/부족함$/, '부분적으로 설명할 수 있다'],
+        [/부족하다$/, '부분적으로 설명할 수 있다'],
+        [/단편적함$/, '부분적으로 설명할 수 있다'], [/단편적이다$/, '부분적으로 설명할 수 있다'],
+        [/막연함$/, '막연하게 제시할 수 있다'], [/막연하다$/, '막연하게 제시할 수 있다'],
+        [/필요함$/, '필요할 수 있다'], [/필요하다$/, '필요할 수 있다'],
         [/설명함$/, '설명할 수 있다'], [/제시함$/, '제시할 수 있다'], [/정함$/, '정할 수 있다'],
         [/기록함$/, '기록할 수 있다'], [/표현함$/, '표현할 수 있다'], [/발표함$/, '발표할 수 있다'],
         [/완성함$/, '완성할 수 있다'], [/전달함$/, '전달할 수 있다'], [/말함$/, '말할 수 있다'],
-        [/공유함$/, '공유할 수 있다'], [/제안함$/, '제안할 수 있다'],
         [/담아 표현함$/, '담아 표현할 수 있다'], [/담음$/, '담을 수 있다'], [/적음$/, '적을 수 있다'],
         [/만듦$/, '만들 수 있다'], [/나눔$/, '나눌 수 있다'], [/기름$/, '기를 수 있다'],
+        [/보임$/, '보일 수 있다'], [/드러남$/, '드러낼 수 있다'], [/이어짐$/, '이어질 수 있다'],
         [/고려함$/, '고려할 수 있다'], [/분석함$/, '분석할 수 있다'], [/이해함$/, '이해할 수 있다'],
         [/실천함$/, '실천할 수 있다'], [/참여함$/, '참여할 수 있다'], [/시도함$/, '시도할 수 있다'],
-        [/하기$/, '할 수 있다'], [/함$/, '할 수 있다'], [/음$/, '을 수 있다']
+        [/하기$/, '할 수 있다'], [/한다$/, '할 수 있다'], [/이다$/, '일 수 있다'],
+        [/있다$/, '있을 수 있다'], [/없다$/, '없을 수 있다'], [/된다$/, '될 수 있다'],
+        [/함$/, '할 수 있다'], [/음$/, '을 수 있다'], [/다$/, ' 수 있다']
       ];
       for (const [re, to] of endings) { if (re.test(t)) { t = t.replace(re, to); break; } }
-      if (!/다$/.test(t)) t = t + '할 수 있다';
+      if (!/할 수 있다$/.test(t) && !/수 있다$/.test(t)) t = t + '할 수 있다';
       return t + '.';
     }
     function bandRubricRows() {
@@ -1855,83 +1755,57 @@
       const topicShort = topic.split(':')[0].trim();
       const concept = ctx.concept || topicShort;
       const output = ctx.output && ctx.output !== '프로젝트 산출물' ? ctx.output : '탐구 결과물';
-      const outRo = `'${output}'${josa(output, '으로/로').slice(output.length)}`;
-      const outEul = `'${output}'${josa(output, '을/를').slice(output.length)}`;
       const audience = bandAudience(ctx.audience);
       const role = bandRole(ctx.role);
       const lenses = (ctx.lenses && ctx.lenses.length ? ctx.lenses.join('·') : '연결·책임');
-      const nature = topicNature(topic, output);
       let rows;
       if (info.band === 'low') {
         rows = [
-          { area: '지식·이해',
-            question: `${concept}의 특징과 우리 생활과의 관계를 이해한다.`,
-            excellent: `${concept}의 특징을 정확하게 말하고, 우리 생활과의 관계를 구체적인 사례와 함께 설명할 수 있다.`,
-            good: `${concept}의 특징을 말하고, 우리 생활과의 관계를 대체로 설명할 수 있다.`,
-            developing: `${concept}의 특징에 대한 설명이 부족하고, 우리 생활과의 관계를 설명하는 데 어려움이 있다.` },
-          { area: '과정·기능',
-            question: nature === 'creative'
-              ? `${josa(concept,'을/를')} 살펴보고 생각과 느낌을 ${outRo} 효과적으로 표현하고 공유한다.`
-              : `${josa(concept,'을/를')} 관찰·조사하고 정리한 내용을 ${outRo} 효과적으로 표현하고 공유한다.`,
-            excellent: nature === 'creative'
-              ? `${josa(concept,'을/를')} 주도적으로 살펴보고, 자신의 생각과 느낌이 잘 드러나도록 ${outRo} 표현하여 ${audience}에게 자신 있게 공유할 수 있다.`
-              : `${josa(concept,'을/를')} 주도적으로 관찰·조사하고, 정리한 내용이 잘 드러나도록 ${outRo} 효과적으로 표현하여 ${audience}에게 공유할 수 있다.`,
-            good: `${josa(concept,'을/를')} 관찰·조사하고, 정리한 내용을 활용하여 ${outRo} 자신의 생각을 표현하고 공유할 수 있다.`,
-            developing: `${josa(concept,'을/를')} 관찰·조사하거나 ${outRo} 표현하고 공유하는 데 도움이 필요하다.` },
-          { area: '가치·태도',
-            question: `${concept}의 소중함과 가치를 알고 우리 생활 속에서 바르게 실천하려는 태도를 기른다.`,
-            excellent: `${concept}의 가치를 이해하고, 우리 반에서 지킬 약속을 적극적으로 실천하며 친구들에게도 실천을 제안할 수 있다.`,
-            good: `${concept}의 가치를 알고, 생활 속에서 바르게 실천하려는 태도를 보인다.`,
-            developing: `${concept}의 가치를 이해하고 생활 속에서 실천하려는 태도가 부족하다.` }
+          { area: '개념 이해', question: `${concept}이(가) 우리 생활과 어떻게 연결되는지 알고 있다.`,
+            excellent: `${josa(concept,'와/과')} 우리 생활의 관계를 자신의 말로 정확하게 설명할 수 있다.`,
+            good: `${concept}을(를) 소중히 대해야 한다는 것을 알며 그 이유를 간단하게 말할 수 있다.`,
+            developing: `교사의 안내를 받아 ${josa(concept,'와/과')} 우리 생활의 관계를 찾아 말할 수 있다.` },
+          { area: '문제 해결', question: `우리 반에서 바로 지킬 수 있는 실천 약속을 잘 정한다.`,
+            excellent: `교실에서 매일 지킬 수 있는 구체적이고 다양한 약속을 정할 수 있다.`,
+            good: `교실에서 지킬 수 있는 단순하고 기본적인 약속을 정할 수 있다.`,
+            developing: `친구나 교사의 도움을 받아 교실에서 지킬 수 있는 약속을 따라 기록할 수 있다.` },
+          { area: '표현과 전달', question: `'${output}'을(를) 보기 좋게 꾸미고 짝꿍에게 잘 설명한다.`,
+            excellent: `${role}로서 그림과 글씨를 정성껏 꾸미고 짝꿍에게 또박또박 자신 있게 설명할 수 있다.`,
+            good: `'${output}'을(를) 완성하고 짝꿍에게 자신의 약속을 간단히 전달할 수 있다.`,
+            developing: `'${output}'의 일부를 완성하고 짧은 단어로 짝꿍에게 말할 수 있다.` }
         ];
       } else if (info.band === 'mid') {
         rows = [
-          { area: '지식·이해',
-            question: `${concept}의 특징과 원리 및 ${josa(concept,'과/와')} 우리 생활의 상호작용을 이해한다.`,
-            excellent: `${concept}의 특징과 원리를 정확하게 설명하고, 우리 생활과의 상호작용을 구체적인 사례와 함께 설명할 수 있다.`,
-            good: `${concept}의 특징을 설명하고, 우리 생활과의 관계를 대체로 설명할 수 있다.`,
-            developing: `${concept}의 특징에 대한 설명이 부족하고, 우리 생활과의 관계를 설명하는 데 어려움이 있다.` },
-          { area: '과정·기능',
-            question: nature === 'creative'
-              ? `${josa(concept,'을/를')} 탐구·감상하고 표현 요소를 비교·분석하여 ${outRo} 효과적으로 표현하고 공유한다.`
-              : nature === 'experiment'
-              ? `${josa(concept,'을/를')} 관찰·실험하고 자료를 비교·분석하여 탐구 결과를 ${outRo} 효과적으로 표현하고 공유한다.`
-              : `${josa(concept,'을/를')} 관찰·조사하고 자료를 비교·분석하여 탐구 결과를 ${outRo} 효과적으로 표현하고 공유한다.`,
-            excellent: nature === 'creative'
-              ? `${josa(concept,'을/를')} 주도적으로 탐구하고, 비교·분석한 표현 특징이 드러나도록 ${outEul} 완성해 ${audience}에게 효과적으로 공유할 수 있다.`
-              : `${josa(concept,'을/를')} 주도적으로 관찰·조사하고, 수집한 자료를 비교·분석하여 근거가 드러나도록 ${outRo} 효과적으로 표현하고 공유할 수 있다.`,
-            good: `${josa(concept,'을/를')} 관찰·조사하고, 수집한 자료를 활용하여 ${outRo} 자신의 생각을 표현하고 공유할 수 있다.`,
-            developing: `${josa(concept,'을/를')} 관찰·조사하거나 자료를 활용하여 ${outRo} 표현하고 공유하는 데 도움이 필요하다.` },
-          { area: '가치·태도',
-            question: `${concept}의 가치를 알고 공동체 속에서 책임 있게 실천하고 존중하려는 태도를 기른다.`,
-            excellent: `${concept}의 가치를 깊이 이해하고, 공동체를 위한 실천 방안을 적극적으로 실천하며 ${audience}에게도 실천을 제안할 수 있다.`,
-            good: `${concept}의 가치를 알고, 공동체 속에서 책임 있게 실천하려는 태도를 보인다.`,
-            developing: `${concept}의 필요성을 이해하고 생활 속에서 실천하려는 태도가 부족하다.` }
+          { area: '개념 이해', question: `${concept}이(가) 자연과 우리 생활에 어떤 영향을 주는지 이해하고 있다.`,
+            excellent: `${concept}이(가) 자연과 우리 생활에 미치는 영향을 구체적인 이유와 사례를 들어 정확하게 설명할 수 있다.`,
+            good: `${concept}의 영향을 이해하고 그 영향을 부분적으로 설명할 수 있다.`,
+            developing: `${concept}에 대한 기본적인 사실만 간단히 말할 수 있다.` },
+          { area: '문제 해결', question: `우리 학교 친구들이 실제로 실천할 수 있는 좋은 해결 방법을 제시한다.`,
+            excellent: `우리 학교 상황에 맞고 친구들이 매일 쉽게 실천할 수 있는 구체적이고 창의적인 방법을 다양하게 제시할 수 있다.`,
+            good: `학교에서 실천할 수 있는 알맞은 방법을 제시할 수 있다.`,
+            developing: `일반적이고 막연한 실천 방법만 제시할 수 있다.` },
+          { area: '표현과 전달', question: `${role}로서 ${audience}이(가) 잘 이해할 수 있게 '${output}'을(를) 만들고 발표한다.`,
+            excellent: `${role}답게 자신감 있는 목소리로 발표하며 눈길을 끄는 그림과 핵심 문구를 '${output}'에 잘 담아 표현할 수 있다.`,
+            good: `주제에 맞는 '${output}'을(를) 만들고 준비한 내용을 친구들 앞에서 발표할 수 있다.`,
+            developing: `'${output}'에 기본적인 글이나 그림을 표현하고 적힌 내용을 그대로 읽으며 발표할 수 있다.` }
         ];
       } else {
         rows = [
-          { area: '지식·이해',
-            question: `${concept}의 핵심 개념과 원리 및 ${lenses} 관점에서의 상호 관계를 이해한다.`,
-            excellent: `${concept}의 핵심 개념과 원리를 정확하게 설명하고, ${lenses} 관점에서의 인과·상호 관계를 구체적인 사례와 함께 논리적으로 설명할 수 있다.`,
-            good: `${concept}의 핵심 개념을 설명하고, 우리 삶과의 상호 관계를 대체로 설명할 수 있다.`,
-            developing: `${concept}의 핵심 개념에 대한 설명이 부족하고, 상호 관계를 설명하는 데 어려움이 있다.` },
-          { area: '과정·기능',
-            question: nature === 'creative'
-              ? `${josa(concept,'을/를')} 다각도로 탐구하고 자료를 비교·분석하여 ${outRo} 설득력 있게 표현하고 공유한다.`
-              : nature === 'experiment'
-              ? `${josa(concept,'을/를')} 체계적으로 관찰·검증하고 객관적 자료를 비교·분석하여 ${outRo} 효과적으로 표현하고 공유한다.`
-              : `${josa(concept,'을/를')} 조사하고 객관적 자료를 비교·분석하여 해결 방안을 ${outRo} 효과적으로 표현하고 공유한다.`,
-            excellent: `${role}로서 주도적으로 자료를 조사·수집하고, 객관적 근거를 비교·분석하여 핵심 주장이 드러나도록 ${outRo} 효과적으로 표현하고 ${audience}과(와) 공유할 수 있다.`,
-            good: `자료를 조사·수집하고, 이를 활용하여 ${outRo} 자신의 생각과 근거를 표현하고 공유할 수 있다.`,
-            developing: `자료를 조사·수집하거나 근거를 활용하여 ${outRo} 표현하고 공유하는 데 도움이 필요하다.` },
-          { area: '가치·태도',
-            question: `${concept}의 사회적 가치를 알고 공동체의 발전을 위해 책임 있게 참여하고 실천하려는 태도를 기른다.`,
-            excellent: `${concept}의 가치를 깊이 이해하고, 공동체 개선을 위한 방안을 적극적으로 실천하며 ${audience}에게도 참여와 실천을 제안할 수 있다.`,
-            good: `${concept}의 가치를 알고, 공동체 속에서 책임 있게 참여하고 실천하려는 태도를 보인다.`,
-            developing: `${concept}의 필요성을 이해하고 공동체 속에서 실천하려는 태도가 부족하다.` }
+          { area: '개념 이해', question: `${josa(concept,'와/과')} 우리 삶의 상호의존성을 파악하고 지속가능성의 관점에서 문제를 분석한다.`,
+            excellent: `${josa(concept,'이/가')} 생태계와 학교 공동체에 미치는 영향을 인과관계에 따라 논리적으로 분석하고 지속가능한 운영의 필요성을 명확히 설명할 수 있다.`,
+            good: `${concept} 문제의 심각성과 지속가능성의 필요성을 이해하고 관계를 부분적으로 설명할 수 있다.`,
+            developing: `${concept}에 대한 일반적인 사실을 나열하고 문제 상황을 간단히 말할 수 있다.` },
+          { area: '문제 해결', question: `학교의 특성을 반영하여 실현 가능하고 체계적인 해결 방안을 제시한다.`,
+            excellent: `실현 가능한 구체적 대안을 제시하고 실행 시 예상되는 어려움과 보완책까지 함께 제안할 수 있다.`,
+            good: `학교에 적용할 수 있는 타당한 대안을 제시하고 기본적인 실행 방법을 설명할 수 있다.`,
+            developing: `학교의 구체적인 조건을 고려하지 않은 일반적인 해결 방안만 제시할 수 있다.` },
+          { area: '의사소통', question: `${role}로서 객관적 근거를 들어 ${audience}을(를) 설득력 있게 표현한다.`,
+            excellent: `설문조사 그래프 등 객관적 자료를 효과적으로 활용하며 ${audience}을(를) 설득할 수 있는 예의 바르고 논리적인 태도로 발표할 수 있다.`,
+            good: `맡은 역할과 청중을 고려해 발표 자료를 구성하고 자신의 주장을 논리적으로 전달할 수 있다.`,
+            developing: `개인적인 생각을 중심으로 발표 자료를 만들고 화면의 글을 읽으며 내용을 전달할 수 있다.` }
         ];
       }
-      return rows.map((r, i) => { const desc = normalizeEvalDescription(polishSentence(r.question, topic)); return { ...r, area: FIXED_RUBRIC_AREAS[i], description: desc, question: desc, criteria: desc, stdQuestion: evalDescriptionToQuestion(desc),
+      return rows.map(r => { const desc = normalizeEvalDescription(polishSentence(r.question, topic)); return { ...r, description: desc, question: desc, criteria: desc, stdQuestion: evalDescriptionToQuestion(desc),
         excellent: normalizeRubricSentence(polishSentence(r.excellent, topic)),
         good: normalizeRubricSentence(polishSentence(r.good, topic)),
         developing: normalizeRubricSentence(polishSentence(r.developing, topic)),
@@ -1951,8 +1825,7 @@
         const description = desc0 && desc0.length >= 6 ? desc0 : br.description;
         const rawStd = String(r.stdQuestion || '').trim();
         const stdQuestion = /\?$/.test(rawStd) ? evalDescriptionToQuestion(rawStd) : evalDescriptionToQuestion(description);
-        // v46: 공식 양식 고정 영역(지식·이해 / 과정·기능 / 가치·태도)은 절대 변경하지 않는다
-        const area = FIXED_RUBRIC_AREAS[i];
+        const area = ['개념 이해','문제 해결','표현과 전달','의사소통'].includes(r.area) ? r.area : br.area;
         return { area, description, question: description, criteria: description, stdQuestion,
           excellent: pick(r.excellent, br.excellent),
           good: pick(r.good, br.good),
@@ -1973,10 +1846,10 @@
       }
       const coreRaw = state.step1.coreSubject || (state.step1.curriculum && state.step1.curriculum.coreSubject) || subs[0];
       const core = subs.includes(coreRaw) ? coreRaw : subs[0];
-      const coreH = subs.length === 1 ? 30 : (subs.length >= 4 ? 14 : Math.max(12, Math.ceil(30 / subs.length) + 4));
+      const coreH = subs.length >= 4 ? 14 : Math.max(12, Math.ceil(30 / subs.length) + 4);
       const others = subs.filter(su => su !== core);
       const hours = {}; hours[core] = coreH;
-      // 1교과 30, 4교과 14+6+5+5, 5교과 14+4+4+4+4, 6교과 14+4+3+3+3+3으로 핵심교과 최다·합계 30 유지
+      // 4교과 14+6+5+5, 5교과 14+4+4+4+4, 6교과 14+4+3+3+3+3으로 핵심교과 최다·합계 30 유지
       let rest = 30 - coreH;
       others.forEach((su, i) => {
         const left = others.length - i;
@@ -2037,49 +1910,15 @@
       });
       return result;
     }
-    function curriculumQuestionsList(cur, lenses) {
-      if (!cur) return [];
-      const ls = (lenses && lenses.length) ? lenses : (Array.isArray(cur.lenses) && cur.lenses.length ? cur.lenses : ['연결', '변화']);
-      const clean = q => String(q || '').replace(/^\s*(?:\([FCDfcd]\)|\[[FCDfcd]\]|[FCDfcd]\s*[:：])\s*/, '').trim();
-      if (Array.isArray(cur.lensQuestions) && cur.lensQuestions.length >= ls.length && cur.lensQuestions.slice(0, ls.length).every(q => clean(q).length > 8)) {
-        return cur.lensQuestions.slice(0, ls.length).map(clean);
-      }
-      const rawQ = cur.questions;
-      if (rawQ && typeof rawQ === 'object' && !Array.isArray(rawQ)) {
-        const ordered = [rawQ.F, rawQ.C, rawQ.D].map(clean).filter(q => q.length > 8);
-        if (ls.length === 2 && ordered.length >= 3) return [ordered[1], ordered[2]];
-        if (ordered.length >= ls.length) return ordered.slice(0, ls.length);
-      }
-      if (Array.isArray(rawQ)) {
-        const arr = rawQ.map(clean).filter(q => q.length > 8);
-        if (arr.length >= ls.length) return arr.slice(0, ls.length);
-      }
-      return [];
-    }
     function phaseInquiryQuestions() {
       const enr = state.step1.curriculum || {};
-      const topic = state.step1.topic || '';
-      const concept = (typeof lensConceptFor === 'function') ? lensConceptFor(topic) : '탐구 대상';
-      // v45 SSOT: 2단계에서 확정·수정한 질문을 최우선으로 사용
-      let qs = (state.step2 && state.step2.generated && Array.isArray(state.step2.questions))
-        ? state.step2.questions.map(q => String(q || '').trim()).filter(Boolean)
-        : [];
-      if (!qs.length) {
-        try {
-          const curQs = curriculumQuestionsList(enr, currentLenses());
-          qs = lensQuestionsFor(currentLenses(), topic, curQs.length ? curQs : enr.lensQuestions) || [];
-        } catch (e) { qs = []; }
-      }
+      let qs = [];
+      try { qs = lensQuestionsFor(currentLenses(), state.step1.topic, enr.lensQuestions) || []; } catch (e) { qs = []; }
       qs = qs.filter(Boolean);
+      if (!qs.length) qs = (state.step2.questions || []).filter(Boolean);
       if (!qs.length) qs = ['탐구질문을 정한다.'];
-      // 2개 질문일 때 3차 탐구는 단순 복제 대신 논쟁적·실천적 확장 질문으로 심화
-      let q3 = qs[2];
-      if (!q3) {
-        const debQ = enr.questions && !Array.isArray(enr.questions) && enr.questions.D ? String(enr.questions.D).trim() : '';
-        if (debQ && !qs.includes(debQ)) q3 = debQ;
-        else q3 = polishSentence(`${josa(concept, '을/를')} 바탕으로 한 우리의 선택과 실천은 공동체에 어떤 변화를 이끌어낼까?`, topic);
-      }
-      return [qs[0], qs[1] || qs[0], q3];
+      // 탐구하고 공유하고 1·2·3차 구간마다 질문 1개. 렌즈 2개면 3차는 두 번째 질문을 심화한다.
+      return [qs[0], qs[1] || qs[0], qs[2] || qs[1] || qs[0]];
     }
 
     function normalizeEvalQuestion(text) {
@@ -2092,11 +1931,10 @@
     }
     const DESIGN_PRINCIPLES = `대구미래학교 수석교사·개념기반 탐구학습 교육과정 전문가 관점에서 설계하세요.
 [핵심 아이디어] 주어는 하나만 세우고 두 주어를 나란히 세우지 마세요. 탐구 후 새 상황에 전이 가능한 보편 원리를 현재시제 한 문장으로 진술하세요. 공식은 [개념 A]+[관계를 드러내는 강력한 동사: 유발한다/반영한다/촉진한다/자극한다/이끌어낸다/경계 짓는다/드러낸다]+[개념 B]입니다. 개념 2개 이상을 관계로 엮고, 약한 동사(~이다/~있다/영향을 미친다), 고유명사·특정 시공간·특정 소재, 당위 표현(~해야 한다), 활동 설명문을 금지합니다.
-[개념적 렌즈·탐구질문] 형태/기능/원인/변화/연결/관점/책임 중 주제에 맞는 2~3개만 고르세요. 탐구질문 개수는 선택 렌즈 개수와 같고, 각 질문은 해당 렌즈의 핵심 질문(형태=어떤 모습인가, 기능=어떻게 작동하는가, 원인=왜 그런 현상이 나타나는가, 변화=어떻게 변하고 있는가, 연결=어떻게 연결되어 있는가, 관점=어떤 다양한 시각이 있는가, 책임=우리의 책임은 무엇인가)을 주제 맥락으로 구체화하되 탐구 1→2→3차로 갈수록 사실적 탐색→개념적 관계→논쟁적 가치 판단·실천으로 깊어지게 설계하세요. 유형 표기((F)/(C)/(D))는 절대 넣지 마세요.
-[개념적 이해] 1차·2차·3차 개념적 이해는 각각 대응하는 탐구 질문에 대한 독립된 일반화 문장으로 진술하고, 핵심 아이디어 문장을 기계적으로 반복·복제하지 마세요.
-[GRASPS·평가] 수행과제는 짧은 과제명. 목표(G)는 수행 동사를 연결해 구체적으로 진술. 역할(R)은 구체적 탐구·실천 주체. 청중(A)은 교사가 아닌 진짜 청중(예: 우리 학교 학생, 가족, 지역 주민 등, '가족님'·'담임 선생님' 금지). 상황(S)은 주제 성격(탐구·창작·실험·실천)에 맞는 실제 배경과 필요성. 결과물(P)은 포함 요소와 표현 형태 명시. 준거(S)는 번호 매긴 질문형 3개.
-[평가 루브릭 — 고정 형식 절대 변경 금지] 평가 영역 3개는 반드시 2022 개정 교육과정 고정 형식인 '지식·이해', '과정·기능', '가치·태도'로만 작성하고, 수준 3단계는 반드시 '잘함', '보통', '노력요함'으로 작성하세요(개념 이해·문제 해결·표현과 전달·상·중·하로 임의 변경 금지). 각 영역의 평가요소(description)는 영역명 접두 없이 서술형 한 문장으로 쓰되, 지식·이해는 핵심 개념·특징·관계의 이해(~을 이해한다), 과정·기능은 관찰·조사·비교·분석·표현·공유 기능(~하여 ~을 효과적으로 표현하고 공유한다), 가치·태도는 소중함·가치 인식과 실천 태도(~의 가치를 알고 ~하려는 태도를 기른다) 형식에 맞추세요. 수준별 문장은 학년군 발달 단계를 반영하되 수치적 표현·괄호·수준 태그를 절대 넣지 말고, 잘함(~정확하게/주도적으로/적극적으로 ~할 수 있다), 보통(~대체로 ~할 수 있다 / ~태도를 보인다), 노력요함(~설명이 부족하고 ~하는 데 어려움이 있다 / ~하는 데 도움이 필요하다 / ~실천하려는 태도가 부족하다)처럼 공식 양식의 자연스러운 질적 문장으로 진술하세요. 기타 평가는 평가 방법명만 가운뎃점(·)으로 나열하세요.
-[구체성·교육과정] '산출물', '청중', '핵심 개념', '배운 원리' 같은 일반 단어 대신 실제 산출물·청중·개념을 넣으세요. 성취기준 원문과 교과서 대단원명은 지어내지 말고 주어진 확인 목록과 코드 후보만 제안하세요. 교과는 해당 학년 초등 교과 중 4~6개 범위에서 적합도 중심으로 구성하고 핵심교과가 최다 차시를 차지하게 하세요.`;
+[개념적 렌즈·탐구질문] 형태/기능/원인/변화/연결/관점/책임 중 주제에 맞는 2~3개만 고르세요. 탐구질문 개수는 선택 렌즈 개수와 같고, 각 질문은 해당 렌즈의 핵심 질문(형태=어떤 모습인가, 기능=어떻게 작동하는가, 원인=왜 그런 현상이 나타나는가, 변화=어떻게 변하고 있는가, 연결=어떻게 연결되어 있는가, 관점=어떤 다양한 시각이 있는가, 책임=우리의 책임은 무엇인가)을 주제 맥락으로 구체화하세요. 유형 표기는 절대 넣지 마세요. 개념적 이해는 핵심 아이디어 일반화에 도달하는 문장으로 연계하세요.
+[GRASPS·평가 예시 형식] 수석교사 멘토링 예시(우리 지역 생태계 보물찾기)의 형식을 따르세요. 수행과제는 짧은 과제명(예: 우리 지역 생태계 보물찾기). 목표(G)는 조사하고 알아보고 설명하는 자료를 제작하여 공유한다처럼 수행 동사를 연결해 구체적으로 진술. 역할(R)은 무엇을 조사하고 파악하여 설명하는지. 청중(A)은 우리 학교 학생, 가족, 지역 주민 등 구체 대상 나열(교사 아님). '가족님'처럼 어색한 존칭을 쓰지 말고 '가족'으로 쓰세요. 상황(S)은 배경 질문·필요성·제작물 소개를 서술. 결과물(P)은 포함 요소(사진·그림, 이름과 특징, 관계 등)와 표현 형태(포스터·영상 등 다양한 형태 선택)를 명시. 준거(S)는 번호 매긴 질문형 3개(…이해하고 있는가? / …비교·분석하여 효과적으로 표현하고 공유할 수 있는가? / …태도를 지니고 있는가?). 일반적·모호한 문구를 금지합니다.
+[실행표 평가] 실행표 마지막 평가 칸에는 평가 방식이 아니라 이 프로젝트에서 평가하고자 하는 바를 수행과제·산출물·청중과 연동된 질문 형식으로 쓰세요. 예: 우리 지역의 생태계 보물들을 조사 정리하여 발표할 수 있는가? [학년군별 GRASPS·루브릭] 학년군 발달 단계에 맞추세요. 1~2학년군은 생활 속 실천 중심으로 핵심 개념·목표·역할·청중·상황·산출물을 우리 반과 짝꿍 수준으로 구체화하고, 3~4학년군은 학교 공동체와 인과관계 중심으로 전교생·캠페인 수준으로, 5~6학년군은 근거 기반 설득과 시스템 개선 중심으로 설문 자료·제안서·운영위원회 수준으로 구체화하세요. 평가 영역은 개념 이해, 문제 해결, 표현과 전달이며 5~6학년군은 표현과 전달 대신 의사소통으로 쓰세요. 영역마다 영역명을 앞에 붙이지 않은 서술형 평가 내용을 1개씩 쓰고, 물음표를 쓰지 말고 ~한다 또는 ~있다로 끝내세요. 준거(S)만 질문 형식을 유지하세요. 수준은 상·중·하 3단계로 쓰세요. 상은 구체적이고 다양하게 자신의 말로 정확하게 이유와 사례를 들어 인과관계에 따라 논리적으로 진술하고, 중은 기본적이고 부분적으로 간단히 전달하며, 하는 교사의 안내나 도움을 받아 짧은 단어로 막연하게 또는 그대로 읽으며 진술합니다. 수준별 기술어는 모두 ~할 수 있다로 끝내고 수치적 표현을 절대 넣지 않으며 질적인 성취 수준이 드러나게 쓰고, 괄호와 괄호 안 문구와 수준 태그를 절대 넣지 마세요. 기타 평가는 문장이 아니라 평가 방법만 나열하세요. 예: 관찰평가 · 자기평가 · 동료평가 · 포트폴리오 평가. 방법명 뒤에 설명을 붙이지 마세요.
+[구체성] 루브릭·GRASPS·개념적 이해에 '산출물', '청중', '핵심 개념', '배운 원리' 같은 일반 단어를 그대로 남기지 말고 실제 산출물 이름, 실제 청중, 주제 개념을 넣어 진술하세요. 개념적 이해는 핵심 아이디어 일반화와 같은 결로, 렌즈의 눈으로 사례를 비교해 도달하는 문장으로 쓰세요. 청중 표기는 하나로 통일하세요(예: 유치원 동생들). 차시 제목에 차시 번호를 넣지 마세요. 같은 꼬리 문구를 차시마다 반복하지 마세요. [학년 수준] 1~2학년이면 학부모 설명·공공 통계·뉴스 팩트체크·찬반 토론·공론장·캠페인을 금지하고 관찰·놀이·이야기 나누기·가족에게 소개 수준으로 설계하세요. 제목이 질문으로 끝나면 조사를 직접 붙이지 말고 '…라는 질문'으로 연결하고, '모으기하기' 같은 하기 중복과 '실천하려는 태도를 실천하여' 같은 같은 말 반복을 금지합니다.\n[교과서 단원명] 단원명은 프롬프트에 주어진 확인된 대단원명만 인용하고 새 단원명을 지어내지 마세요. 학년용 교과는 학기 구분이 없으니 특정 학기 단원이라고 단정하지 마세요. [교과·성취기준] 교과는 초등 교과만으로 4~6개 범위에서 주제·산출물·탐구 과정과의 적합도를 판단해 구성하세요. 어울리는 교과가 많으면 5~6개까지 넓히되, 관련 없는 교과를 억지로 넣어 6개를 채우지 마세요. 핵심교과가 가장 많은 차시를 차지하게 하세요. 성취기준 원문은 지어내지 말고 코드 후보만 제안하세요. 앱이 DB에 실제 있는 코드만 채택해 원문을 연결합니다. 과목을 넣으면 그 과목 성취기준이 최소 1개 있어야 합니다(창의적 체험활동 제외).`;
     function resetDownstreamDesign() {
       const init = getInitialState();
       state.step2 = init.step2;
@@ -2107,18 +1945,17 @@
       state.currentStep = 1; state.maxStepReached = 1;
     }
     function projectContext() {
-      const enr = (state && state.step1 && state.step1.curriculum) || {};
+      const enr = state.step1.curriculum || {};
       const g = enr.grasps || {};
-      const step2Core = (state && state.step2 && state.step2.generated && state.step2.coreIdea) ? state.step2.coreIdea.trim() : '';
       return {
-        topic: (state && state.step1 && state.step1.topic) || '',
+        topic: state.step1.topic || '',
         output: getOutputLabel(),
         role: g.role || '학생 탐구자',
-        audience: polishSentence(bandAudience(g.audience || ''), (state && state.step1 && state.step1.topic) || ''),
+        audience: polishSentence(g.audience || '학교 구성원', state.step1.topic),
         situation: g.situation || '',
-        coreIdea: step2Core || enr.coreIdea || (state && state.step2 && state.step2.coreIdea) || '',
+        coreIdea: enr.coreIdea || state.step2.coreIdea || '',
         lenses: currentLenses(),
-        concept: (typeof lensConceptFor === 'function') ? lensConceptFor((state && state.step1 && state.step1.topic) || '') : ''
+        concept: (typeof lensConceptFor === 'function') ? lensConceptFor(state.step1.topic) : ''
       };
     }
 const KEYWORD_TERMS = {
@@ -3372,46 +3209,24 @@ ${standardsText}
 - 학생 수준 및 유의사항: ${state.step1.notes || '없음'}
 - 이번 추천 스타일(이전 안과 확연히 다르게 구성): ${vInfo.badge} (${vInfo.style})
 - 주제 성격에 맞지 않는 현장 답사·당사자 인터뷰·문제 해결 틀을 억지로 넣지 마세요. 창작·표현 주제는 감상·창작·전시로, 실험·관찰 주제는 관찰·실험·증거로 구성하세요.
-- 선택 렌즈: ${(state.step1.lenses || []).join(', ') || '자동 추천'} (탐구질문 개수는 선택 렌즈 개수와 같게, 렌즈마다 하나씩. 1→2→3차로 갈수록 사실적 탐색→개념적 관계→논쟁적 판단으로 심화)
-- 개념적 이해 3개(concepts)는 각 탐구 구간에서 도달할 서로 다른 일반화 문장으로 진술하고, coreIdea를 기계적으로 반복하지 마세요.
+- 선택 렌즈: ${(state.step1.lenses || []).join(', ') || '자동 추천'} (탐구질문 개수는 선택 렌즈 개수와 같게, 렌즈마다 하나씩)
 - GRASPS 수행과제는 일반화를 새 맥락에서 증명하는 무대로, 청중은 교사가 아닌 진짜 청중으로 구체화하세요.
 
 반드시 다음 JSON 스키마를 따르세요:
 {
-  "coreIdea": "핵심 아이디어 일반화 1문장: [개념 A]+[강력한 동사: 유발한다/반영한다/촉진한다/자극한다/이끌어낸다/경계 짓는다/드러낸다]+[개념 B]. 고유명사·특정 시공간·당위 표현(~해야 한다) 금지, 현재시제, 전이 가능한 보편 원리",
+  "coreIdea": "핵심 아이디어 일반화 1문장: [개념 A]+[강력한 동사: 유발한다/반영한다/촉진한다/자극한다/이끌어낸다/경계 짓는다]+[개념 B]. 고유명사·특정 시공간·당위 표현(~해야 한다) 금지, 현재시제, 전이 가능한 보편 원리",
   "standards": "연계 성취기준 방향(2~3문장)",
   "questions": ["렌즈1에 맞춘 탐구질문", "렌즈2에 맞춘 탐구질문", "렌즈3에 맞춘 탐구질문(렌즈가 2개면 2개만)"],
-  "concepts": ["탐구 1차 개념적 이해 일반화 1문장", "탐구 2차 개념적 이해 일반화 1문장", "탐구 3차 개념적 이해 일반화 1문장"],
-  "grasps": {
-    "task": "짧은 수행과제명",
-    "goal": "수행 동사를 연결한 구체적 목표 1문장",
-    "role": "구체적 역할",
-    "audience": "교사가 아닌 진짜 청중",
-    "situation": "주제 성격에 맞는 배경과 필요성 1~2문장",
-    "product": "포함 요소와 표현 형태가 드러난 결과물 설명"
-  },
   "phaseGoals": ["1. 읽고 목표", "2. 탐구하고 공유하고 1차 목표", "3. 탐구하고 공유하고 2차 목표", "4. 탐구하고 공유하고 3차 목표", "5. 공유하고 적용하고 목표"],
   "phaseSharePoints": ["1. 읽고 공유 포인트", "2. 탐구하고 공유하고 1차 공유 포인트", "3. 탐구하고 공유하고 2차 공유 포인트", "4. 탐구하고 공유하고 3차 공유 포인트", "5. 공유하고 적용하고 공유 포인트"]
 }`;
         const aiRes = await callGeminiJSON(prompt);
         if (aiRes && aiRes.coreIdea && Array.isArray(aiRes.phaseGoals) && aiRes.phaseGoals.length === 5) {
-          const cleanCore = polishSentence(aiRes.coreIdea, state.step1.topic);
-          const aiConcepts = Array.isArray(aiRes.concepts) ? aiRes.concepts : null;
           generated = {
             variant: nextVariant,
-            coreIdea: cleanCore,
+            coreIdea: aiRes.coreIdea,
             standards: aiRes.standards || '',
-            questions: (Array.isArray(aiRes.questions) && aiRes.questions.length === currentLenses().length) ? aiRes.questions.map(q => polishSentence(String(q).replace(/^\s*(?:\([A-Za-z]\)|\[[A-Za-z]\])\s*/, ''), state.step1.topic)) : lensQuestionsFor(currentLenses(), state.step1.topic, curriculumQuestionsList(state.step1.curriculum, currentLenses())),
-            concepts: buildPhaseConcepts(state.step1.topic, cleanCore, currentLenses(), aiConcepts),
-            grasps: (aiRes.grasps && aiRes.grasps.role && aiRes.grasps.audience) ? {
-              task: aiRes.grasps.task ? polishSentence(aiRes.grasps.task, state.step1.topic) : '',
-              goal: aiRes.grasps.goal ? polishSentence(aiRes.grasps.goal, state.step1.topic) : '',
-              role: polishSentence(aiRes.grasps.role, state.step1.topic),
-              audience: polishSentence(bandAudience(aiRes.grasps.audience), state.step1.topic),
-              situation: aiRes.grasps.situation ? polishSentence(aiRes.grasps.situation, state.step1.topic) : '',
-              product: aiRes.grasps.product ? polishSentence(aiRes.grasps.product, state.step1.topic) : '',
-              fromAi: true
-            } : null,
+            questions: (Array.isArray(aiRes.questions) && aiRes.questions.length === currentLenses().length) ? aiRes.questions.map(q => polishSentence(String(q).replace(/^\s*\([A-Za-z]\)\s*/, ''), state.step1.topic)) : lensQuestionsFor(currentLenses(), state.step1.topic, state.step1.curriculum && state.step1.curriculum.lensQuestions),
             phases: FIXED_PHASES.map((p, idx) => ({
               id: p.id,
               name: p.name,
@@ -3431,22 +3246,12 @@ ${standardsText}
         const ok = await confirmAiChanges('AI 핵심 설계 변경 확인', [
           { label: '핵심아이디어', before: state.step2.coreIdea, after: generated.coreIdea },
           { label: '탐구질문', before: (state.step2.questions || []).join('\n'), after: (generated.questions || []).join('\n') },
-          { label: '개념적 이해 1~3', before: (state.step2.concepts || []).join('\n'), after: (generated.concepts || []).join('\n') },
           { label: '구간 목표', before: state.step2.phases.map(p => p.goal).join('\n'), after: generated.phases.map(p => p.goal).join('\n') }
         ]);
         if (!ok) { isLoading = false; render(); showToast('AI 변경을 취소했어요. 기존 내용이 유지돼요.'); return; }
       }
 
       state.step2 = { ...state.step2, ...generated, generated: true };
-      if (generated.grasps) {
-        if (!state.step1.curriculum) state.step1.curriculum = {};
-        state.step1.curriculum.grasps = generated.grasps;
-      }
-      if (state.step1.curriculum) {
-        state.step1.curriculum.coreIdea = state.step2.coreIdea;
-        state.step1.curriculum.lensQuestions = [...(state.step2.questions || [])];
-        if (generated.concepts) state.step1.curriculum.concepts = [...generated.concepts];
-      }
       if (curriculumStandardsText()) state.step2.standards = curriculumStandardsText();
       if (isRefresh) clearFrameOverrides();
       state.currentStep = 2;
@@ -3470,37 +3275,31 @@ ${standardsText}
       const phase = state.step2.phases[phaseIdx];
       const hours = parseInt(phase.hours, 10) || FIXED_PHASES[phaseIdx].defaultHours;
       const prevShare = phaseIdx > 0 ? state.step2.phases[phaseIdx - 1].sharePoint : '';
-      const ctx = projectContext();
-      const targetConcept = (phaseIdx >= 1 && phaseIdx <= 3 && Array.isArray(state.step2.concepts) && state.step2.concepts[phaseIdx - 1])
-        ? state.step2.concepts[phaseIdx - 1] : ctx.coreIdea;
 
       let lessons = null;
       if (state.mode === 'gemini' && state.apiKey) {
-        const prompt = `당신은 대구미래학교 개념기반 탐구 수업 설계 수석교사입니다.
+        const prompt = `당신은 대구미래학교 학생 중심 탐구 수업 설계 전문가입니다.
 프로젝트 주제: ${state.step1.topic} (${state.step1.grade}, 교과: ${state.step1.subjects.join(', ')}, 산출물: ${getOutputLabel()}, 활동: ${state.step1.groupMode})
-프로젝트 핵심 아이디어(일반화): ${ctx.coreIdea || state.step2.coreIdea || ''}
-GRASPS 수행 맥락: 역할(${ctx.role}), 진짜 청중(${ctx.audience}), 최종 결과물(${getOutputLabel()})
 현재 구간: ${phase.name} (총 ${hours}차시)
-이 구간 탐구질문: ${(phaseIdx >= 1 && phaseIdx <= 3) ? phaseInquiryQuestions()[phaseIdx - 1] : '읽고·공유 구간이라 별도 탐구질문 없음'} (다른 탐구질문을 섞지 마세요)
-${(phaseIdx >= 1 && phaseIdx <= 3 && targetConcept) ? `이 구간 도달 개념적 이해: ${targetConcept}` : ''}
+이 구간 탐구질문은 하나만 배정됩니다: ${(phaseIdx >= 1 && phaseIdx <= 3) ? phaseInquiryQuestions()[phaseIdx - 1] : '읽고·공유 구간이라 별도 탐구질문 없음'}. 다른 탐구질문을 섞지 마세요.
 구간 목표: ${phase.goal}
 구간 핵심 공유 포인트: ${phase.sharePoint}
 이번 추천 스타일(이전 안과 다른 새로운 활동·발문 구성): ${vInfo.badge} (${vInfo.style})
-주제 성격에 맞지 않는 현장 답사·당사자 인터뷰·문제 해결 틀을 억지로 넣지 마세요. 학생이 탐구 활동과 발문을 통해 위 핵심 아이디어와 개념적 이해에 스스로 도달하도록 차시를 설계하세요.
+주제 성격에 맞지 않는 현장 답사·당사자 인터뷰·문제 해결 틀을 억지로 넣지 마세요.
 ${phaseIdx > 0 ? `이전 구간 공유·피드백 결과(반드시 첫 차시 출발점에 자연스럽게 연계): ${prevShare}` : ''}
 
 정확히 ${hours}개의 차시 객체를 담은 JSON 배열을 반환하세요:
 {
   "lessons": [
     {
-      "title": "차시 활동명(교사가 쓰는 자연스러운 말로. 차시 번호·딱딱한 명사 나열 금지, 예: 친구들 의견을 돌아보고 다음 탐구 정하기)",
+      "title": "차시 활동명(교사가 쓰는 자연스러운 말로. 딱딱한 명사 나열 금지, 예: 친구들 의견을 돌아보고 다음 탐구 정하기)",
       "intro": "도입 활동(1~2문장)",
       "dev": "전개 활동(2문장)",
       "close": "정리 활동(1문장)",
       "studentAct": "학생 주도 활동 핵심",
-      "subject": "연계 교과(${state.step1.subjects.join(', ')}) 중 이 차시 활동의 교과 하나",
+      "subject": "연계 교과 중 이 차시 활동의 교과 하나",
       "hours": 1,
-      "question": "교사 핵심 발문(따옴표 포함, 개념적 사고를 자극하는 질문)",
+      "question": "교사 핵심 발문(따옴표 포함)",
       "tools": "준비물 및 디지털 도구"
     }
   ]
@@ -3537,20 +3336,12 @@ ${phaseIdx > 0 ? `이전 구간 공유·피드백 결과(반드시 첫 차시 �
 
       let generated = null;
       if (state.mode === 'gemini' && state.apiKey) {
-        const ctx = projectContext();
         const prompt = `${DESIGN_PRINCIPLES}
-과정 중심 평가를 설계하세요.
-- 핵심 아이디어: ${ctx.coreIdea}
-- 수행과제 맥락: ${ctx.role}로서 ${ctx.audience}에게 '${getOutputLabel()}'을(를) 전한다
-- 주제: ${state.step1.topic} (${state.step1.grade}, 교과: ${state.step1.subjects.join(', ')}, 산출물: ${getOutputLabel()})
-- 이번 추천 스타일: ${vInfo.badge} (${vInfo.style})
+과정 중심 평가를 설계하세요. 수행과제 목표: ${(state.step1.curriculum && state.step1.curriculum.grasps) ? state.step1.curriculum.grasps.role + '로서 ' + state.step1.curriculum.grasps.audience + '에게 ' + getOutputLabel() + '을(를) 전한다' : getOutputLabel()}
+주제: ${state.step1.topic} (${state.step1.grade}, 교과: ${state.step1.subjects.join(', ')}, 산출물: ${getOutputLabel()})
+이번 추천 스타일: ${vInfo.badge} (${vInfo.style})
 주제 성격에 맞지 않는 현장 답사·당사자 인터뷰·문제 해결 틀을 억지로 넣지 마세요.
-다음 JSON 스키마로 매 공유 차시의 동료 피드백 질문·관찰 포인트, 실천 계획표, 루브릭, 기타 평가 방법을 한국어로 생성하세요.
-루브릭은 공식 양식의 고정 평가 영역 3개('지식·이해', '과정·기능', '가치·태도')를 절대 바꾸지 말고, 각 영역의 성격에 정확히 맞는 평가요소(description)와 3단계 수준(excellent=잘함, good=보통, developing=노력요함)을 학년군 발달 단계에 맞게 작성하세요.
-- 지식·이해: 핵심 개념·특징·상호작용 이해 / 잘함(정확하게 설명하고 구체적 사례와 함께 설명할 수 있다) · 보통(핵심 내용을 설명하고 관계를 대체로 설명할 수 있다) · 노력요함(설명이 부족하고 관계를 설명하는 데 어려움이 있다)
-- 과정·기능: 관찰·조사·비교·분석·표현·공유 수행 / 잘함(주도적으로 탐구하고 자료를 비교·분석하여 근거가 드러나도록 효과적으로 표현하고 공유할 수 있다) · 보통(탐구하고 자료를 활용하여 자신의 생각을 표현하고 공유할 수 있다) · 노력요함(탐구하거나 자료를 활용하여 표현하고 공유하는 데 도움이 필요하다)
-- 가치·태도: 주제의 가치·소중함 인식 및 실천 태도 / 잘함(가치를 이해하고 적극적으로 실천하며 다른 사람에게도 실천을 제안할 수 있다) · 보통(가치를 알고 실천하려는 태도를 보인다) · 노력요함(필요성을 이해하고 실천하려는 태도가 부족하다)
-description에는 영역명 접두와 물음표를 넣지 말고 ~한다로 끝내세요. 수치적 표현·괄호·수준 태그([잘함] 등)를 절대 넣지 마세요. otherEval은 평가 방법명만 가운뎃점(·)으로 나열하세요.
+다음 JSON 스키마로 매 공유 차시의 동료 피드백 질문·관찰 포인트, 실천 계획표, 루브릭을 한국어로 생성하세요. 루브릭은 학년군 발달 단계에 맞춘 평가 영역 3개로 쓰세요. 영역은 개념 이해, 문제 해결, 표현과 전달이며 5~6학년군은 표현과 전달 대신 의사소통으로 쓰세요. 영역마다 영역명을 앞에 붙이지 않은 서술형 평가 내용(description) 1개와 상·중·하 3단계 기술어를 쓰세요. description에는 물음표를 쓰지 말고 ~한다 또는 ~있다로 끝내세요. 상은 구체적이고 다양하게 자신의 말로 정확하게 이유와 사례를 들어 인과관계에 따라 논리적으로 진술하고, 중은 기본적이고 부분적으로 간단히 전달하며, 하는 교사의 안내나 도움을 받아 짧은 단어로 막연하게 또는 그대로 읽으며 진술합니다. 기술어는 모두 ~할 수 있다로 끝내고 수치적 표현을 절대 넣지 않으며 질적인 성취 수준이 드러나게 쓰고 괄호와 괄호 안 문구와 수준 태그를 절대 넣지 마세요. 기타 평가는 문장이 아니라 평가 방법만 나열하세요. 예: 관찰평가 · 자기평가 · 동료평가 · 포트폴리오 평가.
 {
   "shareAssessments": [
     { "phaseName": "구간명", "peerQuestions": ["질문1", "질문2", "질문3"], "teacherPoints": "과정 중심 평가 관찰 포인트" }
@@ -3559,11 +3350,10 @@ description에는 영역명 접두와 물음표를 넣지 말고 ~한다로 끝�
     { "area": "항목명", "guide": "학생 안내 문구", "example": "작성 예시" }
   ],
   "rubric": [
-    { "area": "지식·이해", "description": "주제의 핵심 특징과 우리 생활과의 상호작용을 이해한다.", "excellent": "주제의 핵심 특징을 정확하게 설명하고, 우리 생활과의 상호작용을 구체적인 사례와 함께 설명할 수 있다.", "good": "주제의 핵심 특징을 설명하고, 우리 생활과의 관계를 대체로 설명할 수 있다.", "developing": "주제의 핵심 특징에 대한 설명이 부족하고, 우리 생활과의 관계를 설명하는 데 어려움이 있다." },
-    { "area": "과정·기능", "description": "대상을 관찰·조사하고 자료를 비교·분석하여 탐구 결과를 효과적으로 표현하고 공유한다.", "excellent": "대상을 주도적으로 관찰·조사하고, 수집한 자료를 비교·분석하여 근거가 드러나도록 효과적으로 표현하고 공유할 수 있다.", "good": "대상을 관찰·조사하고, 수집한 자료를 활용하여 자신의 생각을 표현하고 공유할 수 있다.", "developing": "대상을 관찰·조사하거나 자료를 활용하여 표현하고 공유하는 데 도움이 필요하다." },
-    { "area": "가치·태도", "description": "주제의 소중함과 가치를 알고 생활 속에서 실천하려는 태도를 기른다.", "excellent": "주제의 소중함을 이해하고, 관련 약속을 적극적으로 실천하며 다른 사람에게도 실천을 제안할 수 있다.", "good": "주제의 소중함을 알고, 생활 속에서 실천하려는 태도를 보인다.", "developing": "주제의 필요성을 이해하고 실천하려는 태도가 부족하다." }
-  ],
-  "otherEval": "관찰평가 · 자기평가 · 동료평가 · 포트폴리오 평가"
+    { "area": "개념 이해", "description": "핵심 개념이 우리 생활과 어떻게 연결되는지 알고 있다.", "excellent": "핵심 개념과 우리 생활의 관계를 자신의 말로 정확하게 설명할 수 있다.", "good": "핵심 개념을 이해하고 우리 생활과의 연결을 부분적으로 설명할 수 있다.", "developing": "교사의 안내를 받아 핵심 개념과 우리 생활의 관계를 찾아 말할 수 있다." },
+    { "area": "문제 해결", "description": "실제로 실천할 수 있는 해결 방법을 제시한다.", "excellent": "상황에 맞고 매일 실천할 수 있는 구체적이고 다양한 방법을 제시할 수 있다.", "good": "실천할 수 있는 기본적인 방법을 제시할 수 있다.", "developing": "교사의 안내를 받아 일반적이고 막연한 실천 방법만 제시할 수 있다." },
+    { "area": "표현과 전달", "description": "역할에 맞게 산출물을 만들고 청중에게 잘 설명한다.", "excellent": "역할답게 산출물을 정성껏 만들고 청중에게 또박또박 자신 있게 설명할 수 있다.", "good": "산출물을 완성하고 청중에게 간단히 전달할 수 있다.", "developing": "산출물의 일부를 완성하고 짧은 단어로 청중에게 말할 수 있다." }
+  ]
 }`;
         const aiRes = await callGeminiJSON(prompt);
         if (aiRes && Array.isArray(aiRes.shareAssessments) && Array.isArray(aiRes.rubric)) {
@@ -3575,22 +3365,15 @@ description에는 영역명 접두와 물음표를 넣지 말고 ~한다로 끝�
             }
             r.beginning = stripTag(r.beginning);
           });
-          generated = {
-            ...aiRes,
-            rubric: normalizeRubricArray(aiRes.rubric),
-            otherEval: normalizeOtherEval(aiRes.otherEval || ''),
-            variant: nextVariant
-          };
+          generated = { ...aiRes, rubric: normalizeRubricArray(aiRes.rubric), variant: nextVariant };
         }
       }
 
       const aiGenerated4 = !!generated;
       if (!generated) {
-        generated = generateStep4RuleBased(nextVariant);
-        generated.rubric = normalizeRubricArray(generated.rubric);
-        generated.otherEval = normalizeOtherEval(generated.otherEval || '');
+        generated = generateStep4RuleBased(nextVariant); generated.rubric = normalizeRubricArray(generated.rubric);
       }
-      if (aiGenerated4 && state.step4.generated) {
+      if (aiGenerated4) {
         const ok = await confirmAiChanges('AI 평가·루브릭 변경 확인', [
           { label: '루브릭', before: (state.step4.rubric || []).map(r => r.criteria + ': ' + r.excellent).join('\n'), after: (generated.rubric || []).map(r => r.criteria + ': ' + r.excellent).join('\n') }
         ]);
@@ -3599,8 +3382,8 @@ description에는 영역명 접두와 물음표를 넣지 말고 ~한다로 끝�
 
       state.step4 = { ...generated, generated: true };
       if (isRefresh) clearFrameOverrides();
-      // 확정한 루브릭과 기타 평가가 5단계 틀·HWPX·DOC 평가표에 그대로 반영되도록 옛 평가 칸 수정을 지운다
-      { const fr = ensureFrame(); Object.keys(fr.overrides || {}).forEach(k => { if (/^eval-/.test(k) || k === 'otherEval') delete fr.overrides[k]; }); }
+      // 확정한 루브릭이 5단계 틀·HWPX·DOC 평가표에 그대로 반영되도록 옛 평가 칸 수정을 지운다
+      { const fr = ensureFrame(); Object.keys(fr.overrides || {}).forEach(k => { if (/^eval-/.test(k)) delete fr.overrides[k]; }); }
       isLoading = false;
       saveState();
       render();
@@ -3701,8 +3484,6 @@ description에는 영역명 접두와 물음표를 넣지 말고 ~한다로 끝�
             <div class="w-12 h-12 rounded-full border-4 border-forest-200 border-t-forest-600 animate-spin mx-auto mb-4"></div>
             <h3 class="text-base font-bold text-forest-800">대구미래학교 30차시 탐구 수업안을 생성하고 있습니다...</h3>
             <p class="text-xs text-stone-500 mt-1">입력하신 주제와 탐구 흐름에 맞춰 내용을 구성 중입니다.</p>
-            <p id="loadingStatusDetail" class="text-xs font-medium text-amberWarm-700 mt-2">${escapeHtml(loadingStatusText || (state.mode === 'gemini' && state.apiKey ? 'Gemini AI 응답을 기다리는 중… (최대 25초)' : ''))}</p>
-            ${state.mode === 'gemini' && state.apiKey ? `<button type="button" onclick="cancelActiveGemini()" class="mt-4 px-3.5 py-1.5 rounded-lg text-xs font-medium border border-stone-300 text-stone-600 hover:bg-stone-100 transition">기다리지 않고 규칙 기반으로 바로 생성</button>` : ''}
           </div>
         `;
         return;
@@ -3727,50 +3508,7 @@ description에는 영역명 접두와 물음표를 넣지 말고 ~한다로 끝�
       if (!cur || !cur.codes || !cur.codes.length) return '';
       return cur.codes.map(c => `[${c}] ${STANDARDS_DB[c] || ''}`).join('\n');
     }
-    function syncCurriculumCodesForSubjects() {
-      const cur = state.step1.curriculum;
-      if (!cur || !state.step1.topic) return;
-      const prefixBand = gradeBandPrefix();
-      const subs = (state.step1.subjects || []).filter(Boolean);
-      const allowedPrefixes = new Set(subs.filter(su => su !== '창의적 체험활동').map(su => prefixBand + (SUBJECT_CODE_PREFIX[su] || '')));
-      const keywords = topicKeywords(state.step1.topic + ' ' + getOutputLabel());
-      const used = new Set();
-      let codes = (cur.codes || []).filter(c => {
-        if (!STANDARDS_DB[c] || !c.startsWith(prefixBand)) return false;
-        const ok = [...allowedPrefixes].some(p => p && c.startsWith(p));
-        if (ok && !used.has(c)) { used.add(c); return true; }
-        return false;
-      });
-      const core = (state.step1.coreSubject && subs.includes(state.step1.coreSubject)) ? state.step1.coreSubject : (subs[0] || '');
-      subs.forEach(su => {
-        if (su === '창의적 체험활동') return;
-        const p = prefixBand + (SUBJECT_CODE_PREFIX[su] || '');
-        if (!p || p === prefixBand) return;
-        const have = codes.filter(c => c.startsWith(p)).length;
-        const want = su === core ? 2 : 1;
-        if (have < want) {
-          const picked = pickCodesForSubject(su, keywords, want - have, used);
-          codes.push(...picked.codes);
-        }
-      });
-      cur.codes = codes;
-      cur.subjects4 = [...subs];
-      cur.coreSubject = core;
-      cur.content = pickContentElements(state.step1.topic, codes);
-      cur.unitLinks = relevantTextbookUnits(state.step1.topic, subs, '', 6).filter(x => x.score > 0);
-      if (state.step2 && state.step2.generated && codes.length) {
-        state.step2.standards = curriculumStandardsText();
-      }
-      const fr = ensureFrame();
-      delete fr.overrides.standards;
-      delete fr.overrides['content-know'];
-      delete fr.overrides['content-proc'];
-      delete fr.overrides['content-value'];
-      delete fr.overrides.subjectHours;
-      fr.subjectHours = '';
-    }
     function setGradeTerm(gradeNum, term) {
-      const prevBand = gradeBandPrefix();
       if (gradeNum) {
         state.step1.gradeNum = gradeNum;
         state.step1.grade = gradeNum <= 2 ? '초등 1~2학년' : gradeNum <= 4 ? '초등 3~4학년' : '초등 5~6학년';
@@ -3779,14 +3517,6 @@ description에는 영역명 접두와 물음표를 넣지 말고 ~한다로 끝�
       if (term) {
         state.step1.term = term;
         ensureFrame().semester = term.startsWith('1학기') ? '1' : '2';
-      }
-      const nextBand = gradeBandPrefix();
-      if (gradeNum && prevBand !== nextBand) {
-        const allowed = allowedSubjectsForGrade();
-        const filtered = (state.step1.subjects || []).filter(su => allowed.includes(su));
-        state.step1.subjects = filtered.length >= 2 ? filtered : allowed.slice(0, 4);
-        if (!state.step1.subjects.includes(state.step1.coreSubject)) state.step1.coreSubject = state.step1.subjects[0] || '';
-        syncCurriculumCodesForSubjects();
       }
       state.keywordSearch.suggestions = [];
       state.keywordSearch.selectedIdx = -1;
@@ -3822,7 +3552,7 @@ description에는 영역명 접두와 물음표를 넣지 말고 ~한다로 끝�
     function lensQuestionsFor(lenses, topic, aiQuestions) {
       const ls = (lenses && lenses.length ? lenses : ['연결', '변화']).slice(0, 3);
       if (Array.isArray(aiQuestions) && aiQuestions.length === ls.length && aiQuestions.every(q => q && q.length > 8)) {
-        return aiQuestions.map(q => polishSentence(String(q).replace(/^\s*(?:\([A-Za-z]\)|\[[A-Za-z]\])\s*/, ''), topic));
+        return aiQuestions.map(q => polishSentence(String(q).replace(/^\s*\([A-Za-z]\)\s*/, ''), topic));
       }
       const concept = lensConceptFor(topic);
       const tpl = {
@@ -3847,16 +3577,14 @@ description에는 영역명 접두와 물음표를 넣지 말고 ~한다로 끝�
       }
       state.step1.lenses = cur;
       const fr = ensureFrame(); fr.lens = cur.join(' · ');
-      ['q1','q2','q3','concept1','concept2','concept3','exec-q1-head','exec-q2-head','exec-q3-head','exec-concept1','exec-concept2','exec-concept3'].forEach(k => delete fr.overrides[k]);
+      ['coreIdea','coreIdea2','q1','q2','concept1','concept2','exec-q1-head','exec-q2-head'].forEach(k => delete fr.overrides[k]);
       const c = state.step1.curriculum;
-      if (state.step2.generated) {
-        const sameAsCur = c && Array.isArray(c.lenses) && c.lenses.length === cur.length && c.lenses.every((x, i) => x === cur[i]);
-        const curQs = sameAsCur ? curriculumQuestionsList(c, cur) : [];
-        state.step2.questions = lensQuestionsFor(cur, state.step1.topic, curQs);
-        state.step2.concepts = buildPhaseConcepts(state.step1.topic, state.step2.coreIdea || (c && c.coreIdea) || '', cur, null);
+      if (c && c.coreIdea && state.step2.generated) {
+        state.step2.coreIdea = c.coreIdea;
+        state.step2.questions = lensQuestionsFor(cur, state.step1.topic);
       }
       saveState(); render();
-      showToast(`개념적 렌즈: ${cur.join(' · ')} — 탐구질문과 개념적 이해에 반영됐어요.`);
+      showToast(`개념적 렌즈: ${cur.join(' · ')} — 핵심아이디어·탐구질문·개념적 이해에 반영됐어요.`);
     }
     function renderLensPicker() {
       const cur = currentLenses();
@@ -4219,31 +3947,6 @@ description에는 영역명 접두와 물음표를 넣지 말고 ~한다로 끝�
         .sort((a, b) => b[1] - a[1]).slice(0, 3).map(([text]) => { usedItems.add(text); return text; });
       return { know: pick('know'), proc: pick('proc'), value: pick('value') };
     }
-    function buildPhaseConcepts(topic, coreIdea, lenses, aiConcepts) {
-      const ls = (Array.isArray(lenses) && lenses.length ? lenses : currentLenses()).slice(0, 3);
-      const clean = x => polishSentence(String(x || '').replace(/^개념적\s*이해\s*[:：]?\s*/, '').replace(/^💡\s*/, '').trim(), topic);
-      if (Array.isArray(aiConcepts) && aiConcepts.length >= 2 && aiConcepts.slice(0, 2).every(x => clean(x).length > 8)) {
-        const c1 = clean(aiConcepts[0]);
-        const c2 = clean(aiConcepts[1]);
-        const c3 = clean(aiConcepts[2]) || clean(coreIdea) || c2;
-        return [c1, c2, c3];
-      }
-      const concept = lensConceptFor(topic);
-      const lensGen = {
-        '형태': `${josa(concept, '이/가')} 지닌 구조와 특징은 대상의 역할과 분류 기준을 드러낸다.`,
-        '기능': `${concept}의 고유한 기능과 작동 원리는 사람들의 생활 방식과 편의를 이끌어낸다.`,
-        '원인': `${concept}에서 드러나는 다양한 원인은 현상의 흐름과 결과를 유발한다.`,
-        '변화': `시간과 조건에 따른 ${concept}의 변화는 새로운 적응과 대응을 촉진한다.`,
-        '연결': `${josa(concept, '와/과')} 주변 요소의 상호 연결은 공동체 전체의 균형과 변화를 이끌어낸다.`,
-        '관점': `${josa(concept, '을/를')} 바라보는 다양한 관점은 해석의 차이와 깊이 있는 판단을 자극한다.`,
-        '책임': `${josa(concept, '을/를')} 둘러싼 주체적 선택과 책임은 지속 가능한 공동체 문화를 촉진한다.`
-      };
-      const c1 = polishSentence(lensGen[ls[0]] || lensGen['형태'], topic);
-      const c2 = (coreIdea && coreIdea.length > 10 && coreIdea !== c1) ? clean(coreIdea) : polishSentence(lensGen[ls[1]] || lensGen['연결'], topic);
-      const fallback3 = lensGen[ls[2]] || `근거에 바탕을 둔 주체적 선택과 성찰은 ${josa(concept, '과/와')} 관련된 공동체의 긍정적 변화를 촉진한다.`;
-      const c3 = polishSentence(fallback3 === c1 || fallback3 === c2 ? `다양한 관점을 조율하는 책임 있는 실천은 ${josa(concept, '을/를')} 둘러싼 공동체의 변화를 이끌어낸다.` : fallback3, topic);
-      return [c1, c2, c3];
-    }
     function buildAutoEnrich(topic, aiData) {
       const allowed = allowedSubjectsForGrade();
       const proposedSubjects = (aiData && Array.isArray(aiData.subjects4)) ? aiData.subjects4 : [];
@@ -4307,27 +4010,14 @@ description에는 영역명 접두와 물음표를 넣지 말고 ~한다로 끝�
       // 주어 둘로 갈리는 문장 정리: 'A는 …하며 B는 …한다' -> 두 번째 주어를 덜어 한 주어로
       coreIdea = coreIdea.replace(/^(.+?[은는])\s+(.+?(?:며|하고|이고)),\s*[^,]+?[은는]\s+/, '$1 $2 ');
       const aiLensQs = (aiData && Array.isArray(aiData.lensQuestions)) ? aiData.lensQuestions : null;
-      const aiConcepts = (aiData && Array.isArray(aiData.concepts)) ? aiData.concepts : null;
       const questions = autoQuestions(topic, finalLenses);
       const graspsRaw = (aiData && aiData.grasps && aiData.grasps.role && aiData.grasps.audience && aiData.grasps.situation)
         ? aiData.grasps : autoGrasps(topic, getOutputLabel());
-      const grasps = {
-        task: graspsRaw.task ? polishSentence(graspsRaw.task, topic) : '',
-        goal: graspsRaw.goal ? polishSentence(graspsRaw.goal, topic) : '',
-        role: polishSentence(graspsRaw.role, topic),
-        audience: polishSentence(bandAudience(graspsRaw.audience), topic),
-        situation: polishSentence(graspsRaw.situation, topic),
-        product: graspsRaw.product ? polishSentence(graspsRaw.product, topic) : '',
-        fromAi: !!(aiData && aiData.grasps && (aiData.grasps.goal || aiData.grasps.product || aiData.grasps.situation))
-      };
-      const concepts = buildPhaseConcepts(topic, coreIdea, finalLenses, aiConcepts);
+      const grasps = { role: polishSentence(graspsRaw.role, topic), audience: polishSentence(graspsRaw.audience, topic), situation: polishSentence(graspsRaw.situation, topic) };
       return {
         codes, content: pickContentElements(topic, codes),
         lens: finalLenses.join(' · '), subjects, lenses: finalLenses, coreSubject, subjects4: subjects,
-        coreIdea, questions,
-        lensQuestions: (aiLensQs && aiLensQs.length === finalLenses.length) ? aiLensQs : lensQuestionsFor(finalLenses, topic),
-        concepts,
-        grasps, unitLinks: relevantTextbookUnits(topic, subjects, '', 6).filter(x => x.score > 0), autoTopic: topic, autoSource: aiData ? 'ai' : 'rule', autoWeak: weak
+        coreIdea, questions, lensQuestions: (aiLensQs && aiLensQs.length === finalLenses.length) ? aiLensQs : lensQuestionsFor(finalLenses, topic), grasps, unitLinks: relevantTextbookUnits(topic, subjects, '', 6).filter(x => x.score > 0), autoTopic: topic, autoSource: aiData ? 'ai' : 'rule', autoWeak: weak
       };
     }
     function applyAutoEnrich(topic, aiData) {
@@ -4343,15 +4033,12 @@ description에는 영역명 접두와 물음표를 넣지 말고 ~한다로 끝�
       const e = enr || state.step1.curriculum;
       if (!e || !e.coreIdea) return false;
       const base = generateStep2RuleBased(state.step2.variant || 0);
-      const curQs = curriculumQuestionsList(e, currentLenses());
-      const finalCore = polishSentence(e.coreIdea, state.step1.topic);
       state.step2 = { ...state.step2, ...base, generated: true, confirmedFromStep1: true,
-        coreIdea: finalCore,
-        questions: lensQuestionsFor(currentLenses(), state.step1.topic, curQs.length ? curQs : e.lensQuestions),
-        concepts: buildPhaseConcepts(state.step1.topic, finalCore, currentLenses(), e.concepts),
+        coreIdea: polishSentence(e.coreIdea, state.step1.topic),
+        questions: lensQuestionsFor(currentLenses(), state.step1.topic, e.lensQuestions),
         standards: curriculumStandardsText() || base.standards };
       const fr = ensureFrame();
-      ['topic','coreIdea','coreIdea2','q1','q2','q3','concept1','concept2','concept3','exec-q1-head','exec-q2-head','exec-q3-head','exec-concept1','exec-concept2','exec-concept3','grasps-task','grasps-g','grasps-r','grasps-a','grasps-s','grasps-p'].forEach(k => delete fr.overrides[k]);
+      ['topic','coreIdea','coreIdea2','q1','q2','concept1','concept2','exec-q1-head','exec-q2-head','grasps-task','grasps-g','grasps-r','grasps-a','grasps-s','grasps-p'].forEach(k => delete fr.overrides[k]);
       fr.lens = currentLenses().join(' · ');
       return true;
     }
@@ -4368,20 +4055,14 @@ description에는 영역명 접두와 물음표를 넣지 말고 ~한다로 끝�
     async function aiEnrichTopic(topic) {
       if (!state.apiKey) return null;
       const allowed = allowedSubjectsForGrade().join(', ');
-      const core = `당신은 대구미래학교 개념기반 탐구학습 수석교사입니다. 원칙:
-1) 핵심 아이디어(coreIdea): 주어 하나만 세우는 [개념 A]+[강력한 동사: 유발한다/반영한다/촉진한다/자극한다/이끌어낸다/경계 짓는다/드러낸다]+[개념 B] 일반화 1문장. 고유명사·당위(~해야 한다)·약한 동사 금지.
-2) 렌즈(lenses): 형태/기능/원인/변화/연결/관점/책임 중 2~3개.
-3) 탐구질문(lensQuestions): 렌즈 개수와 같게 각 렌즈에 맞춘 질문. 1→2→3차로 갈수록 사실적 탐색→개념적 관계→논쟁적 판단·실천으로 심화하되 유형 표기((F)/(C)/(D)) 금지.
-4) 단계별 개념적 이해(concepts): 탐구 1·2·3차에서 각각 도달할 독립된 일반화 문장 3개. 핵심 아이디어 문장을 기계적으로 반복 금지.
-5) GRASPS: 수행과제명(task), 수행 동사 연결 목표(goal), 구체적 역할(role), 교사가 아닌 진짜 청중(audience, '담임 선생님'·'가족님' 금지), 주제 성격에 맞는 배경·필요성(situation), 포함 요소와 표현 형태를 담은 결과물(product).
-6) 교과: 4~6개 범위에서 주제 적합도 중심으로 구성(핵심교과 최다 차시). 성취기준은 코드 후보만 제안하고 확실하지 않으면 빈 배열. 자연스러운 한국어.`;
-      const schema = `반드시 JSON만 반환:\n{"lenses":["기능","연결","책임"],"coreSubject":"핵심교과","subjects4":["핵심교과","연계1","연계2","연계3(적합하면 연계4·5까지, 전체 4~6개)"],"coreIdea":"보편 일반화 1문장","lensQuestions":["렌즈1 탐구질문","렌즈2 탐구질문","렌즈3 탐구질문(렌즈 2개면 2개만)"],"concepts":["탐구1차 개념적 이해 1문장","탐구2차 개념적 이해 1문장","탐구3차 개념적 이해 1문장"],"grasps":{"task":"짧은 수행과제명","goal":"구체적 수행 목표 1문장","role":"구체적 역할","audience":"교사가 아닌 진짜 청중","situation":"배경·필요성·맥락 1~2문장","product":"포함 요소와 표현 형태가 드러난 결과물 설명"},"codes":[]}`;
+      const core = `당신은 대구미래학교 개념기반 탐구학습 전문가입니다. 원칙: 핵심 아이디어는 주어 하나만 세우는 [개념]+[강력한 동사: 유발한다/반영한다/촉진한다/자극한다/이끌어낸다]+[개념] 일반화 1문장, 고유명사·당위(~해야 한다) 금지. 렌즈는 형태/기능/원인/변화/연결/관점/책임 중 2~3개, 탐구질문 개수는 렌즈 개수와 같게 렌즈마다 하나씩(유형 표기 금지). GRASPS 역할은 전문가·주체, 청중은 교사가 아닌 진짜 청중('가족님' 금지, '가족'으로), 상황은 배경·제약·딜레마 구체화. 교과는 4~6개 범위에서 주제 적합도를 판단해 구성하고 관련 없는 교과를 억지로 채우지 않으며, 핵심교과가 최다 차시. 성취기준은 코드 후보만, 확실하지 않으면 빈 배열. 억지 템플릿 금지, 주제의 실제 맥락에서 출발. 조사 오류 없는 자연스러운 한국어.`;
+      const schema = `반드시 JSON만 반환:\n{"lenses":["기능","연결","책임"],"coreSubject":"핵심교과","subjects4":["핵심교과","연계1","연계2","연계3(적합하면 연계4·5까지, 전체 4~6개)"],"coreIdea":"일반화 문장","lensQuestions":["렌즈1 탐구질문","렌즈2 탐구질문","렌즈3 탐구질문(렌즈 2개면 2개만)"],"grasps":{"role":"구체적 역할","audience":"진짜 청중","situation":"배경·제약·딜레마"},"codes":[]}`;
       const prompt = `${core}\n교사가 고른 프로젝트 주제를 30차시 개념기반 탐구 프로젝트로 설계할 수 있게 보강하세요.\n- 주제: ${topic}\n- 대상: ${state.step1.grade} (${state.step1.gradeNum || ''}학년 ${state.step1.term || ''})\n- 산출물: ${getOutputLabel()}\n- 교과는 다음 초등 교과 중에서만 4~6개로, 주제와 어울리는 만큼만: ${allowed}\n- 아래 확인된 대단원명과 어울리는 교과를 우선 판단하고, 단원명을 지어내지 마세요.\n${textbookUnitContext(topic, allowedSubjectsForGrade(), '')}\n${schema}`;
       let res = await callGeminiJSON(prompt);
       const valid = r => r && (r.coreIdea || (Array.isArray(r.lenses) && r.lenses.length));
       if (!valid(res)) {
         // 1차 실패 시 더 짧은 프롬프트로 한 번 재시도 (응답 잘림·파싱 실패 대비)
-        const retry = `${core}\n주제 "${topic}" (${state.step1.gradeNum || ''}학년, 산출물 ${getOutputLabel()})를 보강하세요. 교과 후보: ${allowed}. 문장은 간결하게.\n${schema}`;
+        const retry = `${core}\n주제 "${topic}" (${state.step1.gradeNum || ''}학년, 산출물 ${getOutputLabel()})를 보강하세요. 교과 후보: ${allowed}. 문장은 짧게.\n${schema}`;
         res = await callGeminiJSON(retry);
       }
       return valid(res) ? res : null;
@@ -4399,7 +4080,6 @@ description에는 영역명 접두와 물음표를 넣지 말고 ~한다로 끝�
             { label: '핵심아이디어', before: before.coreIdea, after: after.coreIdea },
             { label: '렌즈·교과', before: before.lenses.join(' · ') + ' / ' + before.subjects4.join(', '), after: after.lenses.join(' · ') + ' / ' + after.subjects4.join(', ') },
             { label: '탐구질문', before: lensQuestionsFor(before.lenses, state.step1.topic, before.lensQuestions).join('\n'), after: lensQuestionsFor(after.lenses, state.step1.topic, after.lensQuestions).join('\n') },
-            { label: '개념적 이해 1~3', before: (before.concepts || []).join('\n'), after: (after.concepts || []).join('\n') },
             { label: '성취기준 코드', before: before.codes.join(' '), after: after.codes.join(' ') }
           ]);
           if (!ok) { applyAutoEnrich(topic, null); saveState(); render(); showToast('AI 보강을 취소했어요. 규칙 기반 자동 보강이 적용돼요.'); return; }
@@ -4448,30 +4128,20 @@ description에는 영역명 접두와 물음표를 넣지 말고 ~한다로 끝�
           topicCodes.push(...picked.codes);
         }
       });
-      const curLenses = (Array.isArray(t.lenses) && t.lenses.length) ? [...t.lenses] : ['연결', '변화'];
-      const curLensQs = curriculumQuestionsList(t, curLenses);
       state.step1.subjects = chosenTopicSubjects.subjects;
-      state.step1.curriculum = {
-        codes: topicCodes, content: t.content, lens: t.lens, subjects: t.subjects, lenses: curLenses,
-        coreSubject: chosenTopicSubjects.coreSubject, subjects4: chosenTopicSubjects.subjects,
-        coreIdea: t.coreIdea, questions: t.questions,
-        lensQuestions: curLensQs.length ? curLensQs : lensQuestionsFor(curLenses, t.title),
-        concepts: buildPhaseConcepts(t.title, t.coreIdea, curLenses, null),
-        grasps: t.grasps,
-        unitLinks: relevantTextbookUnits(t.title, chosenTopicSubjects.subjects, '', 6).filter(x => x.score > 0)
-      };
-      state.step1.lenses = [...curLenses];
+      state.step1.curriculum = { codes: topicCodes, content: t.content, lens: t.lens, subjects: t.subjects, lenses: t.lenses, coreSubject: chosenTopicSubjects.coreSubject, subjects4: chosenTopicSubjects.subjects, coreIdea: t.coreIdea, questions: t.questions, grasps: t.grasps, unitLinks: relevantTextbookUnits(t.title, chosenTopicSubjects.subjects, '', 6).filter(x => x.score > 0) };
+      state.step1.lenses = [...(t.lenses || [])];
       state.step1.coreSubject = chosenTopicSubjects.coreSubject || '';
       const fr = ensureFrame();
       fr.gradeNum = String(grade);
       fr.semester = term.startsWith('1학기') ? '1' : '2';
-      fr.lens = curLenses.join(' · ');
+      fr.lens = (t.lenses && t.lenses.length) ? t.lenses.join(' · ') : t.lens;
       fr.overrides = {};
       state.keywordSearch.selectedIdx = -1;
       applyNatureVariant();
       seedStep2FromConfirmed(state.step1.curriculum);
       saveState(); render();
-      showToast(`${grade}학년 ${term} 주제가 선택됐어요. ${chosenTopicSubjects.subjects.length}교과·성취기준 ${topicCodes.length}개·IB 탐구질문이 연결됐습니다.`);
+      showToast(`${grade}학년 ${term} 주제가 선택됐어요. ${chosenTopicSubjects.subjects.length}교과·성취기준 ${topicCodes.length}개가 원문으로 연결됐습니다.`);
     }
     function renderCurriculumPicker() {
       const s1 = state.step1;
@@ -4653,9 +4323,9 @@ description에는 영역명 접두와 물음표를 넣지 말고 ~한다로 끝�
 
               <!-- Subjects Multi-Select -->
               <div>
-                <label class="block text-sm font-bold text-forest-800 mb-1.5">연계 교과 (${s1.gradeNum ? `${s1.gradeNum}학년 교육과정 교과 기준` : '초등 교과 기준'} · 자동 구성 4~6교과 · 복수 선택)</label>
+                <label class="block text-sm font-bold text-forest-800 mb-1.5">연계 교과 (자동 구성 4~6교과 · 복수 선택)</label>
                 <div class="flex flex-wrap gap-2">
-                  ${[...new Set([...allowedSubjectsForGrade(), ...(s1.subjects || [])])].map(subj => {
+                  ${SUBJECT_LIST.map(subj => {
                     const selected = s1.subjects.includes(subj);
                     return `
                       <button type="button" onclick="toggleSubject('${subj}')" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
@@ -4746,16 +4416,8 @@ description에는 영역명 접두와 물음표를 넣지 말고 ~한다로 끝�
 
     function toggleSubject(subj) {
       const idx = state.step1.subjects.indexOf(subj);
-      if (idx >= 0) {
-        if (state.step1.subjects.length <= 1) { showToast('최소 1개 이상의 교과를 선택해 주세요.', 'warn'); return; }
-        state.step1.subjects.splice(idx, 1);
-      } else {
-        state.step1.subjects.push(subj);
-      }
-      if (!state.step1.subjects.includes(state.step1.coreSubject)) {
-        state.step1.coreSubject = state.step1.subjects[0] || '';
-      }
-      syncCurriculumCodesForSubjects();
+      if (idx >= 0) state.step1.subjects.splice(idx, 1);
+      else state.step1.subjects.push(subj);
       saveState();
       render();
     }
@@ -4890,24 +4552,11 @@ description에는 영역명 접두와 물음표를 넣지 말고 ~한다로 끝�
 
     function updateStep2Field(field, val) {
       state.step2[field] = val;
-      const fr = ensureFrame();
-      if (field === 'coreIdea') {
-        if (state.step1.curriculum) state.step1.curriculum.coreIdea = val;
-        ['coreIdea','coreIdea2','concept1','concept2','concept3','exec-concept1','exec-concept2','exec-concept3'].forEach(k => delete fr.overrides[k]);
-      } else if (field === 'standards') {
-        delete fr.overrides.standards;
-      }
       saveState();
     }
 
     function updateStep2Question(idx, val) {
       state.step2.questions[idx] = val;
-      if (state.step1.curriculum && Array.isArray(state.step1.curriculum.lensQuestions)) {
-        state.step1.curriculum.lensQuestions[idx] = val;
-      }
-      const fr = ensureFrame();
-      delete fr.overrides['q' + (idx + 1)];
-      delete fr.overrides['exec-q' + (idx + 1) + '-head'];
       saveState();
     }
 
@@ -5194,28 +4843,27 @@ description에는 영역명 접두와 물음표를 넣지 말고 ~한다로 끝�
 
             <!-- 3. Growth Rubric -->
             <div>
-              <h3 class="text-base font-bold text-forest-800 mb-3">3. 평가 루브릭 (지식·이해 · 과정·기능 · 가치·태도 / 잘함 · 보통 · 노력요함)</h3>
+              <h3 class="text-base font-bold text-forest-800 mb-3">3. 학년군별 평가 루브릭 (상 · 중 · 하)</h3>
               <div class="overflow-x-auto rounded-xl border border-stone-200">
                 <table class="w-full text-left border-collapse text-xs">
                   <thead>
                     <tr class="bg-forest-50 text-forest-800">
-                      <th class="p-3 border-b border-stone-200 w-24">평가요소</th>
-                      <th class="p-3 border-b border-stone-200 w-48">평가 내용</th>
-                      <th class="p-3 border-b border-stone-200">잘함</th>
-                      <th class="p-3 border-b border-stone-200">보통</th>
-                      <th class="p-3 border-b border-stone-200">노력요함</th>
+                      <th class="p-3 border-b border-stone-200 w-32">평가 영역</th>
+                      <th class="p-3 border-b border-stone-200">평가 내용</th>
+                      <th class="p-3 border-b border-stone-200">상</th>
+                      <th class="p-3 border-b border-stone-200">중</th>
+                      <th class="p-3 border-b border-stone-200">하</th>
                     </tr>
                   </thead>
                   <tbody>
                     ${normalizeRubricArray(s4.rubric || []).map((r, idx) => `
                       <tr class="border-b border-stone-100 bg-white align-top">
-                        <td class="p-2.5 font-bold text-stone-700 bg-stone-100 text-center">${escapeHtml(r.area)}</td>
-                        <td class="p-2"><textarea rows="3" oninput="updateRubric(${idx}, 'description', this.value)" class="w-full rounded border border-stone-200 p-1.5 text-xs">${escapeHtml(r.description)}</textarea></td>
+                        <td class="p-2.5 font-bold text-forest-800">${escapeHtml(r.area)}</td>
+                        <td class="p-2.5">${escapeHtml(r.question)}</td>
                         <td class="p-2"><textarea rows="3" oninput="updateRubric(${idx}, 'excellent', this.value)" class="w-full rounded border border-stone-200 p-1.5 text-xs">${escapeHtml(r.excellent)}</textarea></td>
                         <td class="p-2"><textarea rows="3" oninput="updateRubric(${idx}, 'good', this.value)" class="w-full rounded border border-stone-200 p-1.5 text-xs">${escapeHtml(r.good)}</textarea></td>
                         <td class="p-2"><textarea rows="3" oninput="updateRubric(${idx}, 'developing', this.value)" class="w-full rounded border border-stone-200 p-1.5 text-xs">${escapeHtml(r.developing)}</textarea></td>
-                      </tr>
-                    `).join('')}
+                      </tr>                    `).join('')}
                   </tbody>
                 </table>
               </div>
@@ -5259,9 +4907,6 @@ description에는 영역명 접두와 물음표를 넣지 말고 ~한다로 끝�
     function updateRubric(idx, field, val) {
       if (state.step4.rubric[idx]) {
         state.step4.rubric[idx][field] = val;
-        const fr = ensureFrame();
-        const keyMap = { excellent: 'eval-hi-' + idx, good: 'eval-mid-' + idx, developing: 'eval-low-' + idx, description: 'eval-el-' + idx };
-        if (keyMap[field]) delete fr.overrides[keyMap[field]];
         saveState();
       }
     }
@@ -5276,8 +4921,6 @@ description에는 영역명 접두와 물음표를 넣지 말고 ~한다로 끝�
       const fr = ensureFrame();
       const isFrame = fr.outputMode !== 'detail';
       const missingCount = [0, 1, 2, 3, 4].filter(i => (state.step3.lessonsByPhase[i] || []).length === 0).length;
-      const subjAssignMap = lessonSubjectAssignments();
-      const normRubric5 = normalizeRubricArray(s4.rubric || []);
 
       return `
         <div class="space-y-6">
@@ -5298,7 +4941,7 @@ description에는 영역명 접두와 물음표를 넣지 말고 ~한다로 끝�
                   <button onclick="setOutputMode('frame')" class="px-3.5 py-2 ${isFrame ? 'bg-forest-600 text-white' : 'bg-white text-forest-800'}">📄 PDF 틀 (2쪽)</button>
                   <button onclick="setOutputMode('detail')" class="px-3.5 py-2 ${!isFrame ? 'bg-forest-600 text-white' : 'bg-white text-forest-800'}">상세 계획서</button>
                 </div>
-                <button onclick="printPlanSafely()" class="px-4 py-2 rounded-xl bg-forest-600 hover:bg-forest-700 text-white text-xs font-bold shadow-sm transition">
+                <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-forest-600 hover:bg-forest-700 text-white text-xs font-bold shadow-sm transition">
                   🖨️ PDF 내보내기
                 </button>
                 <button onclick="exportHwpx()" class="px-4 py-2 rounded-xl bg-amberWarm-500 hover:bg-amberWarm-600 text-white text-xs font-bold shadow-sm transition">
@@ -5440,14 +5083,12 @@ description에는 영역명 접두와 물음표를 넣지 말고 ~한다로 끝�
                             </tr>
                           </thead>
                           <tbody>
-                            ${lessons.map((l, lIdx) => {
-                              const tag = lessonSubjectTag(subjAssignMap[pIdx + '-' + lIdx] || l.subject || state.step1.subjects[0] || '국어', 1);
-                              return `
+                            ${lessons.map((l, lIdx) => `
                               <tr class="print-break-inside-avoid align-top">
                                 <td class="p-2 border border-stone-300 text-center font-bold text-forest-800">${startL + lIdx}</td>
                                 <td class="p-2 border border-stone-300">
-                                  <div class="font-bold text-stone-800 mb-1">${escapeHtml(l.title)} ${tag}</div>
-                                  <div class="text-[11px] text-forest-700">• ${escapeHtml(l.studentAct)}</div>
+                                  <div class="font-bold text-stone-800 mb-1">${escapeHtml(l.title)} ${lessonSubjectTag(lessonSubjectAssignments()[pIdx + '-' + lIdx] || l.subject || state.step1.subjects[0] || '국어', 1)}</div>
+                                  <div class="text-[11px] text-forest-700">• ${escapeHtml(l.studentAct)} ${lessonSubjectTag(lessonSubjectAssignments()[pIdx + '-' + lIdx] || l.subject || state.step1.subjects[0] || '국어', 1)}</div>
                                 </td>
                                 <td class="p-2 border border-stone-300 space-y-1">
                                   <div><strong>[도입]</strong> ${escapeHtml(l.intro)}</div>
@@ -5459,7 +5100,7 @@ description에는 영역명 접두와 물음표를 넣지 말고 ~한다로 끝�
                                   <div class="text-stone-500"><strong>도구:</strong> ${escapeHtml(l.tools)}</div>
                                 </td>
                               </tr>
-                            `; }).join('')}
+                            `).join('')}
                           </tbody>
                         </table>
                       </div>
@@ -5471,7 +5112,7 @@ description에는 영역명 접두와 물음표를 넣지 말고 ~한다로 끝�
 
             <!-- Section IV: Assessment, Action Plan & Growth Rubric -->
             <section class="space-y-5 print-break-before">
-              <h2 class="text-lg font-bold text-forest-800 border-l-4 border-forest-600 pl-3">Ⅳ. 과정 중심 평가 · 실천 계획표 · 학년군별 루브릭</h2>
+              <h2 class="text-lg font-bold text-forest-800 border-l-4 border-forest-600 pl-3">Ⅳ. 과정 중심 평가 · 실천 계획표 · 성장 중심 루브릭</h2>
               <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                 ${(s4.shareAssessments || []).map(sa => `
                   <div class="p-3.5 rounded-xl border border-stone-300 text-xs print-break-inside-avoid">
@@ -5509,25 +5150,25 @@ description에는 영역명 접두와 물음표를 넣지 말고 ~한다로 끝�
               ` : ''}
 
               <div class="overflow-x-auto print-break-inside-avoid">
-                <div class="text-xs font-bold text-forest-800 mb-2">평가 루브릭 (잘함 · 보통 · 노력요함)</div>
+                <div class="text-xs font-bold text-forest-800 mb-2">4단계 성장 중심 루브릭 (도약 · 성장 · 기초 · 출발)</div>
                 <table class="w-full text-left border-collapse text-xs border border-stone-300">
                   <thead>
                     <tr class="bg-forest-50 text-forest-800">
-                      <th class="p-2 border border-stone-300 w-24">평가요소</th>
-                      <th class="p-2 border border-stone-300 w-44">평가 내용</th>
-                      <th class="p-2 border border-stone-300">잘함</th>
-                      <th class="p-2 border border-stone-300">보통</th>
-                      <th class="p-2 border border-stone-300">노력요함</th>
+                      <th class="p-2 border border-stone-300 w-28">평가 요소</th>
+                      <th class="p-2 border border-stone-300">도약</th>
+                      <th class="p-2 border border-stone-300">성장</th>
+                      <th class="p-2 border border-stone-300">기초</th>
+                      <th class="p-2 border border-stone-300">출발</th>
                     </tr>
                   </thead>
                   <tbody>
-                    ${normRubric5.map((r, i) => `
+                    ${(s4.rubric || []).map(r => `
                       <tr>
-                        <td class="p-2 border border-stone-300 font-bold text-stone-700 bg-stone-100 text-center">${escapeHtml(r.area)}</td>
-                        <td class="p-2 border border-stone-300 font-medium text-stone-800">${escapeHtml(pfText('eval-el-' + i, r.description))}</td>
-                        <td class="p-2 border border-stone-300">${escapeHtml(pfText('eval-hi-' + i, r.excellent))}</td>
-                        <td class="p-2 border border-stone-300">${escapeHtml(pfText('eval-mid-' + i, r.good))}</td>
-                        <td class="p-2 border border-stone-300">${escapeHtml(pfText('eval-low-' + i, r.developing))}</td>
+                        <td class="p-2 border border-stone-300 font-bold text-forest-800">${escapeHtml(normalizeEvalDescription(r.description || r.criteria || r.question))}</td>
+                        <td class="p-2 border border-stone-300">${escapeHtml(normalizeRubricSentence(r.excellent))}</td>
+                        <td class="p-2 border border-stone-300">${escapeHtml(normalizeRubricSentence(r.good))}</td>
+                        <td class="p-2 border border-stone-300">${escapeHtml(normalizeRubricSentence(r.developing))}</td>
+                        <td class="p-2 border border-stone-300">${escapeHtml(normalizeRubricSentence(r.beginning))}</td>
                       </tr>
                     `).join('')}
                   </tbody>
@@ -5566,39 +5207,11 @@ description에는 영역명 접두와 물음표를 넣지 말고 ~한다로 끝�
     function updateFrameField(field, val) { ensureFrame()[field] = val; saveState(); }
     function setOutputMode(mode) { ensureFrame().outputMode = mode; saveState(); render(); }
     function setCompetency(idx, score) { ensureFrame().competencies[idx] = score; saveState(); render(); }
-    function syncPairedFrameOverride(fr, key, val) {
-      if (key === 'coreIdea') fr.overrides.coreIdea2 = val;
-      else if (key === 'coreIdea2') fr.overrides.coreIdea = val;
-      else if (/^q([123])$/.test(key)) {
-        const n = RegExp.$1;
-        fr.overrides['exec-q' + n + '-head'] = /^❓/.test(val) ? val : '❓ ' + val;
-      } else if (/^exec-q([123])-head$/.test(key)) {
-        const n = RegExp.$1;
-        fr.overrides['q' + n] = /^❓/.test(val) ? val : '❓ ' + val;
-      } else if (/^concept([123])$/.test(key)) {
-        const n = RegExp.$1;
-        const body = val.replace(/^💡\s*/, '').replace(/^개념적\s*이해\s*[:：]?\s*/, '').trim();
-        fr.overrides['exec-concept' + n] = '개념적 이해: ' + body;
-      } else if (/^exec-concept([123])$/.test(key)) {
-        const n = RegExp.$1;
-        const body = val.replace(/^개념적\s*이해\s*[:：]?\s*/, '').replace(/^💡\s*/, '').trim();
-        fr.overrides['concept' + n] = '💡 ' + body;
-      }
-    }
-    function saveFrameCell(key, text, orig) {
+    function saveFrameCell(key, text) {
       if (document.getElementById('ai-diff-modal') || (typeof aiRegenBusy !== 'undefined' && aiRegenBusy) || (window.__aiAppliedAt && Date.now() - window.__aiAppliedAt < 1500)) return;
       const fr = ensureFrame();
       const v = (text || '').replace(/\u00a0/g, ' ').trim();
-      const origNorm = (orig == null ? '' : String(orig)).replace(/\u00a0/g, ' ').trim();
-      // v45: 실제 수정이 없었으면 overrides에 저장하지 않아 앞 단계 편집과 충돌하지 않게 함
-      if (orig != null && v === origNorm && !(key in fr.overrides)) return;
-      if (v) {
-        const norm = key === 'otherEval' ? normalizeOtherEval(v) : /^eval-el-/.test(key) ? normalizeEvalDescription(v) : /^eval-(hi|mid|low)-/.test(key) ? normalizeRubricSentence(v) : key === 'exec-eval' ? normalizeEvalQuestion(v) : v;
-        fr.overrides[key] = norm;
-        syncPairedFrameOverride(fr, key, norm);
-      } else {
-        delete fr.overrides[key];
-      }
+      if (v) fr.overrides[key] = key === 'otherEval' ? normalizeOtherEval(v) : /^eval-el-/.test(key) ? normalizeEvalDescription(v) : /^eval-(hi|mid|low)-/.test(key) ? normalizeRubricSentence(v) : v; else delete fr.overrides[key];
       saveState();
     }
     function resetFrameOverrides() {
@@ -5627,18 +5240,16 @@ description에는 영역명 접두와 물음표를 넣지 말고 ~한다로 끝�
       const fr = ensureFrame();
       const ov = fr.overrides[key];
       let ovText = ov; if (ovText && key === 'otherEval') ovText = normalizeOtherEval(ovText); if (ovText && /^eval-el-/.test(key)) ovText = normalizeEvalDescription(ovText); if (ovText && /^eval-(hi|mid|low)-/.test(key)) ovText = normalizeRubricSentence(ovText); if (ovText && /^(q[123]|exec-q[123]-head)$/.test(key)) ovText = ovText.split('\n').filter(Boolean)[0] || ovText; if (key === 'exec-eval') ovText = normalizeEvalQuestion(ovText) || null; const inner = ovText ? escapeHtml(ovText).replace(/\n/g, '<br>') : html;
-      return `<div class="pf-ed ${cls || ''}" data-pfkey="${key}" contenteditable="true" spellcheck="false" onfocus="this.dataset.pfOrig=this.innerText; showAiCellBtn(this)" onblur="saveFrameCell('${key}', this.innerText, this.dataset.pfOrig); setTimeout(hideAiCellBtn, 250)">${inner}</div>`;
+      return `<div class="pf-ed ${cls || ''}" data-pfkey="${key}" contenteditable="true" spellcheck="false" onfocus="showAiCellBtn(this)" onblur="saveFrameCell('${key}', this.innerText); setTimeout(hideAiCellBtn, 250)">${inner}</div>`;
     }
     const AI_CELL_ROLES = {
       'topic': ['프로젝트 제목', '초등 프로젝트다운 그럴싸하고 창의적인 이름. "훅: 설명" 형식 권장, 한 줄.'],
-      'coreIdea': ['프로젝트 핵심아이디어(일반화)', '[개념 A]+[강력한 동사(유발한다/반영한다/촉진한다/자극한다/이끌어낸다/경계 짓는다/드러낸다)]+[개념 B] 한 문장. 고유명사·특정 시공간·"~해야 한다" 금지, 현재시제, 전이 가능한 보편 원리.'],
+      'coreIdea': ['프로젝트 핵심아이디어(일반화)', '[개념 A]+[강력한 동사(유발한다/반영한다/촉진한다/자극한다/이끌어낸다/경계 짓는다)]+[개념 B] 한 문장. 고유명사·특정 시공간·"~해야 한다" 금지, 현재시제, 전이 가능한 보편 원리.'],
       'coreIdea2': ['프로젝트 핵심아이디어(일반화)', '[개념 A]+[강력한 동사]+[개념 B] 한 문장. 고유명사·특정 시공간·당위 표현 금지.'],
-      'q1': ['탐구질문 ❶', '첫 번째 개념적 렌즈에 맞춘 탐구질문 한 문장, ❓로 시작. 번호·유형 표기 금지.'],
-      'q2': ['탐구질문 ❷', '두 번째 개념적 렌즈에 맞춘 개념적 관계 탐구질문 한 문장, ❓로 시작. 유형 표기 금지.'],
-      'q3': ['탐구질문 ❸', '세 번째 개념적 렌즈(또는 논쟁적·실천적 관점)에 맞춘 탐구질문 한 문장, ❓로 시작. 유형 표기 금지.'],
-      'concept1': ['개념적 이해 1', '1차 탐구 후 도달할 일반화 한 문장, 💡로 시작. 핵심아이디어와 연결되되 같은 문장 반복 금지.'],
-      'concept2': ['개념적 이해 2', '2차 탐구 후 도달할 일반화 한 문장, 💡로 시작. 개념 간 인과·관계를 드러내며 당위 표현 금지.'],
-      'concept3': ['개념적 이해 3', '3차 탐구 후 새로운 상황에 전이할 영속적 일반화 한 문장, 💡로 시작. 1·2차와 중복·당위 표현 금지.'],
+      'q1': ['탐구질문 ❶과 하위 질문', '선택한 개념적 렌즈에 맞춘 탐구질문. 각 줄 ❓로 시작하는 렌즈별 질문. 번호·유형 표기 금지.'],
+      'q2': ['탐구질문 ❷', '선택한 개념적 렌즈에 맞춘 탐구질문 한 문장, ❓로 시작. 유형 표기 금지.'],
+      'concept1': ['개념적 이해 1', '탐구 중반에 도달할 일반화 문장. 핵심아이디어와 연결되되 같은 문장 반복 금지, 렌즈 개념이 드러나게 한 문장.'],
+      'concept2': ['개념적 이해 2', '탐구 후 도달할 영속적 원리(일반화) 한 문장. 새로운 상황에 전이 가능하게, 당위 표현 금지.'],
       'grasps-task': ['GRASPS 수행과제', '짧은 과제명. 예: 우리 지역 생태계 보물찾기.'],
       'grasps-g': ['GRASPS 목표(G)', '조사하고 알아보고 설명하는 자료를 제작하여 공유한다처럼 수행 동사를 연결해 구체적으로 진술.'],
       'grasps-r': ['GRASPS 역할(R)', '무엇을 조사하고 파악하여 설명하는지 역할로 진술.'],
@@ -5647,27 +5258,18 @@ description에는 영역명 접두와 물음표를 넣지 말고 ~한다로 끝�
       'grasps-p': ['GRASPS 결과물(P)', '포함 요소와 표현 형태(포스터·영상 등 다양한 형태 선택)를 명시.'],
       'grasps-std': ['GRASPS 준거(S)', '번호 매긴 질문형 3개: 이해하고 있는가? / 비교·분석하여 효과적으로 표현하고 공유할 수 있는가? / 태도를 지니고 있는가?'],
       'otherEval': ['기타 평가', '문장이 아니라 평가방법만 나열. 예: 관찰평가 · 자기평가 · 동료평가 · 포트폴리오 평가'],
-      'exec-q1-head': ['실행 탐구질문❶', '1차 탐구 렌즈에 맞춘 탐구질문 한 문장, ❓로 시작.'],
-      'exec-q2-head': ['실행 탐구질문❷', '2차 탐구 렌즈에 맞춘 탐구질문 한 문장, ❓로 시작.'],
-      'exec-q3-head': ['실행 탐구질문❸', '3차 탐구(논쟁적·실천적 관점)에 맞춘 탐구질문 한 문장, ❓로 시작.'],
-      'exec-concept1': ['실행 개념적 이해 1', '"개념적 이해:"로 시작하고 1차 탐구에서 도달할 독립된 일반화 한 문장.'],
-      'exec-concept2': ['실행 개념적 이해 2', '"개념적 이해:"로 시작하고 2차 탐구에서 도달할 독립된 일반화 한 문장.'],
-      'exec-concept3': ['실행 개념적 이해 3', '"개념적 이해:"로 시작하고 3차 탐구에서 새로운 상황에 전이할 독립된 일반화 한 문장.'],
+      'exec-q1-head': ['실행 탐구질문❶', '렌즈에 맞춘 탐구질문 한 문장, ❓로 시작.'],
+      'exec-q2-head': ['실행 탐구질문❷', '렌즈에 맞춘 탐구질문 한 문장, ❓로 시작.'],
+      'exec-concept1': ['실행 개념적 이해 1', '"개념적 이해:"로 시작하고 핵심 아이디어 일반화와 같은 결로, 렌즈의 눈으로 사례를 비교해 도달하는 일반화 한 문장.'],
+      'exec-concept2': ['실행 개념적 이해 2', '"개념적 이해:"로 시작하는 핵심 아이디어 일반화 한 문장. 새로운 상황에 전이 가능하게.'],
       'exec-eval': ['실행 평가', '평가 방식이 아니라 이 프로젝트에서 평가하고자 하는 바를 수행과제·산출물·청중과 연동된 질문 형식 한 문장으로 진술. 예: 우리 지역의 생태계 보물들을 조사 정리하여 발표할 수 있는가?']
     };
     function aiCellRole(key) {
       if (AI_CELL_ROLES[key]) return AI_CELL_ROLES[key];
-      const idxMatch = key.match(/^eval-(?:el|hi|mid|low)-(\d+)$/);
-      const areaName = idxMatch ? (FIXED_RUBRIC_AREAS[parseInt(idxMatch[1], 10)] || '지식·이해') : '';
-      const areaGuide = areaName === '지식·이해'
-        ? '핵심 개념·특징·원리·상호작용 이해'
-        : areaName === '과정·기능'
-        ? '관찰·조사·자료 비교·분석·표현·공유 기능'
-        : '주제의 가치·소중함 인식 및 실천·존중·책임 태도';
-      if (key.startsWith('eval-el-')) return [`평가요소 (${areaName})`, `고정 영역 '${areaName}'(${areaGuide})에 정확히 맞는 평가 내용을 서술형 한 문장(~한다)으로 쓰세요. 영역명 접두·물음표·괄호 금지.`];
-      if (key.startsWith('eval-hi-')) return [`루브릭 잘함 (${areaName})`, `고정 영역 '${areaName}'(${areaGuide})의 '잘함' 수준을 정확하게·주도적으로·적극적으로 구체적 사례/근거와 함께 ~할 수 있다로 끝나는 한 문장으로 진술. 수치적 표현·괄호·수준 태그 금지.`];
-      if (key.startsWith('eval-mid-')) return [`루브릭 보통 (${areaName})`, `고정 영역 '${areaName}'(${areaGuide})의 '보통' 수준을 대체로 설명/표현·공유할 수 있다 또는 ~태도를 보인다로 끝나는 한 문장으로 진술. 수치적 표현·괄호·수준 태그 금지.`];
-      if (key.startsWith('eval-low-')) return [`루브릭 노력요함 (${areaName})`, `고정 영역 '${areaName}'(${areaGuide})의 '노력요함' 수준을 ~설명이 부족하고 어려움이 있다 / ~하는 데 도움이 필요하다 / ~실천하려는 태도가 부족하다처럼 자연스러운 한 문장으로 진술. 수치적 표현·괄호·수준 태그 금지.`];
+      if (key.startsWith('eval-el-')) return ['평가 영역 설명', '영역명(개념 이해·문제 해결·표현과 전달·의사소통)을 앞에 붙이지 말고, 평가 내용을 서술형 한 문장으로 쓰세요. 물음표를 쓰지 말고 ~한다 또는 ~있다로 끝내세요. 학년군 발달 단계에 맞게 쓰고 괄호 문구를 넣지 마세요.'];
+      if (key.startsWith('eval-hi-')) return ['루브릭 상 수준', '구체적이고 다양하게 자신의 말로 정확하게 이유와 사례를 들어 인과관계에 따라 논리적으로, 수치적 표현 없이 질적 수준이 드러나게 ~할 수 있다로 끝나는 한 문장으로 진술. 괄호와 괄호 안 문구와 수준 태그 금지.'];
+      if (key.startsWith('eval-mid-')) return ['루브릭 중 수준', '기본적이고 부분적으로 간단히 전달하는 모습을 수치적 표현 없이 질적 수준이 드러나게 ~할 수 있다로 끝나는 한 문장으로 진술. 괄호와 괄호 안 문구와 수준 태그 금지.'];
+      if (key.startsWith('eval-low-')) return ['루브릭 하 수준', '교사의 안내나 도움을 받아 짧은 단어로 막연하게 또는 그대로 읽으며 수행하는 모습을 수치적 표현 없이 질적 수준이 드러나게 ~할 수 있다로 끝나는 한 문장으로 진술. 괄호와 괄호 안 문구와 수준 태그 금지.'];
       if (key.startsWith('exec-')) return ['실행 단계 교수·학습 활동', '"◎ 활동명(미2)" 형식으로 쓰고, 활동명 앞에 탐구하기·공유하기 같은 접두를 붙이지 말며 꺾은 괄호(「」)도 쓰지 마세요. 활동명은 교사가 실제로 쓰는 자연스러운 말로 지으세요. 딱딱한 명사 나열(예: 심화 탐구 출발 및 원인 분석, 자료 구조화, 설계 방향 확정)은 피하고 "~하기", "~해 보기"처럼 부드럽게 쓰세요. 세부 활동은 줄마다 작은 점(·)으로 시작하세요. 활동명 뒤 교과 약어와 시수 괄호 표기는 유지하세요.'];
       return null;
     }
@@ -5704,7 +5306,8 @@ ${before}
       if (!ok) { showToast('AI 재생성을 취소했어요. 기존 내용이 유지돼요.'); return; }
       const fr = ensureFrame();
       fr.overrides[key] = after;
-      syncPairedFrameOverride(fr, key, after);
+      if (key === 'coreIdea') fr.overrides.coreIdea2 = after;
+      if (key === 'coreIdea2') fr.overrides.coreIdea = after;
       window.__aiAppliedAt = Date.now();
       saveState(); render();
       showToast('AI 재생성이 적용됐어요.');
@@ -5934,71 +5537,57 @@ ${before}
           std: ['탐구 질문과 근거의 타당성', '공유·피드백 반영과 산출물 완성도', '실제 적용과 성찰의 구체성'] }
       }[nature];
       const enr = state.step1.curriculum || {};
-      const curLensQs = curriculumQuestionsList(enr, currentLenses());
-      const step2Qs = (s2.generated && Array.isArray(s2.questions)) ? s2.questions.map(x => String(x || '').trim()).filter(Boolean) : [];
-      const designQuestions = step2Qs.length >= 2
-        ? step2Qs.slice(0, 3)
-        : lensQuestionsFor(currentLenses(), topic, curLensQs.length ? curLensQs : enr.lensQuestions).slice(0, 3);
-      const fQ1 = designQuestions[0] || q1;
-      const fQ2 = designQuestions[1] || q2;
-      const fQ3 = designQuestions[2] || '';
+      const hasEnr = !!(enr.coreIdea && enr.questions);
+      const lensQs = lensQuestionsFor(currentLenses(), topic, enr.lensQuestions);
+      const fQ1 = lensQs[0] || q1;
+      const fQ2 = lensQs[1] || q2;
+      const fQ3 = lensQs[2] || '';
       const phaseQuestions = phaseInquiryQuestions();
       const frameQ1 = [phaseQuestions[0]];
       const frameQ2 = [phaseQuestions[1]];
       const frameQ3 = [phaseQuestions[2]];
-      // v45 SSOT: 2단계에서 확정·수정한 핵심 아이디어를 최우선 사용
-      const fCore = (s2.generated && s2.coreIdea && s2.coreIdea.trim())
-        ? polishSentence(s2.coreIdea.trim(), topic)
-        : (enr.coreIdea ? polishSentence(enr.coreIdea, topic) : fix(`${topicShort}을(를) 탐구해 '${output}'으로 완성하는 프로젝트`));
-      const phaseConcepts = buildPhaseConcepts(topic, fCore, currentLenses(), (Array.isArray(s2.concepts) && s2.concepts.length) ? s2.concepts : enr.concepts);
+      const fCore = hasEnr ? enr.coreIdea : fix(s2.coreIdea || `${topicShort}을(를) 탐구해 '${output}'으로 완성하는 프로젝트`);
       const selLens = currentLenses().join(' · ');
-      const gRaw = enr.grasps || {};
-      const roleTxt = gRaw.role ? gRaw.role : graspsByNature.role;
-      const audTxt = gRaw.audience ? gRaw.audience : graspsByNature.audience;
+      const roleTxt = (enr.grasps && enr.grasps.role) ? enr.grasps.role : graspsByNature.role;
+      const audTxt = (enr.grasps && enr.grasps.audience) ? enr.grasps.audience : graspsByNature.audience;
+      const taskName = topicShort;
+      const goalTxt = fix(`${lensConceptFor(topic)}에 대해 조사하고 핵심 개념의 관계를 알아본 뒤, ${audTxt}에게 설명하는 '${output}'을(를) 제작하여 공유한다.`);
+      const roleFull = fix(/조사/.test(roleTxt)
+        ? `${roleTxt}로서 핵심 개념의 관계를 파악하여 ${audTxt}에게 설명한다.`
+        : `${roleTxt}로서 ${lensConceptFor(topic)}을(를) 살펴보고 핵심 개념의 관계를 파악하여 ${audTxt}에게 설명한다.`);
+      const sitTxt = (enr.grasps && enr.grasps.situation) ? enr.grasps.situation : graspsByNature.situation;
+      const situationFull = fix(`${lensConceptFor(topic)}에 대해 우리는 얼마나 알고 있을까? ${sitTxt}`);
+      const productFull = fix(`'${output}'을(를) 제작한다. 탐구 과정 기록, 조사 자료와 근거, 핵심 개념의 관계를 포함하고, 포스터·영상·발표 자료 등 다양한 형태로 표현하여 발표한다.`);
       const band = gradeBandInfo();
       const coreConcepts = [...new Set([...(currentLenses() || []), lensConceptFor(topic)])].filter(Boolean).join(', ');
       const bandAud = bandAudience(audTxt);
       const bandRoleTxt = bandRole(roleTxt);
-      const taskName = (gRaw.task && gRaw.task.trim()) ? gRaw.task.trim() : topicShort;
-      const sitTxt = gRaw.situation ? gRaw.situation : graspsByNature.situation;
-      const fallbackGoal = band.band === 'low'
-        ? fix(nature === 'creative' ? `우리 반에서 ${lensConceptFor(topic)}의 느낌과 생각을 담아 '${output}'으로 표현하여 ${bandAud}에게 나눈다.`
-          : nature === 'experiment' ? `${lensConceptFor(topic)}에 대해 관찰하고 발견한 점을 '${output}'으로 정리하여 ${bandAud}에게 소개한다.`
-          : `우리 반에서 ${lensConceptFor(topic)}을(를) 바르게 대하는 약속을 '${output}'으로 만들어 ${bandAud}에게 알린다.`)
+      const bandGoal = band.band === 'low'
+        ? fix(`우리 반에서 ${lensConceptFor(topic)}을(를) 바르게 대하는 약속을 '${output}'으로 알린다.`)
         : band.band === 'mid'
-        ? fix(nature === 'creative' ? `${lensConceptFor(topic)}의 특징과 표현 방법을 탐구해 '${output}'을(를) 창작하고 ${bandAud}에게 전시·발표한다.`
-          : nature === 'experiment' ? `${lensConceptFor(topic)}을(를) 관찰·실험해 찾은 원리를 '${output}'으로 정리하여 ${bandAud}에게 발표한다.`
-          : `우리 학교에서 ${lensConceptFor(topic)} 탐구 결과를 실천 방법으로 바꾸어 '${output}'으로 만들어 ${bandAud}에게 알린다.`)
-        : fix(nature === 'creative' ? `${lensConceptFor(topic)}에 담긴 개념적 원리를 '${output}'으로 표현해 ${bandAud}과(와) 공유하고 소통한다.`
-          : nature === 'experiment' ? `${lensConceptFor(topic)}을(를) 검증한 객관적 증거와 원리를 '${output}'으로 정리해 ${bandAud}에게 발표한다.`
-          : `학교와 지역사회에서 ${lensConceptFor(topic)}과 관련된 개선 방안을 근거 자료와 함께 '${output}'으로 제안한다.`);
-      const fallbackSituation = gRaw.fromAi || gRaw.situation
-        ? fix(sitTxt)
-        : (band.band === 'low'
-          ? fix(nature === 'creative' || nature === 'experiment' ? sitTxt : `우리 반 생활에서 ${lensConceptFor(topic)}과 관련된 약속과 실천이 필요한 상황이다. ${sitTxt}`)
-          : band.band === 'mid'
-          ? fix(nature === 'creative' || nature === 'experiment' ? sitTxt : `학교 공동체에서 ${lensConceptFor(topic)}의 원인과 실천 방법을 함께 찾아야 하는 상황이다. ${sitTxt}`)
-          : fix(nature === 'creative' || nature === 'experiment' ? sitTxt : `학교와 지역사회에서 ${lensConceptFor(topic)} 문제를 자료와 근거로 분석해 개선 방안을 제안해야 하는 상황이다. ${sitTxt}`));
-      const fallbackProduct = band.band === 'low'
-        ? fix(`'${output}'을(를) 만들고 ${bandAud}에게 설명한다. 그림과 짧은 핵심 문구를 포함한다.`)
+        ? fix(`우리 학교에서 ${lensConceptFor(topic)} 탐구 결과를 실천 방법으로 바꾸어 '${output}'으로 알린다.`)
+        : fix(`학교 공동체에서 ${lensConceptFor(topic)}과 관련된 운영 방안을 근거 자료와 함께 '${output}'으로 제안한다.`);
+      const bandSituation = band.band === 'low'
+        ? fix(`교실과 우리 반 생활에서 ${lensConceptFor(topic)}과 관련된 불편과 약속의 필요성이 드러나는 상황이다. ${sitTxt}`)
         : band.band === 'mid'
-        ? fix(`'${output}'을(를) 제작하고 발표로 전한다. 탐구 근거와 실천 방법, 핵심 문구를 포함한다.`)
-        : fix(`'${output}'을(를) 제작하고 발표한다. 조사 자료와 객관적 근거, 실행 절차와 보완책을 포함한다.`);
-      const finalGoal = (gRaw.goal && gRaw.goal.trim()) ? polishSentence(gRaw.goal.trim(), topic) : fallbackGoal;
-      const finalProduct = (gRaw.product && gRaw.product.trim()) ? polishSentence(gRaw.product.trim(), topic) : fallbackProduct;
+        ? fix(`학교 공동체 곳곳에서 ${lensConceptFor(topic)} 문제가 쌓여 원인과 실천 방법을 함께 찾아야 하는 상황이다. ${sitTxt}`)
+        : fix(`학교 행사와 운영 과정에서 ${lensConceptFor(topic)} 문제가 반복되어 자료를 근거로 제도와 운영 방식을 개선해야 하는 상황이다. ${sitTxt}`);
+      const bandProduct = band.band === 'low'
+        ? fix(`'${output}'을(를) 만들고 짝꿍에게 설명한다. 그림과 짧은 약속 문구를 포함한다.`)
+        : band.band === 'mid'
+        ? fix(`'${output}'을(를) 제작하고 1분 발표로 전한다. 실천 방법과 핵심 문구를 포함한다.`)
+        : fix(`'${output}'을(를) 제작하고 발표한다. 설문조사 결과와 객관적 근거, 실행 절차와 보완책을 포함한다.`);
       const rubricStd = rubric.map(r => r.stdQuestion || evalDescriptionToQuestion(r.description));
-      const otherEvalTxt = normalizeOtherEval((s4 && s4.otherEval) || '');
+      const otherEvalTxt = normalizeOtherEval('');
       return {
-        topic, output, subjText, q1: fQ1, q2: fQ2, q3: fQ3, frameQ1, frameQ2, frameQ3, phaseQuestions, designQuestions,
-        concept1: phaseConcepts[0],
-        concept2: phaseConcepts[1],
-        concept3: phaseConcepts[2],
-        lens: selLens || lens, evalRows,
+        topic, output, subjText, q1: fQ1, q2: fQ2, q3: fQ3, frameQ1, frameQ2, frameQ3, phaseQuestions, designQuestions: lensQs.slice(0, 3), concept3: fix(`새로운 상황에서도 ${fCore} 이 원리는 선택과 실천의 기준이 된다.`), lens: selLens || lens, evalRows,
         coreIdea2: fCore,
         coreIdea: fCore,
-        standards: (s2.generated && s2.standards && s2.standards.trim() && !curriculumStandardsText()) ? s2.standards.trim() : (curriculumStandardsText() || fix(s2.standards || `${s1.grade} ${subjText} 연계 성취기준을 재구성해 탐구·실천 역량을 기른다.`)),
+        standards: curriculumStandardsText() || fix(s2.standards || `${s1.grade} ${subjText} 연계 성취기준을 재구성해 탐구·실천 역량을 기른다.`),
         sub1: [],
         sub2: [],
+        concept1: hasEnr ? polishSentence(`${currentLenses()[0] || '연결'}의 눈으로 사례를 비교하면, ${String(fCore).replace(/한다\.$/, '하는 관계가 드러난다.').replace(/짓는다\.$/, '짓는 관계가 드러난다.').replace(/드러낸다\.$/, '드러내는 관계가 드러난다.').replace(/만들어낸다\.$/, '만들어내는 관계가 드러난다.').replace(/이끌어낸다\.$/, '이끌어내는 관계가 드러난다.').replace(/바꾼다\.$/, '바꾸는 관계가 드러난다.').replace(/이어진다\.$/, '이어지는 관계가 드러난다.')}`, topic) : conceptByNature[0],
+        concept2: hasEnr ? fCore : conceptByNature[1],
         content: (() => {
           const c = (s1.curriculum && s1.curriculum.content) || {};
           const normKey = x => String(x).replace(/[\s·,]/g, '').split('').sort().join('');
@@ -6013,56 +5602,27 @@ ${before}
         grasps: {
           task: taskName,
           concepts: coreConcepts,
-          g: finalGoal,
-          r: fix(`${bandRoleTxt}로서 ${lensConceptFor(topic)}을(를) 탐구하고 핵심 개념의 관계를 파악하여 ${bandAud}에게 설명한다.`),
+          g: bandGoal,
+          r: fix(`${bandRoleTxt}로서 ${lensConceptFor(topic)}을(를) 살펴보고 핵심 개념의 관계를 파악하여 ${bandAud}에게 설명한다.`),
           a: fix(bandAud),
-          s: fallbackSituation,
-          p: finalProduct,
-          std: rubricStd
-        },
+          s: bandSituation,
+          p: bandProduct,
+          std: rubricStd        },
         otherEval: otherEvalTxt,
         evalQuestion: fix(`'${output}'을(를) 조사하고 정리하여 ${bandAud}에게 발표할 수 있는가?`)
       };
     }
-    const COMP_IMG_FILES = {
-      '창의융합적 사고': 'assets/창의융합적사고.png',
-      '자기관리': 'assets/자기관리.png',
-      '공감소통': 'assets/공감소통.png',
-      '공동체': 'assets/공동체.png'
-    };
-    const SKILL_IMG_FILES = {
-      '질문 생성하기': 'assets/질문생성하기.png',
-      '조사하기': 'assets/조사하기.png',
-      '자료·매체 활용하기': 'assets/자료매체활용하기.png',
-      '비교·분석하기': 'assets/비교분석하기.png',
-      '종합·정리하기': 'assets/종합정리하기.png',
-      '의사소통하기': 'assets/의사소통하기.png',
-      '성찰하기': 'assets/성찰하기.png',
-      '삶과 연결하기': 'assets/삶과연결하기.png',
-      '새롭게 생각하기': 'assets/새롭게생각하기.png',
-      '검증·일반화하기': 'assets/검증일반화하기.png'
-    };
-    function pfCompImg(name, cls) {
-      const src = COMP_IMG_FILES[name];
-      if (!src) return `<div class="pf-comp-name">${escapeHtml(name)}</div>`;
-      return `<img src="${src}" alt="${escapeHtml(name)}" title="${escapeHtml(name)}" class="${cls || ''}" style="height:1.55cqw;width:auto;margin:0 auto 0.3cqw;object-fit:contain" onerror="this.outerHTML='<div class=pf-comp-name>${escapeHtml(name)}</div>'" />`;
-    }
-    function pfSkillImg(name, heightCqw) {
-      const src = SKILL_IMG_FILES[name];
-      if (!src) return `<span class="pf-chip">${escapeHtml(name)}</span>`;
-      const h = heightCqw || '2.05cqw';
-      return `<img src="${src}" alt="${escapeHtml(name)}" title="${escapeHtml(name)}" style="height:${h};width:auto;display:inline-block;margin:0.1cqw 0.14cqw 0.1cqw 0;vertical-align:middle;object-fit:contain" onerror="this.outerHTML='<span class=pf-chip>${escapeHtml(name)}</span>'" />`;
-    }
-    function pfStageRow(key, stageName, phaseIdxs, compName, skills, headHtml, footHtml) {
+    function pfStageRow(key, stageName, phaseIdxs, skills, headHtml, footHtml) {
       const d = buildFrameData();
       const groups = pfLessonGroups(phaseIdxs);
+      const subjShort = state.step1.subjects.length > 2 ? state.step1.subjects.slice(0, 2).join('·') + ' 외' : d.subjText;
       const acts = groups.map((g, i) => `<div class="pf-act"><b>◎ ${escapeHtml(g.title)}${escapeHtml(g.tag || '')}</b><ul>${g.bullets.map(b => `<li>· ${escapeHtml(b)}</li>`).join('')}</ul></div>`).join('');
       const tools = pfTools(phaseIdxs);
       return `<tr>
         <td class="pf-c" style="width:15%"><b>${stageName}</b></td>
         <td style="width:63%">${headHtml || ''}${pfCell('exec-' + key, acts)}${footHtml || ''}</td>
-        <td style="width:22%">${compName ? `<div style="margin-bottom:0.25cqw">${pfCompImg(compName)}</div>` : ''}<div style="display:flex;flex-wrap:wrap;gap:0.12cqw;align-items:center">${skills.map(sk => pfSkillImg(sk, '2.0cqw')).join('')}</div>
-          <div style="margin-top:0.35cqw">□ 자료<br>${tools.length ? tools.map(t => '· ' + escapeHtml(pfTrunc(t, 22))).join('<br>') : '· 탐구 기록장'}</div></td>
+        <td style="width:22%">${skills.map(sk => `<span class="pf-chip">${sk}</span>`).join('')}
+          <div style="margin-top:0.4cqw">□ 자료<br>${tools.length ? tools.map(t => '· ' + escapeHtml(pfTrunc(t, 22))).join('<br>') : '· 탐구 기록장'}</div></td>
       </tr>`;
     }
     function pfText(key, fallback) {
@@ -6078,20 +5638,20 @@ ${before}
       const d = buildFrameData();
       const E = escapeHtml;
       const NL = t => E(t).replace(/\n/g, '<br>');
-      const stripConceptPrefix = s => String(s || '').replace(/^개념적\s*이해\s*[:：]?\s*/, '').replace(/^💡\s*/, '').trim();
       const compNames = ['창의융합적 사고', '자기관리', '공감소통', '공동체'];
       const compCells = compNames.map((n, i) => {
         const scores = [5, 4, 3, 2, 1].map(v => v === fr.competencies[i] ? `<b style="background:#1d4e3e;color:#fff">&nbsp;${v}&nbsp;</b>` : ` ${v} `).join('');
         return `<td class="c"><b>${n}</b><br>${scores}</td>`;
       }).join('');
-      const evalRowsHtml = d.evalRows.map((r, i) => `<tr><td class="c" style="background:#e5e7eb;font-weight:bold">${E(r.area).replace('·', '·<br>')}</td><td>${NL(pfText('eval-el-' + i, r.element))}</td><td>${NL(pfText('eval-hi-' + i, r.hi))}</td><td>${NL(pfText('eval-mid-' + i, r.mid))}</td><td>${NL(pfText('eval-low-' + i, r.low))}</td></tr>`).join('');
+      const evalRowsHtml = d.evalRows.map((r, i) => `<tr><td class="c h">${E(r.area)}</td><td>${NL(pfText('eval-el-' + i, r.element))}</td><td>${NL(pfText('eval-hi-' + i, r.hi))}</td><td>${NL(pfText('eval-mid-' + i, r.mid))}</td><td>${NL(pfText('eval-low-' + i, r.low))}</td></tr>`).join('');
       const stageDefs = [
         { key: 'read', name: '읽고', phases: [0], skills: ['질문 생성하기', '조사하기'], head: '', foot: '' },
-        { key: 'q1', name: '탐구하고 공유하고 1차', phases: [1], skills: ['조사하기', '자료·매체 활용하기', '의사소통하기'], head: '탐구질문❶ ' + pfText('exec-q1-head', '❓ ' + pfTrunc(d.phaseQuestions[0], 96)) + '\n', foot: '\n개념적 이해: ' + stripConceptPrefix(pfText('exec-concept1', pfText('concept1', d.concept1))) },
-        { key: 'q1b', name: '탐구하고 공유하고 2차', phases: [2], skills: ['비교·분석하기', '종합·정리하기', '의사소통하기'], head: '탐구질문❷ ' + pfText('exec-q2-head', '❓ ' + pfTrunc(d.phaseQuestions[1], 96)) + '\n', foot: '\n개념적 이해: ' + stripConceptPrefix(pfText('exec-concept2', pfText('concept2', d.concept2))) },
-        { key: 'q2', name: '탐구하고 공유하고 3차', phases: [3], skills: ['새롭게 생각하기', '검증·일반화하기', '의사소통하기'], head: '탐구질문❸ ' + pfText('exec-q3-head', '❓ ' + pfTrunc(d.phaseQuestions[2], 96)) + '\n', foot: '\n개념적 이해: ' + stripConceptPrefix(pfText('exec-concept3', pfText('concept3', d.concept3))) },
+        { key: 'q1', name: '탐구하고 공유하고 1차', phases: [1], skills: ['조사하기', '자료·매체 활용하기', '의사소통하기'], head: '탐구질문❶ ' + pfText('exec-q1-head', '❓ ' + pfTrunc(d.phaseQuestions[0], 96)) + '\n', foot: '\n개념적 이해: ' + pfText('concept1', '💡 ' + d.concept1) },
+        { key: 'q1b', name: '탐구하고 공유하고 2차', phases: [2], skills: ['비교·분석하기', '종합·정리하기', '의사소통하기'], head: '탐구질문❷ ' + pfText('exec-q2-head', '❓ ' + pfTrunc(d.phaseQuestions[1], 96)) + '\n', foot: '\n개념적 이해: ' + pfText('concept2', '💡 ' + d.concept2) },
+        { key: 'q2', name: '탐구하고 공유하고 3차', phases: [3], skills: ['새롭게 생각하기', '검증·일반화하기', '의사소통하기'], head: '탐구질문❸ ' + pfText('exec-q3-head', '❓ ' + pfTrunc(d.phaseQuestions[2], 96)) + '\n', foot: '\n개념적 이해: ' + pfText('concept3', '💡 ' + d.concept3) },
         { key: 'apply', name: '공유하고 적용하고', phases: [4], skills: ['삶과 연결하기', '성찰하기', '의사소통하기'], head: '', foot: '\n평가: ' + pfText('exec-eval', d.evalQuestion) }
       ];
+      const subjShort = state.step1.subjects.length > 2 ? state.step1.subjects.slice(0, 2).join('·') + ' 외' : d.subjText;
       const stageRowsHtml = stageDefs.map(sd => {
         const groups = pfLessonGroups(sd.phases);
         const acts = groups.map(g => `◎ ${g.title}${g.tag || ''}\n` + g.bullets.map(b => '· ' + b).join('\n')).join('\n');
@@ -6100,12 +5660,6 @@ ${before}
         return `<tr><td class="c" style="width:13%"><b>${sd.name}</b></td><td style="width:65%">${NL(sd.head + body + sd.foot)}</td><td style="width:22%">${sd.skills.map(E).join('<br>')}<br>□ 자료<br>${tools.length ? tools.map(t => '· ' + E(pfTrunc(t, 22))).join('<br>') : '· 탐구 기록장'}</td></tr>`;
       }).join('');
       const skills10 = ['질문 생성하기', '조사하기', '자료·매체 활용하기', '비교·분석하기', '종합·정리하기', '의사소통하기', '성찰하기', '삶과 연결하기', '새롭게 생각하기', '검증·일반화하기'];
-      const dqCount = d.designQuestions.length;
-      const dqConcepts = [d.concept1, d.concept2, d.concept3].slice(0, dqCount);
-      const qHeadCells = d.designQuestions.map((_, i) => `<th style="width:${Math.floor(100 / dqCount)}%">탐구 질문 ${['❶','❷','❸'][i]}</th>`).join('');
-      const qBodyCells = d.designQuestions.map((q, i) => `<td>${NL(pfText('q' + (i + 1), '❓ ' + pfTrunc(q, 96)))}</td>`).join('');
-      const cHeadCells = dqConcepts.map(() => `<th>개념적 이해</th>`).join('');
-      const cBodyCells = dqConcepts.map((c, i) => `<td>${NL(pfText('concept' + (i + 1), '💡 ' + c))}</td>`).join('');
       const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8">
 <title>${E(d.topic)}</title>
 <style>
@@ -6124,7 +5678,7 @@ h2 { font-size: 12pt; background: #fdeeda; padding: 4pt 6pt; margin: 8pt 0 4pt; 
 <tr><th style="width:14%">학년</th><td class="c" style="width:20%">${E(fr.gradeNum || '')}학년</td><th style="width:14%">기간</th><td class="c">${E(pfPeriodText())}</td></tr>
 <tr><th>프로젝트 핵심아이디어</th><td colspan="3">${NL(pfText('coreIdea', d.coreIdea))}</td></tr>
 <tr><th>미래역량 관련성</th><td colspan="3"><table style="margin:0"><tr>${compCells}</tr></table></td></tr>
-<tr><th>교과 및 창체 시수</th><td colspan="2">${NL(pfText('subjectHours', pfSubjectHours()))}</td><td class="c"><b>총 30차시</b></td></tr>
+<tr><th>교과 및 창체 시수</th><td colspan="2">${E(pfSubjectHours())}</td><td class="c"><b>총 30차시</b></td></tr>
 </table>
 <h2>개념기반 탐구 중심 프로젝트 설계</h2>
 <table>
@@ -6133,12 +5687,8 @@ h2 { font-size: 12pt; background: #fdeeda; padding: 4pt 6pt; margin: 8pt 0 4pt; 
 <tr><th>내용요소</th><td><b>지식·이해</b><br>${NL(pfText('content-know', d.content.know.map(x => '· ' + x).join('\n')))}</td><td colspan="2"><b>과정·기능</b><br>${NL(pfText('content-proc', d.content.proc.map(x => '· ' + x).join('\n')))}<br><b>가치·태도</b><br>${NL(pfText('content-value', d.content.value.map(x => '· ' + x).join('\n')))}</td></tr>
 <tr><th>프로젝트 핵심아이디어</th><td colspan="3">${NL(pfText('coreIdea2', d.coreIdea2))}</td></tr>
 <tr><th>개념적 렌즈</th><td colspan="3">${NL(pfText('lens', d.lens))}</td></tr>
-</table>
-<table>
-<tr>${qHeadCells}</tr>
-<tr>${qBodyCells}</tr>
-<tr>${cHeadCells}</tr>
-<tr>${cBodyCells}</tr>
+<tr><th>탐구 질문 ❶</th><td>${NL(pfText('q1', d.frameQ1.map(x => '❓ ' + pfTrunc(x, 96)).join('\n')))}</td><th>탐구 질문 ❷</th><td>${NL(pfText('q2', d.frameQ2.map(x => '❓ ' + pfTrunc(x, 96)).join('\n')))}</td></tr>
+<tr><th>개념적 이해</th><td>${NL(pfText('concept1', '💡 ' + d.concept1))}</td><th>개념적 이해</th><td>${NL(pfText('concept2', '💡 ' + d.concept2))}</td></tr>
 </table>
 <h2>평가 계획(GRASPS)</h2>
 <table>
@@ -6151,7 +5701,7 @@ h2 { font-size: 12pt; background: #fdeeda; padding: 4pt 6pt; margin: 8pt 0 4pt; 
 <tr><th>준거(S)</th><td>${NL(pfText('grasps-std', d.grasps.std.map((x, i) => (i + 1) + '. ' + x).join('\n')))}</td></tr>
 </table>
 <table>
-<tr><th colspan="2" style="width:34%">평가요소＼수준</th><th>잘함</th><th>보통</th><th>노력요함</th></tr>
+<tr><th style="width:12%">평가 영역</th><th style="width:22%">평가 내용</th><th>상</th><th>중</th><th>하</th></tr>
 ${evalRowsHtml}
 </table>
 <table><tr><th style="width:14%">기타 평가</th><td>${NL(pfText('otherEval', d.otherEval))}</td></tr></table>
@@ -6244,31 +5794,7 @@ ${stageRowsHtml}
       [u32(0x06054b50), u16(0), u16(0), u16(entries.length), u16(entries.length), u32(offset - centralStart), u32(centralStart), u16(0)].forEach(c => chunks.push(c));
       return new Blob(chunks, { type: 'application/hwp+zip' });
     }
-    function missingPhaseIndices() {
-      return [0, 1, 2, 3, 4].filter(i => (state.step3.lessonsByPhase[i] || []).length === 0);
-    }
-    function printPlanSafely() {
-      const missing = missingPhaseIndices();
-      if (missing.length > 0) {
-        openConfirm(
-          '미생성 구간 확인',
-          `아직 상세 차시가 생성되지 않은 구간이 ${missing.length}개 있습니다. 먼저 자동 채우기를 권장하지만, 현재 상태로 PDF 인쇄를 진행할까요?`,
-          () => { window.print(); }
-        );
-        return;
-      }
-      window.print();
-    }
-    async function exportHwpx(skipMissingGuard = false) {
-      const missing = missingPhaseIndices();
-      if (!skipMissingGuard && missing.length > 0) {
-        openConfirm(
-          '미생성 구간 확인',
-          `아직 상세 차시가 생성되지 않은 구간이 ${missing.length}개 있습니다. 빈 구간 없이 제출하려면 먼저 '미생성 구간 자동 채우기'를 눌러 주세요. 현재 상태로 HWPX를 내보낼까요?`,
-          () => { exportHwpx(true); }
-        );
-        return;
-      }
+    async function exportHwpx() {
       try {
         showToast('HWPX 제출용 파일을 만드는 중이에요…');
         const fr = ensureFrame(); const d = buildFrameData();
@@ -6283,11 +5809,10 @@ ${stageRowsHtml}
           const cells = [...rows[ri].children].filter(el => el.localName === 'tc');
           return cells[ci];
         };
-        const makePara = (template, line, forceCharPrId) => {
+        const makePara = (template, line) => {
           const p = template.cloneNode(true);
           [...p.getElementsByTagNameNS(HP, 'linesegarray')].forEach(el => el.remove());
           [...p.getElementsByTagNameNS(HP, 'tbl')].forEach(el => { const r = el.closest('run') || el.parentNode; if (r && r !== p) r.remove(); else el.remove(); });
-          [...p.getElementsByTagNameNS(HP, 'pic')].forEach(el => { const r = el.closest('run') || el.parentNode; if (r && r !== p) r.remove(); else el.remove(); });
           const ts = [...p.getElementsByTagNameNS(HP, 't')];
           if (ts.length) { ts[0].textContent = line; ts.slice(1).forEach(t => t.textContent = ''); }
           else {
@@ -6298,18 +5823,15 @@ ${stageRowsHtml}
             t.textContent = line;
             run.appendChild(t);
           }
-          if (forceCharPrId) {
-            [...p.children].filter(el => el.localName === 'run').forEach(r => r.setAttribute('charPrIDRef', forceCharPrId));
-          }
           return p;
         };
-        const setCell = (ti, ri, ci, text, forceCharPrId) => {
+        const setCell = (ti, ri, ci, text) => {
           const tc = cell(ti, ri, ci); if (!tc) return;
           const sub = [...tc.children].find(el => el.localName === 'subList'); if (!sub) return;
           const ps = [...sub.children].filter(el => el.localName === 'p'); if (!ps.length) return;
           const template = ps.find(p => p.getElementsByTagNameNS(HP, 't').length) || ps[0];
           ps.forEach(p => p.remove());
-          String(text == null ? '' : text).split('\n').forEach(line => sub.appendChild(makePara(template, line, forceCharPrId)));
+          String(text == null ? '' : text).split('\n').forEach(line => sub.appendChild(makePara(template, line)));
         };
         const setExecCell = (ri, text) => {
           const tc = cell(9, ri, 1); if (!tc) return;
@@ -6319,92 +5841,20 @@ ${stageRowsHtml}
           const keep = ps.filter(p => p.getElementsByTagNameNS(HP, 'tbl').length);
           const insertBefore = keep.length > 1 ? keep[keep.length - 1] : null;
           ps.forEach(p => { if (!keep.includes(p)) p.remove(); });
-          // v47: ◎ 활동명은 굵게(charPr 25), · 세부 활동은 굵게 해제(charPr 33)
           String(text).split('\n').forEach(line => {
-            const isHeading = /^\s*◎/.test(line);
-            const np = makePara(template, line, isHeading ? '25' : '33');
+            const np = makePara(template, line);
             if (insertBefore) sub.insertBefore(np, insertBefore); else sub.appendChild(np);
           });
         };
-        // v47: 원본 양식의 4대 미래역량(Table 1)과 10대 필수학습기능(Table 17) 이미지 노드 수집
-        const HC = 'http://www.hancom.co.kr/hwpml/2011/core';
-        let nextPicId = 2140000100;
-        const compNamesOrder = ['창의융합적 사고', '자기관리', '공감소통', '공동체'];
-        const compPicTemplates = {};
-        compNamesOrder.forEach((name, idx) => {
-          const tcComp = cell(1, 2, idx + 1);
-          const pic = tcComp && tcComp.getElementsByTagNameNS(HP, 'pic')[0];
-          if (pic) compPicTemplates[name] = pic.cloneNode(true);
-        });
-        const skillIdToName = {
-          image15: '질문 생성하기', image16: '조사하기', image14: '자료·매체 활용하기',
-          image21: '비교·분석하기', image19: '종합·정리하기', image11: '의사소통하기',
-          image20: '성찰하기', image17: '삶과 연결하기', image22: '새롭게 생각하기', image23: '검증·일반화하기'
-        };
-        const skillPicTemplates = {};
-        const t17Cell = cell(17, 1, 0);
-        if (t17Cell) {
-          [...t17Cell.getElementsByTagNameNS(HP, 'pic')].forEach(pic => {
-            const img = pic.getElementsByTagNameNS(HC, 'img')[0];
-            const ref = img && img.getAttribute('binaryItemIDRef');
-            if (ref && skillIdToName[ref]) skillPicTemplates[skillIdToName[ref]] = pic.cloneNode(true);
-          });
-        }
-        const clonePicNode = (tpl, scaleToExecComp) => {
-          const pic = tpl.cloneNode(true);
-          const uid = String(nextPicId++);
-          pic.setAttribute('id', uid);
-          pic.setAttribute('instid', String(nextPicId++));
-          if (scaleToExecComp) {
-            const ratio = 7177 / 8503;
-            const curSz = pic.getElementsByTagNameNS(HP, 'curSz')[0];
-            const origH = curSz ? parseInt(curSz.getAttribute('height') || '1729', 10) : 1729;
-            const newH = Math.round(origH * ratio);
-            if (curSz) { curSz.setAttribute('width', '7177'); curSz.setAttribute('height', String(newH)); }
-            const sz = pic.getElementsByTagNameNS(HP, 'sz')[0];
-            if (sz) { sz.setAttribute('width', '7178'); sz.setAttribute('height', String(newH + 1)); }
-            const rot = pic.getElementsByTagNameNS(HP, 'rotationInfo')[0];
-            if (rot) { rot.setAttribute('centerX', '3589'); rot.setAttribute('centerY', String(Math.round(newH / 2))); }
-            const sca = pic.getElementsByTagNameNS(HC, 'scaMatrix')[0];
-            if (sca) {
-              const e1 = parseFloat(sca.getAttribute('e1') || '1');
-              const e5 = parseFloat(sca.getAttribute('e5') || '1');
-              sca.setAttribute('e1', (e1 * ratio).toFixed(6));
-              sca.setAttribute('e5', (e5 * ratio).toFixed(6));
-            }
-          }
-          return pic;
-        };
-        const makePicPara = (template, picNodes) => {
-          const p = makePara(template, '', '24');
-          [...p.children].filter(el => el.localName === 'run').forEach(r => r.remove());
-          picNodes.forEach(pic => {
-            const run = doc.createElementNS(HP, 'hp:run');
-            run.setAttribute('charPrIDRef', '24');
-            run.appendChild(pic);
-            const t = doc.createElementNS(HP, 'hp:t');
-            run.appendChild(t);
-            p.appendChild(run);
-          });
-          return p;
-        };
-        const setMaterials = (ri, compName, skills, toolsText) => {
+        const setMaterials = (ri, text) => {
           const tc = cell(9, ri, 2); if (!tc) return;
           const sub = [...tc.children].find(el => el.localName === 'subList'); if (!sub) return;
           const ps = [...sub.children].filter(el => el.localName === 'p');
-          const template = ps.find(p => p.getElementsByTagNameNS(HP, 't').length) || ps[0]; if (!template) return;
-          ps.forEach(p => p.remove());
-          if (compName && compPicTemplates[compName]) {
-            sub.appendChild(makePicPara(template, [clonePicNode(compPicTemplates[compName], true)]));
-          }
-          const skillPics = (skills || []).map(sk => skillPicTemplates[sk] ? clonePicNode(skillPicTemplates[sk], false) : null).filter(Boolean);
-          if (skillPics.length) {
-            sub.appendChild(makePicPara(template, skillPics));
-          }
-          ['□ 자료', ...String(toolsText).split('\n')].forEach(line => sub.appendChild(makePara(template, line, '24')));
+          const textPs = ps.filter(p => [...p.getElementsByTagNameNS(HP, 't')].some(t => t.textContent.trim()));
+          const template = textPs[0] || ps[0]; if (!template) return;
+          textPs.forEach(p => p.remove());
+          String(text).split('\n').forEach(line => sub.appendChild(makePara(template, line)));
         };
-        const stripConceptPrefix = s => String(s || '').replace(/^개념적\s*이해\s*[:：]?\s*/, '').replace(/^💡\s*/, '').trim();
-        const stripQPrefix = s => String(s || '').replace(/^❓\s*/, '').trim();
         const grade = fr.gradeNum || '';
         const period = pfPeriodText();
         const period2 = pfPeriodText();
@@ -6413,125 +5863,41 @@ ${stageRowsHtml}
         setCell(1, 0, 1, grade ? grade + '학년' : '');
         setCell(1, 0, 3, period);
         setCell(1, 1, 1, pfText('coreIdea', d.coreIdea));
-        // v48: 미래역량관련성 5 4 3 2 1은 원형 문자 대신 일반 숫자로 표기하고 선택된 수치 칸에 주변 표색(#D1E4EA) 배경과 굵게 적용
+        const circled = { 5: '⑤', 4: '④', 3: '③', 2: '②', 1: '①' };
         for (let i = 0; i < 4; i++) for (let v = 5; v >= 1; v--) {
-          const ci = i * 5 + (5 - v);
-          const isSel = fr.competencies[i] === v;
-          const tcCompScore = cell(1, 3, ci);
-          if (tcCompScore) {
-            const isLast = ci === 19;
-            tcCompScore.setAttribute('borderFillIDRef', isSel ? (isLast ? '59' : '53') : (isLast ? '5' : '8'));
-          }
-          setCell(1, 3, ci, String(v), isSel ? '20' : '6');
+          setCell(1, 3, i * 5 + (5 - v), fr.competencies[i] === v ? circled[v] : String(v));
         }
-        setCell(1, 4, 1, pfText('subjectHours', pfSubjectHours()));
+        setCell(1, 4, 1, pfSubjectHours());
         setCell(3, 0, 1, `${grade}학년 ${fr.semester || ''}학기`.trim());
         setCell(3, 0, 3, period2);
-        const stdText = pfText('standards', d.standards);
-        setCell(3, 1, 2, stdText);
+        setCell(3, 1, 2, pfText('standards', d.standards));
         setCell(3, 3, 0, pfText('content-know', d.content.know.map(x => '∙ ' + x).join('\n')));
         setCell(3, 3, 1, pfText('content-proc', d.content.proc.map(x => '∙ ' + x).join('\n')));
         setCell(3, 3, 2, pfText('content-value', d.content.value.map(x => '∙ ' + x).join('\n')));
         setCell(4, 0, 1, pfText('coreIdea2', d.coreIdea2));
         setCell(4, 1, 1, pfText('lens', d.lens));
-        const has3 = d.designQuestions.length >= 3;
-        setCell(4, 3, 0, '탐구 질문 ❶');
-        setCell(4, 3, 1, '탐구 질문 ❷');
-        setCell(4, 3, 2, has3 ? '탐구 질문 ❸' : '');
-        setCell(4, 4, 0, pfText('q1', '❓ ' + pfTrunc(d.q1, 96)));
-        setCell(4, 4, 1, pfText('q2', '❓ ' + pfTrunc(d.q2, 96)));
-        setCell(4, 4, 2, has3 ? pfText('q3', '❓ ' + pfTrunc(d.q3, 96)) : '');
-        setCell(4, 6, 0, '개념적 이해');
-        setCell(4, 6, 1, '개념적 이해');
-        setCell(4, 6, 2, has3 ? '개념적 이해' : '');
+        setCell(4, 4, 0, '❓ ' + pfTrunc(d.q1, 96));
+        setCell(4, 4, 1, '❓ ' + pfTrunc(d.q2, 96));
+        setCell(4, 4, 2, d.q3 ? '❓ ' + pfTrunc(d.q3, 96) : '');
         setCell(4, 7, 0, pfText('concept1', '💡 ' + d.concept1));
         setCell(4, 7, 1, pfText('concept2', '💡 ' + d.concept2));
-        setCell(4, 7, 2, has3 ? pfText('concept3', '💡 ' + d.concept3) : '');
-        // v49: GRASPS(Table 5) + 평가 루브릭(Table 6) + 기타 평가(Table 7)가 반드시 같은 페이지(2쪽)에 들어가도록 최소 행 높이 정돈 및 내용 분량별 폰트 자동 조절
-        const setTableRowHeights = (ti, heights) => {
-          const tbl = tables[ti]; if (!tbl) return;
-          const rows = [...tbl.children].filter(el => el.localName === 'tr');
-          let sum = 0;
-          rows.forEach((tr, ri) => {
-            const h = heights[ri]; if (!h) return;
-            sum += h;
-            [...tr.children].filter(el => el.localName === 'tc').forEach(tc => {
-              const csz = [...tc.children].find(el => el.localName === 'cellSz');
-              if (csz) csz.setAttribute('height', String(h));
-            });
-          });
-          const tsz = [...tbl.children].find(el => el.localName === 'sz');
-          if (tsz && sum > 0) tsz.setAttribute('height', String(sum));
-        };
-        const gRowHeights = [3100, 4000, 2750, 2750, 4700, 5200, 5200]; // 합계 27700 (기존 34632 → 6932 절감)
-        setTableRowHeights(5, gRowHeights);
-        setTableRowHeights(6, [3100, 5800, 5800, 5800]);                // 합계 20500 (기존 23513 → 3013 절감)
-        setTableRowHeights(7, [2400, 5800]);                            // 합계  8200 (기존 10739 → 2539 절감)
-        // 3쪽 시작(Table 8: 개념기반 탐구 중심 프로젝트 실행)에 명시적 쪽 나누기 적용
-        let pT8 = tables[8];
-        while (pT8 && pT8.localName !== 'p') pT8 = pT8.parentNode;
-        if (pT8) pT8.setAttribute('pageBreak', '1');
-        // 2쪽 '기타 평가' 민트색 헤더(Table 7 r0 c0)도 12pt 굵게(charPr 54)로 통일
-        const tcOtherHead = cell(7, 0, 0);
-        if (tcOtherHead) {
-          [...tcOtherHead.getElementsByTagNameNS(HP, 'run')].forEach(r => r.setAttribute('charPrIDRef', '54'));
-        }
+        setCell(4, 7, 2, '💡 적용하고 성찰할 때 배움은 삶으로 이어진다.');
         const g = d.grasps;
-        const gTexts = [
-          pfText('grasps-task', g.task),
-          pfText('grasps-g', g.g),
-          pfText('grasps-r', g.r),
-          pfText('grasps-a', g.a),
-          pfText('grasps-s', g.s),
-          pfText('grasps-p', g.p),
-          pfText('grasps-std', g.std.map((x, i) => (i + 1) + '. ' + x).join('\n'))
-        ];
-        const estTextLines = (txt, h, widthUnits = 35000) => {
-          const cpl = Math.max(10, Math.floor(widthUnits / h));
-          return String(txt || '').split('\n').reduce((sum, ln) => sum + Math.max(1, Math.ceil(ln.length / cpl)), 0);
-        };
-        const gBodyTiers = [[950, '56'], [900, '57'], [850, '58'], [800, '59'], [750, '60'], [700, '61']];
-        const pickTier = (txt, maxH, tiers) => {
-          for (let i = 0; i < tiers.length; i++) {
-            const [h] = tiers[i];
-            if (estTextLines(txt, h) * h * 1.42 <= maxH - 420) return i;
-          }
-          return tiers.length - 1;
-        };
-        const gBodyIdx = gTexts.slice(1).map((t, idx) => pickTier(t, gRowHeights[idx + 1], gBodyTiers));
-        const calcGraspsTotalH = () => {
-          let tot = Math.max(gRowHeights[0], estTextLines(gTexts[0], 1200) * 1200 * 1.38 + 420);
-          gBodyIdx.forEach((ti, idx) => {
-            const h = gBodyTiers[ti][0];
-            tot += Math.max(gRowHeights[idx + 1], estTextLines(gTexts[idx + 1], h) * h * 1.42 + 420);
-          });
-          return tot;
-        };
-        while (calcGraspsTotalH() > 29500 && gBodyIdx.some(ti => ti < gBodyTiers.length - 1)) {
-          for (let i = 0; i < gBodyIdx.length; i++) {
-            if (gBodyIdx[i] < gBodyTiers.length - 1) gBodyIdx[i]++;
-          }
-        }
-        // 수행과제 내용 칸(Table 5 r0 c1)은 민트색 배경이므로 12pt 굵게(charPr 54) 유지
-        setCell(5, 0, 1, gTexts[0], '54');
-        for (let i = 0; i < 6; i++) setCell(5, i + 1, 1, gTexts[i + 1], gBodyTiers[gBodyIdx[i]][1]);
-        // v46: Table 6 공식 양식의 고정 헤더(평가요소＼수준·잘함·보통·노력요함)와 좌측 회색 영역(지식·이해 / 과정·기능 / 가치·태도)은 원본 그대로 유지하고 내용 칸(1~4열)만 채운다
-        const rubricTexts = [];
+        setCell(5, 0, 1, pfText('grasps-task', g.task));
+        setCell(5, 1, 1, pfText('grasps-g', g.g));
+        setCell(5, 2, 1, pfText('grasps-r', g.r));
+        setCell(5, 3, 1, pfText('grasps-a', g.a));
+        setCell(5, 4, 1, pfText('grasps-s', g.s));
+        setCell(5, 5, 1, pfText('grasps-p', g.p));
+        setCell(5, 6, 1, pfText('grasps-std', g.std.map((x, i) => (i + 1) + '. ' + x).join('\n')));
         d.evalRows.forEach((r, i) => {
-          const vals = [
-            pfText('eval-el-' + i, r.element),
-            pfText('eval-hi-' + i, r.hi),
-            pfText('eval-mid-' + i, r.mid),
-            pfText('eval-low-' + i, r.low)
-          ];
-          rubricTexts.push(vals);
-          setCell(6, i + 1, 1, vals[0]);
-          setCell(6, i + 1, 2, vals[1]);
-          setCell(6, i + 1, 3, vals[2]);
-          setCell(6, i + 1, 4, vals[3]);
+          setCell(6, i + 1, 1, pfText('eval-el-' + i, r.element));
+          setCell(6, i + 1, 2, pfText('eval-hi-' + i, r.hi));
+          setCell(6, i + 1, 3, pfText('eval-mid-' + i, r.mid));
+          setCell(6, i + 1, 4, pfText('eval-low-' + i, r.low));
         });
-        const otherEvalText = pfText('otherEval', d.otherEval);
-        setCell(7, 1, 0, otherEvalText);
+        setCell(7, 1, 0, pfText('otherEval', d.otherEval));
+        const subjShort = state.step1.subjects.length > 2 ? state.step1.subjects.slice(0, 2).join('·') + ' 외' : d.subjText;
         const execText = (phaseIdxs, key) => {
           const groups = pfLessonGroups(phaseIdxs);
           const acts = groups.map(gr => `◎ ${gr.title}${gr.tag || ''}\n` + gr.bullets.map(b => '· ' + b).join('\n')).join('\n');
@@ -6539,86 +5905,32 @@ ${stageRowsHtml}
         };
         const matText = phaseIdxs => {
           const tools = pfTools(phaseIdxs);
-          return tools.length ? tools.map(t => '· ' + pfTrunc(t, 22)).join('\n') : '· 탐구 기록장';
+          return tools.length ? tools.map(t => '□ ' + pfTrunc(t, 22)).join('\n') : '□ 탐구 기록장';
         };
-        setExecCell(1, execText([0], 'exec-read')); setMaterials(1, '창의융합적 사고', ['질문 생성하기', '조사하기'], matText([0]));
-        setExecCell(2, execText([1], 'exec-q1')); setMaterials(2, '공감소통', ['조사하기', '자료·매체 활용하기', '의사소통하기'], matText([1]));
-        setExecCell(3, execText([2], 'exec-q1b')); setMaterials(3, '창의융합적 사고', ['비교·분석하기', '종합·정리하기', '의사소통하기'], matText([2]));
-        setExecCell(5, execText([3], 'exec-q2')); setMaterials(5, '자기관리', ['새롭게 생각하기', '검증·일반화하기', '의사소통하기'], matText([3]));
-        setExecCell(6, execText([4], 'exec-apply')); setMaterials(6, '공동체', ['삶과 연결하기', '성찰하기', '의사소통하기'], matText([4]));
-        // v45: 실행표 탐구질문❶❷❸ 라벨 오타(Table 14) 수정 및 overrides/concept3 완전 동기화
-        setCell(10, 0, 0, '탐구질문❶');
-        setCell(10, 0, 1, '❓ ' + stripQPrefix(pfText('exec-q1-head', pfTrunc(d.phaseQuestions[0], 96))));
-        setCell(11, 0, 0, '개념적 이해: ' + stripConceptPrefix(pfText('exec-concept1', pfText('concept1', d.concept1))));
-        setCell(12, 0, 0, '탐구질문❷');
-        setCell(12, 0, 1, '❓ ' + stripQPrefix(pfText('exec-q2-head', pfTrunc(d.phaseQuestions[1], 96))));
-        setCell(13, 0, 0, '개념적 이해: ' + stripConceptPrefix(pfText('exec-concept2', pfText('concept2', d.concept2))));
-        setCell(14, 0, 0, '탐구질문❸');
-        setCell(14, 0, 1, '❓ ' + stripQPrefix(pfText('exec-q3-head', pfTrunc(d.phaseQuestions[2], 96))));
-        setCell(15, 0, 0, '개념적 이해: ' + stripConceptPrefix(pfText('exec-concept3', pfText('concept3', d.concept3))));
+        setExecCell(1, execText([0], 'exec-read')); setMaterials(1, matText([0]));
+        setExecCell(2, execText([1], 'exec-q1')); setMaterials(2, matText([1]));
+        setExecCell(3, execText([2], 'exec-q1b')); setMaterials(3, matText([2]));
+        setExecCell(5, execText([3], 'exec-q2')); setMaterials(5, matText([3]));
+        setExecCell(6, execText([4], 'exec-apply')); setMaterials(6, matText([4]));
+        setCell(10, 0, 1, pfTrunc(d.phaseQuestions[0], 96));
+        setCell(11, 0, 0, '개념적 이해: ' + d.concept1);
+        setCell(12, 0, 1, pfTrunc(d.phaseQuestions[1], 96));
+        setCell(13, 0, 0, '개념적 이해: ' + d.concept2);
+        setCell(14, 0, 1, pfTrunc(d.phaseQuestions[2], 96));
+        setCell(15, 0, 0, '개념적 이해: 적용하고 성찰할 때 배움은 삶으로 이어진다.');
         setCell(16, 0, 1, pfText('exec-eval', d.evalQuestion));
-        // v47: Table 17(10대 필수학습기능)은 원본 10개 이미지 아이콘을 그대로 유지(텍스트로 덮어쓰지 않음)
+        setCell(17, 1, 0, '질문 생성하기 · 조사하기 · 자료·매체 활용하기 · 비교·분석하기 · 종합·정리하기 · 의사소통하기 · 성찰하기 · 삶과 연결하기 · 새롭게 생각하기 · 검증·일반화하기');
         const newXml = new XMLSerializer().serializeToString(doc);
         secEntry.data = new TextEncoder().encode('<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>' + newXml.replace(/^<\?xml[^>]*\?>/, ''));
         const headEntry = entries.find(e => e.name === 'Contents/header.xml');
         if (headEntry && headEntry.data) {
           let hx = new TextDecoder().decode(headEntry.data);
-          // 1) HY헤드라인M(틀·제목용)은 그대로 유지하고, 그 외 본문/칸 폰트(대체 폰트 포함)는 함초롬돋움으로 통일
-          hx = hx.replace(/<hh:font\s+id="(\d+)"\s+face="([^"]+)"\s+type="[^"]+"/g, (m, id, face) =>
-            face === 'HY헤드라인M' ? m : `<hh:font id="${id}" face="함초롬돋움" type="TTF"`
-          );
-          hx = hx.replace(/<hh:substFont\s+face="[^"]+"/g, '<hh:substFont face="함초롬돋움"');
-          // 2) 줄간격 125%로 정돈
           hx = hx.replace(/lineSpacing type="PERCENT" value="160"/g, 'lineSpacing type="PERCENT" value="125"');
-          // 3) 교과 및 창체 시수(charPr 52) 빨간색 → 검정색
-          hx = hx.replace(/(<hh:charPr id="52"[^>]*textColor=")#FF0000(")/i, '$1#000000$2');
-          // 4) v49: 민트색(#D1E4EA) 헤더 11pt 이상 유지(GRASPS 페이지 민트색 12pt 고정), 성취기준/루브릭/기타평가 분량별 자동 보정
-          const stdLines850 = estTextLines(stdText, 850, 36500);
-          const stdH = stdLines850 <= 8 ? '850' : (stdLines850 <= 10 ? '800' : '750');
-          // 루브릭(Table 6) 3행이 2쪽 안에 안정적으로 들어가도록 charPr 49 크기 자동 보정
-          let rubricH = '800';
-          for (const cand of [850, 800, 750, 700]) {
-            const rubSum = rubricTexts.reduce((acc, row) => {
-              const maxL = Math.max(
-                estTextLines(row[0], cand, 7400),
-                estTextLines(row[1], cand, 10200),
-                estTextLines(row[2], cand, 10200),
-                estTextLines(row[3], cand, 10200)
-              );
-              return acc + Math.max(5800, maxL * cand * 1.42 + 420);
-            }, 3100);
-            rubricH = String(cand);
-            if (rubSum <= 22000) break;
-          }
-          const otherLines850 = estTextLines(otherEvalText, 850, 44000);
-          const otherH = otherLines850 <= 4 ? '850' : (otherLines850 <= 6 ? '800' : '750');
-          const mint12Ids = new Set(['14', '16', '38', '50', '54']);
-          const mint11Ids = new Set(['20', '22', '48']);
           hx = hx.replace(/charPr id="(\d+)" height="(\d+)"/g, (m, id, h) => {
-            if (mint12Ids.has(id)) return `charPr id="${id}" height="1200"`;
-            if (mint11Ids.has(id)) return `charPr id="${id}" height="1100"`;
-            if (id === '47') return `charPr id="47" height="${stdH}"`;
-            if (id === '46') return 'charPr id="46" height="900"';
-            if (id === '49') return `charPr id="49" height="${rubricH}"`;
-            if (id === '30') return `charPr id="30" height="${otherH}"`;
             const n = parseInt(h, 10);
             const nh = n >= 850 && n <= 1200 ? Math.max(800, Math.round(n * 0.88 / 50) * 50) : n;
             return `charPr id="${id}" height="${nh}"`;
           });
-          // 5) v48: 연하늘색(#D1E4EA) 및 회색(#E5E5E5) 표 헤더 칸의 글씨(charPr 14,16,38,48,50) 모두 굵게 적용
-          hx = hx.replace(/<hh:charPr id="(14|16|38|48|50)"[\s\S]*?<\/hh:charPr>/g, m =>
-            m.includes('<hh:bold') ? m : m.replace('<hh:strikeout', '<hh:bold/><hh:strikeout')
-          );
-          // 6) v48: 미래역량 맨 오른쪽 끝 칸(c19) 선택 시 사용할 #D1E4EA borderFill(id="59") 추가
-          const bf59 = '<hh:borderFill id="59" threeD="0" shadow="0" centerLine="NONE" breakCellSeparateLine="0"><hh:slash type="NONE" Crooked="0" isCounter="0"/><hh:backSlash type="NONE" Crooked="0" isCounter="0"/><hh:leftBorder type="SOLID" width="0.12 mm" color="#808080"/><hh:rightBorder type="NONE" width="0.4 mm" color="#808080"/><hh:topBorder type="SOLID" width="0.12 mm" color="#808080"/><hh:bottomBorder type="SOLID" width="0.12 mm" color="#808080"/><hh:diagonal type="SOLID" width="0.1 mm" color="#000000"/><hc:fillBrush><hc:winBrush faceColor="#D1E4EA" hatchColor="#000000" alpha="0"/></hc:fillBrush></hh:borderFill>';
-          hx = hx.replace(/<hh:borderFills itemCnt="58">/, '<hh:borderFills itemCnt="59">').replace('</hh:borderFills>', bf59 + '</hh:borderFills>');
-          // 7) v48: GRASPS 내용 분량별 동적 폰트 크기용 charPr(56~61, 함초롬돋움) 추가
-          const mkCp = (id, h, sp, bold) => `<hh:charPr id="${id}" height="${h}" textColor="#000000" shadeColor="none" useFontSpace="0" useKerning="0" symMark="NONE" borderFillIDRef="6"><hh:fontRef hangul="2" latin="2" hanja="2" japanese="2" other="2" symbol="2" user="2"/><hh:ratio hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/><hh:spacing hangul="${sp}" latin="${sp}" hanja="${sp}" japanese="${sp}" other="${sp}" symbol="${sp}" user="${sp}"/><hh:relSz hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/><hh:offset hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/>${bold ? '<hh:bold/>' : ''}<hh:strikeout shape="3D" color="#000000"/></hh:charPr>`;
-          const extraCps = [
-            mkCp(56, 950, -2, false), mkCp(57, 900, -2, false), mkCp(58, 850, -3, false),
-            mkCp(59, 800, -3, false), mkCp(60, 750, -4, false), mkCp(61, 700, -4, false)
-          ].join('');
-          hx = hx.replace(/<hh:charProperties itemCnt="56">/, '<hh:charProperties itemCnt="62">').replace('</hh:charProperties>', extraCps + '</hh:charProperties>');
           headEntry.data = new TextEncoder().encode(hx);
         }
         const blob = await zipStored(entries);
@@ -6635,39 +5947,32 @@ ${stageRowsHtml}
     async function aiPolishFrame() {
       if (!state.apiKey) { showToast('설정에서 본인 Gemini API 키를 먼저 넣어 주세요.', 'warn'); return; }
       const d = buildFrameData();
-      const has3 = d.designQuestions.length >= 3;
       showToast('AI가 문장을 다듬는 중이에요…');
-      const prompt = `다음은 초등학교 프로젝트 계획서의 문장들입니다. 의미와 내용은 바꾸지 말고, 어색한 한국어 표현·조사 오류·같은 말 반복을 다듬되, 핵심아이디어는 [개념 A]+[강력한 동사]+[개념 B] 일반화 한 문장(고유명사·당위 표현 금지), 탐구질문은 선택한 개념적 렌즈마다 하나씩 구체화하고 유형 표기는 넣지 마세요. 성취기준 원문은 포함돼 있지 않으니 건드릴 일이 없습니다.
+      const prompt = `다음은 초등학교 프로젝트 계획서의 문장들입니다. 의미와 내용은 바꾸지 말고, 어색한 한국어 표현·조사 오류·같은 말 반복을 다듬되, 핵심아이디어는 [개념 A]+[강력한 동사]+[개념 B] 일반화 한 문장(고유명사·당위 표현 금지), 탐구질문은 선택한 개념적 렌즈마다 하나씩, 렌즈의 핵심 질문을 주제 맥락에 맞게 구체화하고 유형 표기는 넣지 마세요. 성취기준 원문은 포함돼 있지 않으니 건드릴 일이 없습니다.
 반드시 아래 JSON 형식으로만 답하세요.
-${has3
-  ? '{"topic":"다듬은 제목","coreIdea":"다듬은 핵심아이디어","q1":"다듬은 탐구질문1","q2":"다듬은 탐구질문2","q3":"다듬은 탐구질문3","graspsTask":"다듬은 수행과제"}'
-  : '{"topic":"다듬은 제목","coreIdea":"다듬은 핵심아이디어","q1":"다듬은 탐구질문1","q2":"다듬은 탐구질문2","graspsTask":"다듬은 수행과제"}'}
+{"topic":"다듬은 제목","coreIdea":"다듬은 핵심아이디어","q1":"다듬은 탐구질문1","q2":"다듬은 탐구질문2","graspsTask":"다듬은 수행과제"}
 
-제목: ${pfText('topic', d.topic)}
-핵심아이디어: ${pfText('coreIdea', d.coreIdea)}
-탐구질문1: ${pfText('q1', d.q1)}
-탐구질문2: ${pfText('q2', d.q2)}
-${has3 ? `탐구질문3: ${pfText('q3', d.q3)}\n` : ''}수행과제: ${pfText('grasps-task', d.grasps.task)}`;
+제목: ${d.topic}
+핵심아이디어: ${d.coreIdea}
+탐구질문1: ${d.q1}
+탐구질문2: ${d.q2}
+수행과제: ${d.grasps.task}`;
       const res = await callGeminiJSON(prompt);
       if (!res) return;
-      const changes = [
-        { label: '제목', before: pfText('topic', d.topic), after: res.topic },
-        { label: '핵심아이디어', before: pfText('coreIdea', d.coreIdea), after: res.coreIdea },
-        { label: '탐구질문1', before: pfText('q1', d.q1), after: res.q1 },
-        { label: '탐구질문2', before: pfText('q2', d.q2), after: res.q2 }
-      ];
-      if (has3) changes.push({ label: '탐구질문3', before: pfText('q3', d.q3), after: res.q3 });
-      changes.push({ label: 'GRASPS 수행과제', before: pfText('grasps-task', d.grasps.task), after: res.graspsTask });
-      const ok = await confirmAiChanges('AI 문장 보정 변경 확인', changes);
+      const ok = await confirmAiChanges('AI 문장 보정 변경 확인', [
+        { label: '제목', before: d.topic, after: res.topic },
+        { label: '핵심아이디어', before: d.coreIdea, after: res.coreIdea },
+        { label: '탐구질문1', before: d.q1, after: res.q1 },
+        { label: '탐구질문2', before: d.q2, after: res.q2 },
+        { label: 'GRASPS 수행과제', before: d.grasps.task, after: res.graspsTask }
+      ]);
       if (!ok) { showToast('AI 보정을 취소했어요. 기존 내용이 유지돼요.'); return; }
       const fr = ensureFrame();
-      const withQ = s => /^❓/.test(String(s).trim()) ? String(s).trim() : '❓ ' + String(s).trim();
-      if (res.topic) fr.overrides.topic = String(res.topic).trim();
-      if (res.coreIdea) { fr.overrides.coreIdea = String(res.coreIdea).trim(); fr.overrides.coreIdea2 = String(res.coreIdea).trim(); }
-      if (res.q1) { fr.overrides.q1 = withQ(res.q1); fr.overrides['exec-q1-head'] = withQ(res.q1); }
-      if (res.q2) { fr.overrides.q2 = withQ(res.q2); fr.overrides['exec-q2-head'] = withQ(res.q2); }
-      if (has3 && res.q3) { fr.overrides.q3 = withQ(res.q3); fr.overrides['exec-q3-head'] = withQ(res.q3); }
-      if (res.graspsTask) fr.overrides['grasps-task'] = String(res.graspsTask).trim();
+      if (res.topic) fr.overrides.topic = String(res.topic);
+      if (res.coreIdea) { fr.overrides.coreIdea = String(res.coreIdea); fr.overrides.coreIdea2 = String(res.coreIdea); }
+      if (res.q1) fr.overrides.q1 = '❓ ' + String(res.q1);
+      if (res.q2) fr.overrides.q2 = '❓ ' + String(res.q2);
+      if (res.graspsTask) fr.overrides['grasps-task'] = String(res.graspsTask);
       saveState(); render();
       showToast('AI 문장 보정이 적용됐어요. 틀 칸을 눌러 직접 고칠 수도 있어요.');
     }
@@ -6679,18 +5984,17 @@ ${has3 ? `탐구질문3: ${pfText('q3', d.q3)}\n` : ''}수행과제: ${pfText('g
       const periodTxt = escapeHtml(pfPeriodText());
       const periodTxt2 = escapeHtml(pfPeriodText());
       const compCells = FRAME_COMPETENCIES.map((name, i) => `<td>
-          ${pfCompImg(name)}
+          <div class="pf-comp-name">${name}</div>
           <div class="pf-scores">${[5, 4, 3, 2, 1].map(n => `<button type="button" class="${fr.competencies[i] === n ? 'on' : ''}" onclick="setCompetency(${i}, ${n})" title="${name} 관련성 ${n}">${n}</button>`).join('')}</div>
         </td>`).join('');
       const evalBody = d.evalRows.map((r, i) => `<tr>
-          <th style="background:#e5e7eb;color:#1f2937;vertical-align:middle">${r.area.replace('·', '·<br>')}</th>
+          <th>${r.area.replace('·', '<br>')}</th>
           <td>${pfCell('eval-el-' + i, escapeHtml(r.element))}</td>
           <td>${pfCell('eval-hi-' + i, escapeHtml(r.hi))}</td>
           <td>${pfCell('eval-mid-' + i, escapeHtml(r.mid))}</td>
           <td>${pfCell('eval-low-' + i, escapeHtml(r.low))}</td>
         </tr>`).join('');
       const execHead = `<tr><th style="width:15%">탐구<br>단계</th><th style="width:63%">교수·학습 활동 및 평가</th><th style="width:22%">대구미래역량<br>필수학습기능<br>□ 자료</th></tr>`;
-      const arrowRow = `<div style="display:grid;grid-template-columns:repeat(${d.designQuestions.length},1fr);text-align:center;font-size:0.85cqw;line-height:0.65;color:#333">${d.designQuestions.map(() => '<span>↓</span>').join('')}</div>`;
       return `
       <div class="pf-wrap">
         <!-- 1쪽: 설계(좌) + 평가 계획(우) -->
@@ -6736,7 +6040,7 @@ ${has3 ? `탐구질문3: ${pfText('q3', d.q3)}\n` : ''}수행과제: ${pfText('g
               <tr>${d.designQuestions.map((q, i) => `<th style="width:${100 / d.designQuestions.length}%">탐구 질문 ${['❶','❷','❸'][i]}</th>`).join('')}</tr>
               <tr>${d.designQuestions.map((q, i) => `<td>${pfCell('q' + (i + 1), '❓ ' + escapeHtml(pfTrunc(q, 96)))}</td>`).join('')}</tr>
             </table>
-            ${arrowRow}
+            <div class="pf-arrow">↓&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;↓</div>
             <table class="pf-t pf-grow">
               <tr>${d.designQuestions.map(() => `<th style="width:${100 / d.designQuestions.length}%">개념적 이해</th>`).join('')}</tr>
               <tr>${[d.concept1, d.concept2, d.concept3].slice(0, d.designQuestions.length).map((c, i) => `<td>${pfCell('concept' + (i + 1), '💡 ' + escapeHtml(c))}</td>`).join('')}</tr>
@@ -6754,8 +6058,8 @@ ${has3 ? `탐구질문3: ${pfText('q3', d.q3)}\n` : ''}수행과제: ${pfText('g
               <tr><th>준거(S)</th><td>${pfCell('grasps-std', d.grasps.std.map((x, i) => `${i + 1}. ${escapeHtml(x)}`).join('<br>'))}</td></tr>
             </table>
             <table class="pf-t pf-grow">
-              <colgroup><col style="width:11%"><col style="width:20%"><col style="width:23%"><col style="width:23%"><col style="width:23%"></colgroup>
-              <tr><th colspan="2">평가요소＼수준</th><th>잘함</th><th>보통</th><th>노력요함</th></tr>
+              <colgroup><col style="width:13%"><col style="width:18%"><col style="width:23%"><col style="width:23%"><col style="width:23%"></colgroup>
+              <tr><th colspan="2">평가 영역＼수준</th><th>상</th><th>중</th><th>하</th></tr>
               ${evalBody}
             </table>
             <table class="pf-t pf-grow">
@@ -6770,11 +6074,11 @@ ${has3 ? `탐구질문3: ${pfText('q3', d.q3)}\n` : ''}수행과제: ${pfText('g
             <div class="pf-sec">개념기반 탐구 중심 프로젝트 실행</div>
             <table class="pf-t pf-grow">
               ${execHead}
-              ${pfStageRow('read', '읽고', [0], '창의융합적 사고', ['질문 생성하기', '조사하기'], '', '')}
-              ${pfStageRow('q1', '탐구하고<br>공유하고<br>1차', [1], '공감소통', ['조사하기', '자료·매체 활용하기', '의사소통하기'],
+              ${pfStageRow('read', '읽고', [0], ['질문 생성하기', '조사하기'], '', '')}
+              ${pfStageRow('q1', '탐구하고<br>공유하고<br>1차', [1], ['조사하기', '자료·매체 활용하기', '의사소통하기'],
                 `<div class="pf-qbox"><b>탐구질문❶</b>${pfCell('exec-q1-head', '❓ ' + escapeHtml(pfTrunc(d.phaseQuestions[0], 96)))}</div>`,
                 `<div class="pf-ibox">${pfCell('exec-concept1', '<b>개념적 이해:</b> ' + escapeHtml(d.concept1))}</div>`)}
-              ${pfStageRow('q1b', '탐구하고<br>공유하고<br>2차', [2], '창의융합적 사고', ['비교·분석하기', '종합·정리하기', '의사소통하기'],
+              ${pfStageRow('q1b', '탐구하고<br>공유하고<br>2차', [2], ['비교·분석하기', '종합·정리하기', '의사소통하기'],
                 `<div class="pf-qbox"><b>탐구질문❷</b>${pfCell('exec-q2-head', '❓ ' + escapeHtml(pfTrunc(d.phaseQuestions[1], 96)))}</div>`,
                 `<div class="pf-ibox">${pfCell('exec-concept2', '<b>개념적 이해:</b> ' + escapeHtml(d.concept2))}</div>`)}
             </table>
@@ -6782,90 +6086,64 @@ ${has3 ? `탐구질문3: ${pfText('q3', d.q3)}\n` : ''}수행과제: ${pfText('g
           <div class="pf-col">
             <table class="pf-t pf-grow">
               ${execHead}
-              ${pfStageRow('q2', '탐구하고<br>공유하고<br>3차', [3], '자기관리', ['새롭게 생각하기', '검증·일반화하기', '의사소통하기'],
+              ${pfStageRow('q2', '탐구하고<br>공유하고<br>3차', [3], ['새롭게 생각하기', '검증·일반화하기', '의사소통하기'],
                 `<div class="pf-qbox"><b>탐구질문❸</b>${pfCell('exec-q3-head', '❓ ' + escapeHtml(pfTrunc(d.phaseQuestions[2], 96)))}</div>`,
                 `<div class="pf-ibox">${pfCell('exec-concept3', '<b>개념적 이해:</b> ' + escapeHtml(d.concept3))}</div>`)}
-              ${pfStageRow('apply', '공유하고<br>적용하고', [4], '공동체', ['삶과 연결하기', '성찰하기', '의사소통하기'], '',
+              ${pfStageRow('apply', '공유하고<br>적용하고', [4], ['삶과 연결하기', '성찰하기', '의사소통하기'], '',
                 `<div class="pf-ibox"><b>평가</b> ${pfCell('exec-eval', escapeHtml(d.evalQuestion))}</div>`)}
             </table>
             <table class="pf-t">
               <tr><th>10대 필수학습기능</th></tr>
-              <tr><td><div class="pf-skills" style="justify-content:center">${FRAME_SKILLS.map(sk => pfSkillImg(sk, '2.15cqw')).join('')}</div></td></tr>
+              <tr><td><div class="pf-skills">${FRAME_SKILLS.map(sk => `<span>${sk}</span>`).join('')}</div></td></tr>
             </table>
           </div>
         </div>
       </div>`;
     }
-    function copyTextReliable(text, successMsg, failMsg) {
-      if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopy(text, successMsg, failMsg));
-      } else {
-        fallbackCopy(text, successMsg, failMsg);
-      }
-    }
-    function fallbackCopy(text, successMsg, failMsg) {
-      const textarea = document.createElement('textarea');
-      textarea.value = text;
-      textarea.style.position = 'fixed'; textarea.style.opacity = '0';
-      document.body.appendChild(textarea); textarea.select();
-      try { document.execCommand('copy'); showToast(successMsg); }
-      catch (e) { showToast(failMsg, 'error'); }
-      document.body.removeChild(textarea);
-    }
     function copyFrameText() {
       const d = buildFrameData();
       const fr = ensureFrame();
-      const execLines = (key, phaseIdxs) => {
-        const groups = pfLessonGroups(phaseIdxs);
-        const acts = groups.map(g => `◎ ${g.title}${g.tag || ''}\n` + g.bullets.map(b => '· ' + b).join('\n')).join('\n');
-        return pfText(key, acts);
-      };
+      const ov = (k, fallback) => fr.overrides[k] || fallback;
       const lines = [
         `[개념기반 탐구 중심 프로젝트 설계]`,
-        `주제: ${pfText('topic', d.topic)}`,
-        `프로젝트 핵심아이디어: ${pfText('coreIdea', d.coreIdea)}`,
+        `주제: ${ov('topic', d.topic)}`,
+        `프로젝트 핵심아이디어: ${ov('coreIdea', d.coreIdea)}`,
         `미래역량 관련성: ${FRAME_COMPETENCIES.map((n, i) => `${n} ${fr.competencies[i]}`).join(' / ')}`,
-        `교과 및 창체 시수: ${pfText('subjectHours', pfSubjectHours())} (총 30차시)`,
-        `성취기준: ${pfText('standards', d.standards)}`,
-        `개념적 렌즈: ${pfText('lens', d.lens)}`,
-        ...d.designQuestions.map((q, i) => `탐구 질문 ${i + 1}: ${pfText('q' + (i + 1), q)}`),
-        ...[d.concept1, d.concept2, d.concept3].slice(0, d.designQuestions.length).map((c, i) => `개념적 이해 ${i + 1}: ${pfText('concept' + (i + 1), c)}`),
+        `교과 및 창체 시수: ${ov('subjectHours', pfSubjectHours())} (총 30차시)`,
+        `성취기준: ${ov('standards', d.standards)}`,
+        `개념적 렌즈: ${ov('lens', d.lens)}`,
+        `탐구 질문 1: ${d.q1}`,
+        `탐구 질문 2: ${d.q2}`,
+        `개념적 이해 1: ${ov('concept1', d.concept1)}`,
+        `개념적 이해 2: ${ov('concept2', d.concept2)}`,
         ``, `[평가 계획(GRASPS)]`,
-        `수행과제: ${pfText('grasps-task', d.grasps.task)}`,
+        `수행과제: ${ov('grasps-task', d.grasps.task)}`,
         `핵심 개념: ${d.grasps.concepts}`,
-        `목표(G): ${pfText('grasps-g', d.grasps.g)}`,
-        `역할(R): ${pfText('grasps-r', d.grasps.r)}`,
-        `청중(A): ${pfText('grasps-a', d.grasps.a)}`,
-        `상황(S): ${pfText('grasps-s', d.grasps.s)}`,
-        `결과물(P): ${pfText('grasps-p', d.grasps.p)}`,
-        `준거(S): ${pfText('grasps-std', d.grasps.std.map((x, i) => `${i + 1}. ${x}`).join(' / '))}`,
+        `목표(G): ${ov('grasps-g', d.grasps.g)}`,
+        `역할(R): ${ov('grasps-r', d.grasps.r)}`,
+        `청중(A): ${ov('grasps-a', d.grasps.a)}`,
+        `상황(S): ${ov('grasps-s', d.grasps.s)}`,
+        `결과물(P): ${ov('grasps-p', d.grasps.p)}`,
+        `준거(S): ${d.grasps.std.join(' / ')}`,
         ``, `[평가요소·수준]`,
-        ...d.evalRows.map((r, i) => `${r.area} | ${pfText('eval-el-' + i, r.element)} | 잘함: ${pfText('eval-hi-' + i, r.hi)} | 보통: ${pfText('eval-mid-' + i, r.mid)} | 노력요함: ${pfText('eval-low-' + i, r.low)}`),
-        `기타 평가: ${pfText('otherEval', d.otherEval)}`,
-        ``, `[개념기반 탐구 중심 프로젝트 실행]`,
-        `1. 읽고\n${execLines('exec-read', [0])}`,
-        `\n2. 탐구하고 공유하고 1차 (${pfText('exec-q1-head', d.phaseQuestions[0])})\n${execLines('exec-q1', [1])}\n${pfText('exec-concept1', '개념적 이해: ' + d.concept1)}`,
-        `\n3. 탐구하고 공유하고 2차 (${pfText('exec-q2-head', d.phaseQuestions[1])})\n${execLines('exec-q1b', [2])}\n${pfText('exec-concept2', '개념적 이해: ' + d.concept2)}`,
-        `\n4. 탐구하고 공유하고 3차 (${pfText('exec-q3-head', d.phaseQuestions[2])})\n${execLines('exec-q2', [3])}\n${pfText('exec-concept3', '개념적 이해: ' + d.concept3)}`,
-        `\n5. 공유하고 적용하고\n${execLines('exec-apply', [4])}\n평가: ${pfText('exec-eval', d.evalQuestion)}`
+        ...d.evalRows.map(r => `${r.area} | ${r.question} | 상: ${r.hi} | 중: ${r.mid} | 하: ${r.low}`),
+        `기타 평가: ${normalizeOtherEval(ov('otherEval', d.otherEval))}`
       ];
-      copyTextReliable(lines.join('\n'), 'PDF 틀(1·2쪽 전체) 순서대로 텍스트가 복사되었습니다.', '복사에 실패했습니다. 인쇄 / PDF 저장을 이용해 주세요.');
+      const textarea = document.createElement('textarea');
+      textarea.value = lines.join('\n');
+      textarea.style.position = 'fixed'; textarea.style.opacity = '0';
+      document.body.appendChild(textarea); textarea.select();
+      try { document.execCommand('copy'); showToast('PDF 틀 순서대로 텍스트가 복사되었습니다.'); }
+      catch (e) { showToast('복사에 실패했습니다. 인쇄 / PDF 저장을 이용해 주세요.', 'error'); }
+      document.body.removeChild(textarea);
     }
 
-    async function fillMissingPhases() {
-      const missing = missingPhaseIndices();
-      if (!missing.length) { showToast('모든 구간이 이미 생성되어 있습니다.'); return; }
-      if (state.mode === 'gemini' && state.apiKey) {
-        showToast(`AI가 미생성 ${missing.length}개 구간을 차례로 채우는 중이에요…`);
-        for (const idx of missing) {
-          await runGeneratePhaseLessons(idx, false);
+    function fillMissingPhases() {
+      [0, 1, 2, 3, 4].forEach(idx => {
+        if (!state.step3.lessonsByPhase[idx] || state.step3.lessonsByPhase[idx].length === 0) {
+          const vIdx = (state.step3.phaseVariants && state.step3.phaseVariants[idx]) || state.step2.variant || 0;
+          state.step3.lessonsByPhase[idx] = generatePhaseLessonsRuleBased(idx, vIdx);
         }
-        showToast(`미생성 ${missing.length}개 구간이 AI로 모두 채워졌습니다.`);
-        return;
-      }
-      missing.forEach(idx => {
-        const vIdx = (state.step3.phaseVariants && state.step3.phaseVariants[idx]) || state.step2.variant || 0;
-        state.step3.lessonsByPhase[idx] = generatePhaseLessonsRuleBased(idx, vIdx);
       });
       saveState();
       render();
@@ -6896,7 +6174,20 @@ ${has3 ? `탐구질문3: ${pfText('q3', d.q3)}\n` : ''}수행과제: ${pfText('g
         });
       });
 
-      copyTextReliable(lines.join('\n'), '전체 30차시 수업 계획서 텍스트가 클립보드에 복사되었습니다.', '복사에 실패했습니다. 인쇄 또는 JSON 백업을 이용해 주세요.');
+      const fullText = lines.join('\n');
+      const textarea = document.createElement('textarea');
+      textarea.value = fullText;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('전체 30차시 수업 계획서 텍스트가 클립보드에 복사되었습니다.');
+      } catch (e) {
+        showToast('복사에 실패했습니다. 인쇄 또는 JSON 백업을 이용해 주세요.', 'error');
+      }
+      document.body.removeChild(textarea);
     }
 
     function downloadJSON() {
@@ -6952,48 +6243,9 @@ ${has3 ? `탐구질문3: ${pfText('q3', d.q3)}\n` : ''}수행과제: ${pfText('g
     // Initial boot
     /* ===== 비밀번호 잠금 ===== */
     const GATE_HASH = '8cf1f829b1f5b4574f09dd61379530331ad294fff889e2e2bab5dd97648f59a5';
-    function sha256Fallback(str) {
-      const bytes = new TextEncoder().encode(str);
-      const K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
-      let H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
-      const bitLen = bytes.length * 8;
-      const padLen = ((bytes.length + 9 + 63) & ~63);
-      const buf = new Uint8Array(padLen);
-      buf.set(bytes); buf[bytes.length] = 0x80;
-      const dv = new DataView(buf.buffer);
-      dv.setUint32(padLen - 8, Math.floor(bitLen / 0x100000000), false);
-      dv.setUint32(padLen - 4, bitLen >>> 0, false);
-      const rrot = (x, n) => (x >>> n) | (x << (32 - n));
-      const W = new Uint32Array(64);
-      for (let off = 0; off < padLen; off += 64) {
-        for (let i = 0; i < 16; i++) W[i] = dv.getUint32(off + i * 4, false);
-        for (let i = 16; i < 64; i++) {
-          const s0 = rrot(W[i-15], 7) ^ rrot(W[i-15], 18) ^ (W[i-15] >>> 3);
-          const s1 = rrot(W[i-2], 17) ^ rrot(W[i-2], 19) ^ (W[i-2] >>> 10);
-          W[i] = (W[i-16] + s0 + W[i-7] + s1) >>> 0;
-        }
-        let [a,b,c,d,e,f,g,h] = H;
-        for (let i = 0; i < 64; i++) {
-          const S1 = rrot(e, 6) ^ rrot(e, 11) ^ rrot(e, 25);
-          const ch = (e & f) ^ (~e & g);
-          const t1 = (h + S1 + ch + K[i] + W[i]) >>> 0;
-          const S0 = rrot(a, 2) ^ rrot(a, 13) ^ rrot(a, 22);
-          const maj = (a & b) ^ (a & c) ^ (b & c);
-          const t2 = (S0 + maj) >>> 0;
-          h = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
-        }
-        H = [(H[0]+a)>>>0,(H[1]+b)>>>0,(H[2]+c)>>>0,(H[3]+d)>>>0,(H[4]+e)>>>0,(H[5]+f)>>>0,(H[6]+g)>>>0,(H[7]+h)>>>0];
-      }
-      return H.map(x => x.toString(16).padStart(8, '0')).join('');
-    }
     async function sha256Hex(text) {
-      if (window.crypto && window.crypto.subtle && typeof window.crypto.subtle.digest === 'function') {
-        try {
-          const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-          return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
-        } catch (e) {}
-      }
-      return sha256Fallback(text);
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+      return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
     }
     function showPasswordGate() {
       if (sessionStorage.getItem('pf30-unlocked') === '1') { render(); return; }
@@ -7003,6 +6255,7 @@ ${has3 ? `탐구질문3: ${pfText('q3', d.q3)}\n` : ''}수행과제: ${pfText('g
             <div style="font-size:34px;margin-bottom:8px">🔒</div>
             <div style="font-size:18px;font-weight:800;color:#173d30;margin-bottom:8px">대구미래학교 30차시 프로젝트 설계기</div>
             <div style="margin-bottom:12px"><span style="display:inline-block;background:#fffbeb;color:#b45309;border:1px solid #fde68a;border-radius:999px;padding:3px 14px;font-size:15px;font-weight:800;letter-spacing:.02em">${APP_VERSION}</span></div>
+            <div style="font-size:13px;color:#b45309;font-weight:700;margin-bottom:8px">✅ [완성] (${APP_VERSION} · 옛 화면이면 Ctrl+F5)</div>
             <div style="font-size:13px;color:#78716c;margin-bottom:20px">비밀번호를 입력해 주세요</div>
             <input id="pwInput" type="password" autocomplete="current-password" placeholder="비밀번호"
               style="width:100%;box-sizing:border-box;border:1px solid #d6d3d1;border-radius:12px;padding:12px 14px;font-size:15px;text-align:center;outline:none;margin-bottom:10px"
